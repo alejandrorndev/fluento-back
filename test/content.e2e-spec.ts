@@ -62,6 +62,7 @@ describe('Contenido (e2e)', () => {
         topicsInDatabase: 2,
         wordsInDatabase: 7,
         userCreated: true,
+        statsCreated: true,
       });
       const user = await dataSource
         .getRepository(User)
@@ -72,6 +73,21 @@ describe('Contenido (e2e)', () => {
         cefrLevel: 'B1',
         newWordsPerDay: 10,
       });
+      await expect(
+        dataSource.query(
+          `SELECT total_points, game_level, current_streak, longest_streak, last_study_on
+           FROM user_stats WHERE user_id = $1`,
+          [defaultUserId],
+        ),
+      ).resolves.toEqual([
+        {
+          total_points: 0,
+          game_level: 1,
+          current_streak: 0,
+          longest_streak: 0,
+          last_study_on: null,
+        },
+      ]);
       await expect(
         dataSource.query('SELECT DISTINCT source::text, created_by FROM words'),
       ).resolves.toEqual([{ source: 'seed', created_by: null }]);
@@ -88,6 +104,7 @@ describe('Contenido (e2e)', () => {
         topicsInDatabase: 2,
         wordsInDatabase: 7,
         userCreated: false,
+        statsCreated: false,
       });
       await expect(
         dataSource.query('SELECT id, updated_at FROM words ORDER BY id'),

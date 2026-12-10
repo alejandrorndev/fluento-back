@@ -172,6 +172,10 @@ describe('Sesiones de estudio (e2e)', () => {
   beforeEach(async () => {
     await dataSource.query('TRUNCATE attempts, study_sessions, user_words');
     await dataSource.query(`DELETE FROM users WHERE id <> $1`, [userId]);
+    await dataSource.query(
+      `UPDATE user_stats SET total_points = 0, game_level = 1, current_streak = 0,
+         longest_streak = 0, last_study_on = NULL`,
+    );
     await setNewWordsPerDay(10);
     clock.set(START);
     random = IDENTITY;
@@ -261,6 +265,7 @@ describe('Sesiones de estudio (e2e)', () => {
           consecutiveCorrect: 1,
           pointsEarned: 10,
         },
+        stats: { totalPoints: 10, gameLevel: 1 },
       });
       await expect(userWord(firstWord.term)).resolves.toMatchObject({
         box: 2,
@@ -310,6 +315,7 @@ describe('Sesiones de estudio (e2e)', () => {
       const {
         retryExercise: _r,
         sessionProgress: _p,
+        stats: _s,
         ...firstResult
       } = correct.body as AnswerResultDto;
       expect(midway.exercises[1]).toMatchObject({
@@ -366,11 +372,18 @@ describe('Sesiones de estudio (e2e)', () => {
       // Completar y leer.
       clock.set(new Date('2026-12-10T15:30:00Z'));
       const done = await complete(session.id).expect(200);
+      // 80 de las respuestas más el bono de primera sesión del día.
       const summary = {
-        pointsEarned: 80,
+        pointsEarned: 110,
+        dailyBonus: 30,
         correctCount: 6,
         wrongCount: 1,
         newWords: 6,
+        levelBefore: 1,
+        levelAfter: 2,
+        streakBefore: 0,
+        streakAfter: 1,
+        totalPoints: 110,
         missedWords: [{ term: 'agenda', meaningEs: 'orden del día' }],
       };
       expect(done.body).toEqual({ summary });

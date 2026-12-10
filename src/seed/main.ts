@@ -40,6 +40,9 @@ async function main(): Promise<number> {
         summary.userCreated
           ? `Usuario ${defaultUserId} creado.`
           : `El usuario ${defaultUserId} ya existía.`,
+        summary.statsCreated
+          ? 'Estadísticas de juego del usuario creadas.'
+          : 'Las estadísticas de juego del usuario ya existían.',
       ].join('\n'),
     );
     return 0;

@@ -4,6 +4,7 @@ import {
   PARTS_OF_SPEECH,
   type PartOfSpeech,
 } from '../../content/content.enums.js';
+import { AnswerStatsDto } from '../../gamification/dto/stats.dto.js';
 import { SESSION_STATUSES, type SessionStatus } from '../study.enums.js';
 
 // ---------------------------------------------------------------------------
@@ -322,6 +323,12 @@ export class AnswerResultDto extends ExerciseResultDto {
 
   @ApiProperty({ type: SessionProgressDto })
   sessionProgress: SessionProgressDto;
+
+  @ApiProperty({
+    type: AnswerStatsDto,
+    description: 'Puntos totales y nivel del usuario tras esta respuesta.',
+  })
+  stats: AnswerStatsDto;
 }
 
 export class MissedWordDto {
@@ -332,10 +339,62 @@ export class MissedWordDto {
   meaningEs: string;
 }
 
-/** Resumen básico de una sesión completada. */
+/** Resumen de una sesión completada (spec 5.1). */
 export class SessionSummaryDto {
-  @ApiProperty({ example: 215 })
+  @ApiProperty({
+    type: 'integer',
+    description: 'Puntos de la sesión, incluido `dailyBonus`.',
+    example: 215,
+  })
   pointsEarned: number;
+
+  @ApiProperty({
+    type: 'integer',
+    description: 'Bono de primera sesión del día: 30, o 0 si no lo hubo.',
+    example: 30,
+  })
+  dailyBonus: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 1,
+    description: 'Nivel de juego antes de los puntos de esta sesión.',
+    example: 2,
+  })
+  levelBefore: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 1,
+    description: 'Nivel de juego tras la sesión, con el bono.',
+    example: 3,
+  })
+  levelAfter: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Racha mostrada antes de completar (0 si no había estudiado ni ese día ni el anterior).',
+    example: 3,
+  })
+  streakBefore: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Racha tras completar.',
+    example: 4,
+  })
+  streakAfter: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Puntos totales del usuario al completar, con el bono.',
+    example: 615,
+  })
+  totalPoints: number;
 
   @ApiProperty({ description: 'Aciertos, sin contar reintentos.', example: 13 })
   correctCount: number;

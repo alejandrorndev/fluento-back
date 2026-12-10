@@ -2,6 +2,7 @@ import type { DataSourceOptions } from 'typeorm';
 import { buildDataSourceOptions } from './data-source.options.js';
 import { Topic } from '../content/topic.entity.js';
 import { Word } from '../content/word.entity.js';
+import { UserStats } from '../gamification/user-stats.entity.js';
 import { UserWord } from '../review/user-word.entity.js';
 import { Attempt } from '../study/attempt.entity.js';
 import { StudySession } from '../study/study-session.entity.js';
@@ -33,11 +34,13 @@ describe('buildDataSourceOptions', () => {
       UserWord,
       StudySession,
       Attempt,
+      UserStats,
     ]);
     expect(options.migrations).toBe(MIGRATIONS);
     expect(MIGRATIONS.map((m) => m.name)).toEqual([
       'InitialContent1796918754179',
       'StudySessions1796920542160',
+      'UserStats1796922577635',
     ]);
   });
 

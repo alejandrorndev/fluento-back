@@ -1,6 +1,7 @@
 import { gameConfig } from '../common/game.config.js';
 import { stripMarkers } from '../content/example-text.js';
 import type { Word } from '../content/word.entity.js';
+import type { CompletionOutcome } from '../gamification/stats.rules.js';
 import type { Attempt } from './attempt.entity.js';
 import type {
   ExerciseDto,
@@ -150,21 +151,30 @@ export function toProgress(session: StudySession): SessionProgressDto {
 }
 
 /**
- * Resumen básico (corte 3). Aciertos y fallos no cuentan reintentos; las
- * palabras falladas son las que se fallaron en su primer intento.
+ * Resumen de una sesión completada: sus contadores más `outcome`, lo que
+ * cambió en las estadísticas del usuario al completarla. Aciertos y fallos no
+ * cuentan reintentos; las palabras falladas son las que se fallaron en su
+ * primer intento. `session.pointsEarned` ya incluye el bono diario.
  */
 export function buildSummary(
   session: StudySession,
   attempts: readonly Attempt[],
   words: WordsById,
+  outcome: CompletionOutcome,
 ): SessionSummaryDto {
   const byExercise = new Map(attempts.map((a) => [a.exerciseId, a]));
   const firstTries = session.plan.filter((item) => !item.isRetry);
   return {
     pointsEarned: session.pointsEarned,
+    dailyBonus: outcome.dailyBonus,
     correctCount: session.correctCount,
     wrongCount: session.wrongCount,
     newWords: firstTries.filter((item) => item.isNew).length,
+    levelBefore: outcome.levelBefore,
+    levelAfter: outcome.levelAfter,
+    streakBefore: outcome.streakBefore,
+    streakAfter: outcome.streakAfter,
+    totalPoints: outcome.totalPoints,
     missedWords: firstTries
       .filter((item) => byExercise.get(item.exerciseId)?.isCorrect === false)
       .map((item) => {
@@ -174,11 +184,15 @@ export function buildSummary(
   };
 }
 
-/** La sesión completa para la API. */
+/**
+ * La sesión completa para la API. `summary` es el resumen de la sesión
+ * completada (el guardado al completarla); null si está abierta.
+ */
 export function toStudySessionDto(
   session: StudySession,
   attempts: readonly Attempt[],
   words: WordsById,
+  summary: SessionSummaryDto | null,
 ): StudySessionDto {
   const byExercise = new Map(attempts.map((a) => [a.exerciseId, a]));
   return {
@@ -191,10 +205,7 @@ export function toStudySessionDto(
     exercises: session.plan.map((item) =>
       toExerciseDto(item, words, byExercise.get(item.exerciseId)),
     ),
-    summary:
-      session.status === 'completed'
-        ? buildSummary(session, attempts, words)
-        : null,
+    summary: session.status === 'completed' ? summary : null,
   };
 }
 

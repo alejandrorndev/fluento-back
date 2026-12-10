@@ -4,6 +4,7 @@ import { loadContentFiles } from '../content/seed/content-files.js';
 import { validateContent } from '../content/seed/content-validation.js';
 import { Topic } from '../content/topic.entity.js';
 import { Word } from '../content/word.entity.js';
+import { ensureUserStats } from '../gamification/user-stats.seed.js';
 import { ensureDefaultUser } from '../users/default-user.js';
 
 export interface SeedOptions {
@@ -22,6 +23,8 @@ export interface SeedSummary {
   topicsInDatabase: number;
   wordsInDatabase: number;
   userCreated: boolean;
+  /** Se creó la fila de `user_stats` del usuario fijo. */
+  statsCreated: boolean;
 }
 
 /**
@@ -38,6 +41,7 @@ export async function runSeed(
 
   return dataSource.transaction(async (manager) => {
     const userCreated = await ensureDefaultUser(manager, defaultUserId);
+    const statsCreated = await ensureUserStats(manager, defaultUserId);
     await upsertContent(manager, topics);
     return {
       files: files.length,
@@ -46,6 +50,7 @@ export async function runSeed(
       topicsInDatabase: await manager.count(Topic),
       wordsInDatabase: await manager.count(Word),
       userCreated,
+      statsCreated,
     };
   });
 }

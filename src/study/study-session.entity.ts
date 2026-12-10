@@ -10,6 +10,7 @@ import {
 } from 'typeorm';
 import { Topic } from '../content/topic.entity.js';
 import { User } from '../users/user.entity.js';
+import type { SessionSummaryDto } from './dto/study-session.dto.js';
 import type { PlanItem } from './session-plan.js';
 import { SESSION_STATUSES, type SessionStatus } from './study.enums.js';
 
@@ -59,8 +60,13 @@ export class StudySession {
   @Column({ type: 'timestamptz', nullable: true })
   completedAt: Date | null;
 
+  /** Puntos de la sesión, incluido el bono diario. */
   @Column({ type: 'integer', default: 0 })
   pointsEarned: number;
+
+  /** Bono de primera sesión del día (spec 4.5): 30 o 0. */
+  @Column({ type: 'integer', default: 0 })
+  dailyBonus: number;
 
   /** Aciertos y fallos sin contar reintentos. */
   @Column({ type: 'integer', default: 0 })
@@ -72,6 +78,13 @@ export class StudySession {
   /** Aciertos seguidos en la sesión, para el bono (spec 4.5). */
   @Column({ type: 'integer', default: 0 })
   consecutiveCorrect: number;
+
+  /**
+   * Resumen guardado al completar, para devolver siempre el mismo. Nulo en
+   * una sesión abierta (y en las completadas antes del corte 4).
+   */
+  @Column({ type: 'jsonb', nullable: true })
+  summary: SessionSummaryDto | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

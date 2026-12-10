@@ -6,12 +6,15 @@ import { localDateIn } from '../common/clock/local-date.js';
 import { gameConfig } from '../common/game.config.js';
 import { TopicsService } from '../content/topics.service.js';
 import { Word } from '../content/word.entity.js';
+import { GamificationService } from '../gamification/gamification.service.js';
+import { displayedStreak } from '../gamification/streak.rules.js';
 import { ReviewService } from '../review/review.service.js';
 import type { User } from '../users/user.entity.js';
 import { Attempt } from './attempt.entity.js';
 import type {
   AnswerResultDto,
   CompleteSessionResponseDto,
+  SessionSummaryDto,
   StudySessionDto,
 } from './dto/study-session.dto.js';
 import type { SubmitAnswerDto } from './dto/study-requests.dto.js';
@@ -63,6 +66,7 @@ export class StudySessionsService {
     private readonly dataSource: DataSource,
     private readonly review: ReviewService,
     private readonly topics: TopicsService,
+    private readonly gamification: GamificationService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
@@ -74,7 +78,7 @@ export class StudySessionsService {
   async start(user: User, topicId?: string): Promise<StartSessionResult> {
     const open = await this.findOpen(user.id);
     if (open) {
-      return { session: await this.toDto(open), created: false };
+      return { session: await this.toDto(open, user), created: false };
     }
     if (topicId && !(await this.topics.exists(topicId))) {
       throw StudyErrors.topicNotFound();
@@ -84,13 +88,13 @@ export class StudySessionsService {
       const session = await this.dataSource.transaction((manager) =>
         this.createSession(manager, user, topicId ?? null),
       );
-      return { session: await this.toDto(session), created: true };
+      return { session: await this.toDto(session, user), created: true };
     } catch (error) {
       // Otra petición creó la sesión al mismo tiempo: se devuelve esa.
       if (isUniqueViolation(error, OPEN_SESSION_INDEX)) {
         const existing = await this.findOpen(user.id);
         if (existing) {
-          return { session: await this.toDto(existing), created: false };
+          return { session: await this.toDto(existing, user), created: false };
         }
       }
       throw error;
@@ -106,12 +110,13 @@ export class StudySessionsService {
     if (!session) {
       throw StudyErrors.sessionNotFound();
     }
-    return this.toDto(session);
+    return this.toDto(session, user);
   }
 
   /**
    * Califica una respuesta. En una sola transacción, con la fila de la sesión
-   * bloqueada: intento, `user_words`, plan y contadores de la sesión.
+   * bloqueada: intento, `user_words`, plan y contadores de la sesión, y los
+   * puntos totales y el nivel en `user_stats`.
    */
   answer(
     user: User,
@@ -213,6 +218,11 @@ export class StudySessionsService {
         }
       }
       await manager.save(session);
+      const stats = await this.gamification.addPoints(
+        manager,
+        user.id,
+        points.total,
+      );
 
       const words = await this.wordsById(
         manager,
@@ -222,30 +232,77 @@ export class StudySessionsService {
         ...toExerciseResult(item, word, attempt),
         retryExercise: retry ? toExerciseDto(retry, words) : null,
         sessionProgress: toProgress(session),
+        stats: { totalPoints: stats.totalPoints, gameLevel: stats.gameLevel },
       };
     });
   }
 
   /**
    * Cierra la sesión si todos sus ejercicios están respondidos y devuelve el
-   * resumen. Cerrar una sesión ya completada devuelve el mismo resumen.
+   * resumen. En la misma transacción, con `user_stats` bloqueada: bono de
+   * primera sesión del día, racha y nivel, con la fecha en que se completa.
+   * El resumen se guarda en la sesión: completarla otra vez devuelve el mismo,
+   * sin volver a dar el bono ni tocar la racha.
    */
   complete(user: User, sessionId: string): Promise<CompleteSessionResponseDto> {
     return this.dataSource.transaction(async (manager) => {
       const session = await this.lockSession(manager, user.id, sessionId);
-      if (session.status === 'open') {
-        if (session.plan.some((item) => !item.answered)) {
-          throw StudyErrors.sessionNotFinished();
-        }
-        session.status = 'completed';
-        session.completedAt = this.clock.now();
-        await manager.save(session);
+      if (session.status === 'completed') {
+        return { summary: await this.summaryOf(manager, session, user) };
       }
+      if (session.plan.some((item) => !item.answered)) {
+        throw StudyErrors.sessionNotFinished();
+      }
+
+      const now = this.clock.now();
+      const outcome = await this.gamification.completeSession(
+        manager,
+        user.id,
+        session.pointsEarned,
+        localDateIn(user.timezone, now),
+      );
+      session.dailyBonus = outcome.dailyBonus;
+      session.pointsEarned += outcome.dailyBonus;
+      session.status = 'completed';
+      session.completedAt = now;
+
       const attempts = await manager.findBy(Attempt, {
         sessionId: session.id,
       });
       const words = await this.wordsById(manager, planWordIds(session.plan));
-      return { summary: buildSummary(session, attempts, words) };
+      session.summary = buildSummary(session, attempts, words, outcome);
+      await manager.save(session);
+      return { summary: session.summary };
+    });
+  }
+
+  /**
+   * Resumen de una sesión completada: el guardado al completarla. Una sesión
+   * completada antes del corte 4 no lo tiene; se arma con sus contadores, sin
+   * bono, y con el nivel y la racha actuales como "antes" y "después".
+   */
+  private async summaryOf(
+    manager: EntityManager,
+    session: StudySession,
+    user: User,
+  ): Promise<SessionSummaryDto> {
+    if (session.summary) {
+      return session.summary;
+    }
+    const stats = await this.gamification.read(manager, user.id);
+    const streak = displayedStreak(
+      stats,
+      localDateIn(user.timezone, this.clock.now()),
+    );
+    const attempts = await manager.findBy(Attempt, { sessionId: session.id });
+    const words = await this.wordsById(manager, planWordIds(session.plan));
+    return buildSummary(session, attempts, words, {
+      dailyBonus: session.dailyBonus,
+      levelBefore: stats.gameLevel,
+      levelAfter: stats.gameLevel,
+      streakBefore: streak,
+      streakAfter: streak,
+      totalPoints: stats.totalPoints,
     });
   }
 
@@ -333,18 +390,27 @@ export class StudySessionsService {
         startedAt: now,
         completedAt: null,
         pointsEarned: 0,
+        dailyBonus: 0,
         correctCount: 0,
         wrongCount: 0,
         consecutiveCorrect: 0,
+        summary: null,
       }),
     );
   }
 
-  private async toDto(session: StudySession): Promise<StudySessionDto> {
+  private async toDto(
+    session: StudySession,
+    user: User,
+  ): Promise<StudySessionDto> {
     const manager = this.dataSource.manager;
     const attempts = await manager.findBy(Attempt, { sessionId: session.id });
     const words = await this.wordsById(manager, planWordIds(session.plan));
-    return toStudySessionDto(session, attempts, words);
+    const summary =
+      session.status === 'completed'
+        ? await this.summaryOf(manager, session, user)
+        : null;
+    return toStudySessionDto(session, attempts, words, summary);
   }
 
   private async wordsById(

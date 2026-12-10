@@ -196,18 +196,34 @@ describe('resumen y sesión', () => {
     }),
   ];
 
-  it('cuenta nuevas sin reintentos y lista las falladas en su primer intento', () => {
-    expect(buildSummary(session, attempts, words)).toEqual({
+  const outcome = {
+    dailyBonus: 30,
+    levelBefore: 1,
+    levelAfter: 2,
+    streakBefore: 0,
+    streakAfter: 1,
+    totalPoints: 110,
+  };
+
+  it('cuenta nuevas sin reintentos, lista las falladas en su primer intento y agrega el cambio de estadísticas', () => {
+    expect(buildSummary(session, attempts, words, outcome)).toEqual({
       pointsEarned: 10,
+      dailyBonus: 30,
       correctCount: 1,
       wrongCount: 1,
       newWords: 1,
+      levelBefore: 1,
+      levelAfter: 2,
+      streakBefore: 0,
+      streakAfter: 1,
+      totalPoints: 110,
       missedWords: [{ term: 'book', meaningEs: 'reservar' }],
     });
   });
 
   it('la sesión completada incluye progreso, fechas y resumen', () => {
-    const dto = toStudySessionDto(session, attempts, words);
+    const summary = buildSummary(session, attempts, words, outcome);
+    const dto = toStudySessionDto(session, attempts, words, summary);
     expect(dto).toMatchObject({
       id: 's1',
       status: 'completed',
@@ -219,7 +235,7 @@ describe('resumen y sesión', () => {
         consecutiveCorrect: 0,
         pointsEarned: 10,
       },
-      summary: { newWords: 1 },
+      summary,
     });
     expect(dto.exercises.map((e) => e.exerciseId)).toEqual(['e1', 'e2', 'e3']);
   });
@@ -230,7 +246,7 @@ describe('resumen y sesión', () => {
       status: 'open',
       completedAt: null,
     } as StudySession;
-    expect(toStudySessionDto(open, attempts, words)).toMatchObject({
+    expect(toStudySessionDto(open, attempts, words, null)).toMatchObject({
       completedAt: null,
       summary: null,
     });
