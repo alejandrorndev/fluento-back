@@ -4,6 +4,86 @@
   "category": "work",
   "words": [
     {
+      "term": "write",
+      "meaningEs": "escribir",
+      "exampleEn": "Please {{write}} your name here.",
+      "exampleEs": "Por favor, escribe tu nombre aquí.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "read",
+      "meaningEs": "leer",
+      "exampleEn": "I {{read}} my messages in the morning.",
+      "exampleEs": "Leo mis mensajes en la mañana.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "send",
+      "meaningEs": "enviar / mandar",
+      "exampleEn": "Can you {{send}} me the photo?",
+      "exampleEs": "¿Me puedes mandar la foto?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "letter",
+      "meaningEs": "carta",
+      "exampleEn": "My grandmother wrote me a {{letter}}.",
+      "exampleEs": "Mi abuela me escribió una carta.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "address",
+      "meaningEs": "dirección",
+      "exampleEn": "What is your email {{address}}?",
+      "exampleEs": "¿Cuál es tu dirección de correo?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "phone",
+      "meaningEs": "teléfono / celular",
+      "exampleEn": "My {{phone}} is on the table.",
+      "exampleEs": "Mi celular está en la mesa.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "answer",
+      "meaningEs": "responder / contestar",
+      "exampleEn": "Please {{answer}} my question.",
+      "exampleEs": "Por favor, responde mi pregunta.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "question",
+      "meaningEs": "pregunta",
+      "exampleEn": "I have a {{question}} for you.",
+      "exampleEs": "Tengo una pregunta para ti.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "short",
+      "meaningEs": "corto",
+      "exampleEn": "Her message is very {{short}}.",
+      "exampleEs": "Su mensaje es muy corto.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "soon",
+      "meaningEs": "pronto",
+      "exampleEn": "I will call you {{soon}}.",
+      "exampleEs": "Te llamo pronto.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A1"
+    },
+    {
       "term": "email",
       "meaningEs": "correo (electrónico)",
       "exampleEn": "I'll send you an {{email}} with the details.",

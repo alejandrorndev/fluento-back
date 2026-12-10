@@ -153,7 +153,7 @@ describe('Panel (e2e)', () => {
     await setNewWordsPerDay(5);
 
     await expect(dashboard()).resolves.toEqual({
-      user: { name: 'Estudiante', cefrLevel: 'B1' },
+      user: { name: 'Estudiante', cefrLevel: 'B1', levelChosen: false },
       stats: {
         totalPoints: 0,
         gameLevel: 1,

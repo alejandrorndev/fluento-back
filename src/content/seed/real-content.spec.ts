@@ -2,7 +2,8 @@ import { join } from 'node:path';
 import { loadContentFiles } from './content-files.js';
 import { validateContent } from './content-validation.js';
 
-// El contenido real de `content/seed/` (spec 3.4 y plan del corte 2, C4).
+// El contenido real de `content/seed/` (spec 3.4, plan del corte 2, C4, y
+// ajuste de nivel, N2).
 const CONTENT_DIR = join(
   import.meta.dirname,
   '..',
@@ -34,7 +35,7 @@ describe('contenido real de content/seed', () => {
     expect(() => validateContent(files)).not.toThrow();
   });
 
-  it('tiene los 12 temas del plan, cada uno con 25 palabras: 5 A2, 14 B1 y 6 B2', async () => {
+  it('tiene los 12 temas del plan, cada uno con 35 palabras: 10 A1, 5 A2, 14 B1 y 6 B2', async () => {
     const topics = validateContent(await loadContentFiles(CONTENT_DIR));
 
     const summary = Object.fromEntries(
@@ -45,6 +46,7 @@ describe('contenido real de content/seed', () => {
           category: topic.category,
           words: topic.words.length,
           levels: {
+            A1: topic.words.filter((w) => w.cefrLevel === 'A1').length,
             A2: topic.words.filter((w) => w.cefrLevel === 'A2').length,
             B1: topic.words.filter((w) => w.cefrLevel === 'B1').length,
             B2: topic.words.filter((w) => w.cefrLevel === 'B2').length,
@@ -57,9 +59,23 @@ describe('contenido real de content/seed', () => {
       Object.fromEntries(
         Object.entries(EXPECTED_TOPICS).map(([slug, topic]) => [
           slug,
-          { ...topic, words: 25, levels: { A2: 5, B1: 14, B2: 6 } },
+          { ...topic, words: 35, levels: { A1: 10, A2: 5, B1: 14, B2: 6 } },
         ]),
       ),
     );
+  });
+
+  it('suma 420 palabras y en cada tema las A1 van primero', async () => {
+    const topics = validateContent(await loadContentFiles(CONTENT_DIR));
+
+    expect(topics.reduce((sum, topic) => sum + topic.words.length, 0)).toBe(
+      420,
+    );
+    for (const topic of topics) {
+      expect({
+        slug: topic.slug,
+        firstTen: topic.words.slice(0, 10).map((w) => w.cefrLevel),
+      }).toEqual({ slug: topic.slug, firstTen: Array(10).fill('A1') });
+    }
   });
 });

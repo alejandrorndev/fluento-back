@@ -4,6 +4,86 @@
   "category": "work",
   "words": [
     {
+      "term": "computer",
+      "meaningEs": "computador",
+      "exampleEn": "My {{computer}} is very old.",
+      "exampleEs": "Mi computador es muy viejo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "screen",
+      "meaningEs": "pantalla",
+      "exampleEn": "The {{screen}} is black.",
+      "exampleEs": "La pantalla está negra.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "click",
+      "meaningEs": "hacer clic",
+      "exampleEn": "Please {{click}} here to start.",
+      "exampleEs": "Por favor, haz clic aquí para empezar.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "password",
+      "meaningEs": "contraseña",
+      "exampleEn": "I forgot my {{password}}.",
+      "exampleEs": "Se me olvidó la contraseña.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "file",
+      "meaningEs": "archivo",
+      "exampleEn": "Open the {{file}}, please.",
+      "exampleEs": "Abre el archivo, por favor.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "internet",
+      "meaningEs": "internet",
+      "exampleEn": "The {{internet}} is not working.",
+      "exampleEs": "El internet no está funcionando.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "save",
+      "meaningEs": "guardar",
+      "exampleEn": "Don't forget to {{save}} your work.",
+      "exampleEs": "No olvides guardar tu trabajo.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "keyboard",
+      "meaningEs": "teclado",
+      "exampleEn": "My {{keyboard}} is new.",
+      "exampleEs": "Mi teclado es nuevo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "fast",
+      "meaningEs": "rápido",
+      "exampleEn": "This app is very {{fast}}.",
+      "exampleEs": "Esta aplicación es muy rápida.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "slow",
+      "meaningEs": "lento",
+      "exampleEn": "My laptop is {{slow}} today.",
+      "exampleEs": "Mi portátil está lento hoy.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
       "term": "code",
       "meaningEs": "código",
       "exampleEn": "Can you push your {{code}} before lunch?",

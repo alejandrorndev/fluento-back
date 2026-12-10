@@ -4,6 +4,86 @@
   "category": "work",
   "words": [
     {
+      "term": "start",
+      "meaningEs": "empezar",
+      "exampleEn": "We {{start}} at nine o'clock.",
+      "exampleEs": "Empezamos a las nueve.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "finish",
+      "meaningEs": "terminar",
+      "exampleEn": "We {{finish}} at ten.",
+      "exampleEs": "Terminamos a las diez.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "late",
+      "meaningEs": "tarde / retrasado",
+      "exampleEn": "Sorry, I am {{late}}.",
+      "exampleEs": "Perdón, llegué tarde.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "time",
+      "meaningEs": "hora / tiempo",
+      "exampleEn": "What {{time}} is the meeting?",
+      "exampleEs": "¿A qué hora es la reunión?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "today",
+      "meaningEs": "hoy",
+      "exampleEn": "We have a meeting {{today}}.",
+      "exampleEs": "Hoy tenemos una reunión.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "tomorrow",
+      "meaningEs": "mañana (el día siguiente)",
+      "exampleEn": "Let's talk again {{tomorrow}}.",
+      "exampleEs": "Hablemos otra vez mañana.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "talk",
+      "meaningEs": "hablar / conversar",
+      "exampleEn": "Can we {{talk}} for five minutes?",
+      "exampleEs": "¿Podemos hablar cinco minutos?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "listen",
+      "meaningEs": "escuchar",
+      "exampleEn": "Please {{listen}} to the questions.",
+      "exampleEs": "Por favor, escuchen las preguntas.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "ask",
+      "meaningEs": "preguntar",
+      "exampleEn": "Can I {{ask}} something?",
+      "exampleEs": "¿Puedo preguntar algo?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "idea",
+      "meaningEs": "idea",
+      "exampleEn": "That is a good {{idea}}.",
+      "exampleEs": "Esa es una buena idea.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
       "term": "meeting",
       "meaningEs": "reunión",
       "exampleEn": "I have a {{meeting}} with the client at ten.",

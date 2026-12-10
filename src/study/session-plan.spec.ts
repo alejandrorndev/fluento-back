@@ -39,6 +39,23 @@ describe('selectNewWords', () => {
   it('devuelve todas si hay menos que el cupo', () => {
     expect(selectNewWords(candidates, 'B1', 10, identity)).toHaveLength(4);
   });
+
+  it('un usuario A1 empieza por A1 y, agotadas, sigue con A2 y luego B1', () => {
+    const mixed = [
+      word('b1', 'B1'),
+      word('a2-1', 'A2'),
+      word('a1-1', 'A1'),
+      word('b2', 'B2'),
+      word('a2-2', 'A2'),
+      word('a1-2', 'A1'),
+    ];
+    const levels = (count: number) =>
+      selectNewWords(mixed, 'A1', count, identity).map((w) => w.cefrLevel);
+
+    expect(levels(2)).toEqual(['A1', 'A1']);
+    expect(levels(4)).toEqual(['A1', 'A1', 'A2', 'A2']);
+    expect(levels(5)).toEqual(['A1', 'A1', 'A2', 'A2', 'B1']);
+  });
 });
 
 describe('buildPlan', () => {

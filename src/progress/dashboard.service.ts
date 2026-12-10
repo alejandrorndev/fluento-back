@@ -6,6 +6,7 @@ import { WordsService } from '../content/words.service.js';
 import { GamificationService } from '../gamification/gamification.service.js';
 import { ReviewService } from '../review/review.service.js';
 import { StudySessionsService } from '../study/study-sessions.service.js';
+import { toMeDto } from '../users/dto/me.dto.js';
 import type { User } from '../users/user.entity.js';
 import { buildDashboardProgress } from './dashboard.rules.js';
 import type { DashboardDto } from './dto/dashboard.dto.js';
@@ -31,7 +32,7 @@ export class DashboardService {
       this.studySessions.openSessionId(user.id),
     ]);
     return {
-      user: { name: user.name, cefrLevel: user.cefrLevel },
+      user: toMeDto(user),
       stats,
       ...buildDashboardProgress({
         counts,

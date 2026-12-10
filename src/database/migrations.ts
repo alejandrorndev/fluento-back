@@ -1,6 +1,7 @@
 import { InitialContent1796918754179 } from '../migrations/1796918754179-InitialContent.js';
 import { StudySessions1796920542160 } from '../migrations/1796920542160-StudySessions.js';
 import { UserStats1796922577635 } from '../migrations/1796922577635-UserStats.js';
+import { UserLevelChoice1796924795045 } from '../migrations/1796924795045-UserLevelChoice.js';
 
 /**
  * Migraciones de la app, en orden. Se listan por clase, igual que las
@@ -13,4 +14,5 @@ export const MIGRATIONS = [
   InitialContent1796918754179,
   StudySessions1796920542160,
   UserStats1796922577635,
+  UserLevelChoice1796924795045,
 ];

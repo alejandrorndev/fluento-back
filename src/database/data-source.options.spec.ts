@@ -41,6 +41,7 @@ describe('buildDataSourceOptions', () => {
       'InitialContent1796918754179',
       'StudySessions1796920542160',
       'UserStats1796922577635',
+      'UserLevelChoice1796924795045',
     ]);
   });
 

@@ -4,6 +4,86 @@
   "category": "general",
   "words": [
     {
+      "term": "house",
+      "meaningEs": "casa",
+      "exampleEn": "Our {{house}} has a small garden.",
+      "exampleEs": "Nuestra casa tiene un jardín pequeño.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "room",
+      "meaningEs": "cuarto / habitación",
+      "exampleEn": "My {{room}} is next to the bathroom.",
+      "exampleEs": "Mi cuarto está al lado del baño.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "kitchen",
+      "meaningEs": "cocina",
+      "exampleEn": "My mother is in the {{kitchen}}.",
+      "exampleEs": "Mi mamá está en la cocina.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "street",
+      "meaningEs": "calle",
+      "exampleEn": "I live on a quiet {{street}}.",
+      "exampleEs": "Vivo en una calle tranquila.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "city",
+      "meaningEs": "ciudad",
+      "exampleEn": "Medellín is a beautiful {{city}}.",
+      "exampleEs": "Medellín es una ciudad hermosa.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "park",
+      "meaningEs": "parque",
+      "exampleEn": "The children play in the {{park}}.",
+      "exampleEs": "Los niños juegan en el parque.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "bus",
+      "meaningEs": "bus",
+      "exampleEn": "I take the {{bus}} to work.",
+      "exampleEs": "Tomo el bus para ir al trabajo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "live",
+      "meaningEs": "vivir",
+      "exampleEn": "I {{live}} with my parents.",
+      "exampleEs": "Vivo con mis papás.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "big",
+      "meaningEs": "grande",
+      "exampleEn": "Bogotá is a very {{big}} city.",
+      "exampleEs": "Bogotá es una ciudad muy grande.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "near",
+      "meaningEs": "cerca",
+      "exampleEn": "The supermarket is very {{near}}.",
+      "exampleEs": "El supermercado queda muy cerca.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A1"
+    },
+    {
       "term": "neighbor",
       "meaningEs": "vecino",
       "exampleEn": "Our {{neighbor}} has a very friendly dog.",

@@ -26,6 +26,13 @@ export class User {
   @Column({ type: 'integer' })
   newWordsPerDay: number;
 
+  /**
+   * Cuándo eligió el usuario su nivel por última vez. Nulo si nunca lo eligió:
+   * la app le pregunta (el nivel inicial lo pone el seed).
+   */
+  @Column({ type: 'timestamptz', nullable: true })
+  levelChosenAt: Date | null;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 

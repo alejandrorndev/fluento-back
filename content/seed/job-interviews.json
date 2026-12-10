@@ -4,6 +4,86 @@
   "category": "work",
   "words": [
     {
+      "term": "work",
+      "meaningEs": "trabajar",
+      "exampleEn": "I {{work}} in a bank.",
+      "exampleEs": "Trabajo en un banco.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "name",
+      "meaningEs": "nombre",
+      "exampleEn": "My {{name}} is Laura.",
+      "exampleEs": "Mi nombre es Laura.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "age",
+      "meaningEs": "edad",
+      "exampleEn": "What is your {{age}}?",
+      "exampleEs": "¿Cuál es tu edad?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "study",
+      "meaningEs": "estudiar",
+      "exampleEn": "I {{study}} English at night.",
+      "exampleEs": "Estudio inglés por la noche.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "learn",
+      "meaningEs": "aprender",
+      "exampleEn": "I want to {{learn}} new things.",
+      "exampleEs": "Quiero aprender cosas nuevas.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "student",
+      "meaningEs": "estudiante",
+      "exampleEn": "I am a university {{student}}.",
+      "exampleEs": "Soy estudiante universitario.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "speak",
+      "meaningEs": "hablar (un idioma)",
+      "exampleEn": "I {{speak}} Spanish and a little English.",
+      "exampleEs": "Hablo español y un poco de inglés.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "language",
+      "meaningEs": "idioma",
+      "exampleEn": "English is a useful {{language}}.",
+      "exampleEs": "El inglés es un idioma útil.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "good at",
+      "meaningEs": "bueno para",
+      "exampleEn": "I am {{good at}} math.",
+      "exampleEs": "Soy bueno para las matemáticas.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "money",
+      "meaningEs": "dinero / plata",
+      "exampleEn": "I need {{money}} for my studies.",
+      "exampleEs": "Necesito plata para mis estudios.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
       "term": "job",
       "meaningEs": "trabajo / empleo",
       "exampleEn": "I'm looking for a new {{job}} in tech.",

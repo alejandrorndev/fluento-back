@@ -4,6 +4,86 @@
   "category": "general",
   "words": [
     {
+      "term": "plane",
+      "meaningEs": "avión",
+      "exampleEn": "The {{plane}} leaves at eight.",
+      "exampleEs": "El avión sale a las ocho.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "train",
+      "meaningEs": "tren",
+      "exampleEn": "We go to the coast by {{train}}.",
+      "exampleEs": "Vamos a la costa en tren.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "hotel",
+      "meaningEs": "hotel",
+      "exampleEn": "Our {{hotel}} is near the beach.",
+      "exampleEs": "Nuestro hotel está cerca de la playa.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "map",
+      "meaningEs": "mapa",
+      "exampleEn": "Do you have a {{map}} of the city?",
+      "exampleEs": "¿Tienes un mapa de la ciudad?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "beach",
+      "meaningEs": "playa",
+      "exampleEn": "We go to the {{beach}} in December.",
+      "exampleEs": "Vamos a la playa en diciembre.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "vacation",
+      "meaningEs": "vacaciones",
+      "exampleEn": "I need a {{vacation}}.",
+      "exampleEs": "Necesito vacaciones.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "country",
+      "meaningEs": "país",
+      "exampleEn": "Peru is a beautiful {{country}}.",
+      "exampleEs": "Perú es un país hermoso.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "bag",
+      "meaningEs": "maleta / bolso",
+      "exampleEn": "My {{bag}} is very heavy.",
+      "exampleEs": "Mi maleta está muy pesada.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "visit",
+      "meaningEs": "visitar",
+      "exampleEn": "I want to {{visit}} Cartagena.",
+      "exampleEs": "Quiero visitar Cartagena.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "far",
+      "meaningEs": "lejos",
+      "exampleEn": "The airport is very {{far}}.",
+      "exampleEs": "El aeropuerto queda muy lejos.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A1"
+    },
+    {
       "term": "ticket",
       "meaningEs": "tiquete / boleto",
       "exampleEn": "I bought a {{ticket}} to Cartagena for December.",

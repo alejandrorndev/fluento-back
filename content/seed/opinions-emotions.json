@@ -4,6 +4,86 @@
   "category": "general",
   "words": [
     {
+      "term": "happy",
+      "meaningEs": "feliz",
+      "exampleEn": "I am very {{happy}} today.",
+      "exampleEs": "Hoy estoy muy feliz.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "sad",
+      "meaningEs": "triste",
+      "exampleEn": "She is {{sad}} because her dog is sick.",
+      "exampleEs": "Está triste porque su perro está enfermo.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "like",
+      "meaningEs": "gustar",
+      "exampleEn": "I {{like}} this song.",
+      "exampleEs": "Me gusta esta canción.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "love",
+      "meaningEs": "amar / encantar",
+      "exampleEn": "I {{love}} my family.",
+      "exampleEs": "Amo a mi familia.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "hate",
+      "meaningEs": "odiar",
+      "exampleEn": "I {{hate}} cold weather.",
+      "exampleEs": "Odio el clima frío.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "good",
+      "meaningEs": "bueno",
+      "exampleEn": "This movie is very {{good}}.",
+      "exampleEs": "Esta película es muy buena.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "bad",
+      "meaningEs": "malo",
+      "exampleEn": "Today was a {{bad}} day.",
+      "exampleEs": "Hoy fue un mal día.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "think",
+      "meaningEs": "pensar / creer",
+      "exampleEn": "I {{think}} you are right.",
+      "exampleEs": "Creo que tienes razón.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "funny",
+      "meaningEs": "chistoso / gracioso",
+      "exampleEn": "My brother is very {{funny}}.",
+      "exampleEs": "Mi hermano es muy chistoso.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "very",
+      "meaningEs": "muy",
+      "exampleEn": "I am {{very}} tired.",
+      "exampleEs": "Estoy muy cansado.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A1"
+    },
+    {
       "term": "angry",
       "meaningEs": "bravo / enojado",
       "exampleEn": "My dad gets {{angry}} when I come home late.",

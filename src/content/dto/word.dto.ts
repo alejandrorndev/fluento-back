@@ -91,7 +91,7 @@ export class WordPageDto {
 
   @ApiProperty({
     description: 'Palabras que cumplen los filtros.',
-    example: 300,
+    example: 420,
   })
   total: number;
 

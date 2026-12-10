@@ -4,6 +4,86 @@
   "category": "general",
   "words": [
     {
+      "term": "morning",
+      "meaningEs": "mañana (parte del día)",
+      "exampleEn": "I drink coffee every {{morning}}.",
+      "exampleEs": "Tomo café todas las mañanas.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "night",
+      "meaningEs": "noche",
+      "exampleEn": "I read a book at {{night}}.",
+      "exampleEs": "Leo un libro por la noche.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "sleep",
+      "meaningEs": "dormir",
+      "exampleEn": "I {{sleep}} eight hours every day.",
+      "exampleEs": "Duermo ocho horas todos los días.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "bed",
+      "meaningEs": "cama",
+      "exampleEn": "My {{bed}} is very comfortable.",
+      "exampleEs": "Mi cama es muy cómoda.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "get up",
+      "meaningEs": "levantarse",
+      "exampleEn": "I {{get up}} at six o'clock.",
+      "exampleEs": "Me levanto a las seis.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "early",
+      "meaningEs": "temprano",
+      "exampleEn": "My father goes to work {{early}}.",
+      "exampleEs": "Mi papá se va a trabajar temprano.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "clock",
+      "meaningEs": "reloj (de pared)",
+      "exampleEn": "The {{clock}} in the kitchen is slow.",
+      "exampleEs": "El reloj de la cocina está atrasado.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "brush",
+      "meaningEs": "cepillar(se)",
+      "exampleEn": "I {{brush}} my teeth after breakfast.",
+      "exampleEs": "Me cepillo los dientes después del desayuno.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "busy",
+      "meaningEs": "ocupado",
+      "exampleEn": "I am very {{busy}} on Mondays.",
+      "exampleEs": "Los lunes estoy muy ocupado.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "weekend",
+      "meaningEs": "fin de semana",
+      "exampleEn": "I play soccer on the {{weekend}}.",
+      "exampleEs": "Juego fútbol el fin de semana.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
       "term": "wake up",
       "meaningEs": "despertarse",
       "exampleEn": "I usually {{wake up}} at six on weekdays.",

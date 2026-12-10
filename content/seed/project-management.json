@@ -4,6 +4,86 @@
   "category": "work",
   "words": [
     {
+      "term": "plan",
+      "meaningEs": "plan",
+      "exampleEn": "We need a {{plan}} for next week.",
+      "exampleEs": "Necesitamos un plan para la próxima semana.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "list",
+      "meaningEs": "lista",
+      "exampleEn": "Here is the {{list}} of tasks.",
+      "exampleEs": "Aquí está la lista de tareas.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "date",
+      "meaningEs": "fecha",
+      "exampleEn": "What is the {{date}} today?",
+      "exampleEs": "¿Qué fecha es hoy?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "month",
+      "meaningEs": "mes",
+      "exampleEn": "The project ends next {{month}}.",
+      "exampleEs": "El proyecto termina el próximo mes.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "easy",
+      "meaningEs": "fácil",
+      "exampleEn": "This task is {{easy}}.",
+      "exampleEs": "Esta tarea es fácil.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "difficult",
+      "meaningEs": "difícil",
+      "exampleEn": "The project is {{difficult}} but interesting.",
+      "exampleEs": "El proyecto es difícil pero interesante.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "ready",
+      "meaningEs": "listo",
+      "exampleEn": "The report is {{ready}}.",
+      "exampleEs": "El informe está listo.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "need",
+      "meaningEs": "necesitar",
+      "exampleEn": "We {{need}} more time.",
+      "exampleEs": "Necesitamos más tiempo.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "help",
+      "meaningEs": "ayudar",
+      "exampleEn": "Can you {{help}} me with this?",
+      "exampleEs": "¿Me puedes ayudar con esto?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "change",
+      "meaningEs": "cambiar",
+      "exampleEn": "We need to {{change}} the plan.",
+      "exampleEs": "Tenemos que cambiar el plan.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
       "term": "team",
       "meaningEs": "equipo",
       "exampleEn": "Our {{team}} has five developers.",

@@ -4,6 +4,86 @@
   "category": "general",
   "words": [
     {
+      "term": "doctor",
+      "meaningEs": "médico / doctor",
+      "exampleEn": "The {{doctor}} is very kind.",
+      "exampleEs": "El médico es muy amable.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "hospital",
+      "meaningEs": "hospital",
+      "exampleEn": "My uncle is in the {{hospital}}.",
+      "exampleEs": "Mi tío está en el hospital.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "body",
+      "meaningEs": "cuerpo",
+      "exampleEn": "Water is good for your {{body}}.",
+      "exampleEs": "El agua es buena para tu cuerpo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "head",
+      "meaningEs": "cabeza",
+      "exampleEn": "My {{head}} feels hot.",
+      "exampleEs": "Siento la cabeza caliente.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "eye",
+      "meaningEs": "ojo",
+      "exampleEn": "I have something in my {{eye}}.",
+      "exampleEs": "Tengo algo en el ojo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "cold",
+      "meaningEs": "resfriado / gripa",
+      "exampleEn": "I have a {{cold}} today.",
+      "exampleEs": "Hoy tengo gripa.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "feel",
+      "meaningEs": "sentirse",
+      "exampleEn": "I {{feel}} tired today.",
+      "exampleEs": "Hoy me siento cansado.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "rest",
+      "meaningEs": "descansar",
+      "exampleEn": "You need to {{rest}} at home.",
+      "exampleEs": "Necesitas descansar en la casa.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "fine",
+      "meaningEs": "bien (de salud)",
+      "exampleEn": "Thanks, I'm {{fine}} now.",
+      "exampleEs": "Gracias, ya estoy bien.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "strong",
+      "meaningEs": "fuerte",
+      "exampleEn": "My grandfather is old but {{strong}}.",
+      "exampleEs": "Mi abuelo es mayor pero fuerte.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
       "term": "headache",
       "meaningEs": "dolor de cabeza",
       "exampleEn": "I have a terrible {{headache}} today.",

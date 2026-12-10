@@ -4,6 +4,86 @@
   "category": "general",
   "words": [
     {
+      "term": "water",
+      "meaningEs": "agua",
+      "exampleEn": "Can I have a glass of {{water}}?",
+      "exampleEs": "¿Me regalas un vaso de agua?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "bread",
+      "meaningEs": "pan",
+      "exampleEn": "I eat {{bread}} with cheese for breakfast.",
+      "exampleEs": "Como pan con queso en el desayuno.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "eat",
+      "meaningEs": "comer",
+      "exampleEn": "We {{eat}} lunch at one o'clock.",
+      "exampleEs": "Almorzamos a la una.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "drink",
+      "meaningEs": "beber / tomar",
+      "exampleEn": "I {{drink}} orange juice every day.",
+      "exampleEs": "Tomo jugo de naranja todos los días.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "rice",
+      "meaningEs": "arroz",
+      "exampleEn": "My mother makes chicken with {{rice}}.",
+      "exampleEs": "Mi mamá hace arroz con pollo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "egg",
+      "meaningEs": "huevo",
+      "exampleEn": "I want an {{egg}} for breakfast.",
+      "exampleEs": "Quiero un huevo para el desayuno.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "fruit",
+      "meaningEs": "fruta",
+      "exampleEn": "Mango is my favorite {{fruit}}.",
+      "exampleEs": "El mango es mi fruta favorita.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "cook",
+      "meaningEs": "cocinar",
+      "exampleEn": "My brother likes to {{cook}}.",
+      "exampleEs": "A mi hermano le gusta cocinar.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "hot",
+      "meaningEs": "caliente",
+      "exampleEn": "Be careful, the soup is {{hot}}.",
+      "exampleEs": "Cuidado, la sopa está caliente.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "sweet",
+      "meaningEs": "dulce",
+      "exampleEn": "This cake is very {{sweet}}.",
+      "exampleEs": "Este pastel es muy dulce.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
       "term": "hungry",
       "meaningEs": "con hambre",
       "exampleEn": "I'm really {{hungry}}. Let's eat something.",

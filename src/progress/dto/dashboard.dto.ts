@@ -9,6 +9,13 @@ export class DashboardUserDto {
 
   @ApiProperty({ enum: CEFR_LEVELS, example: 'B1' })
   cefrLevel: CefrLevel;
+
+  @ApiProperty({
+    description:
+      'El usuario ya eligió su nivel (`PATCH /me`). Si es false, la app le pregunta antes de estudiar.',
+    example: true,
+  })
+  levelChosen: boolean;
 }
 
 /** Lo que toca estudiar hoy (en la zona del usuario). */
@@ -56,7 +63,7 @@ export class DashboardVocabularyDto {
     type: 'integer',
     minimum: 0,
     description: 'Palabras del contenido.',
-    example: 300,
+    example: 420,
   })
   total: number;
 

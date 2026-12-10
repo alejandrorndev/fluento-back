@@ -15,7 +15,7 @@ export class TopicDto {
   @ApiProperty({ enum: TOPIC_CATEGORIES, example: 'work' })
   category: TopicCategory;
 
-  @ApiProperty({ type: 'integer', minimum: 0, example: 25 })
+  @ApiProperty({ type: 'integer', minimum: 0, example: 35 })
   totalWords: number;
 
   @ApiProperty({

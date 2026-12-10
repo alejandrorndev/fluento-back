@@ -4,6 +4,86 @@
   "category": "work",
   "words": [
     {
+      "term": "desk",
+      "meaningEs": "escritorio",
+      "exampleEn": "My {{desk}} is next to the window.",
+      "exampleEs": "Mi escritorio está al lado de la ventana.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "chair",
+      "meaningEs": "silla",
+      "exampleEn": "This {{chair}} is very comfortable.",
+      "exampleEs": "Esta silla es muy cómoda.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "pen",
+      "meaningEs": "esfero / lapicero",
+      "exampleEn": "Can I use your {{pen}}?",
+      "exampleEs": "¿Me prestas tu esfero?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "lunch",
+      "meaningEs": "almuerzo",
+      "exampleEn": "Do you want to have {{lunch}} together?",
+      "exampleEs": "¿Quieres almorzar juntos?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "friend",
+      "meaningEs": "amigo",
+      "exampleEn": "Sara is my {{friend}} from work.",
+      "exampleEs": "Sara es mi amiga del trabajo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "nice",
+      "meaningEs": "amable / agradable",
+      "exampleEn": "Our new boss is very {{nice}}.",
+      "exampleEs": "Nuestro nuevo jefe es muy amable.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "good morning",
+      "meaningEs": "buenos días",
+      "exampleEn": "I always say {{good morning}} to my team.",
+      "exampleEs": "Siempre le digo buenos días a mi equipo.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "thank you",
+      "meaningEs": "gracias",
+      "exampleEn": "She said {{thank you}} for the coffee.",
+      "exampleEs": "Ella dio las gracias por el café.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "sorry",
+      "meaningEs": "perdón / lo siento",
+      "exampleEn": "I am {{sorry}}, I forgot.",
+      "exampleEs": "Lo siento, se me olvidó.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "open",
+      "meaningEs": "abrir",
+      "exampleEn": "Can you {{open}} the window, please?",
+      "exampleEs": "¿Puedes abrir la ventana, por favor?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
       "term": "coworker",
       "meaningEs": "compañero de trabajo",
       "exampleEn": "My {{coworker}} brought cake for everyone.",
