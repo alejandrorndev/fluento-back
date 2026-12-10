@@ -1,5 +1,8 @@
 import type { DataSourceOptions } from 'typeorm';
 import { buildDataSourceOptions } from './data-source.options.js';
+import { Topic } from '../content/topic.entity.js';
+import { Word } from '../content/word.entity.js';
+import { User } from '../users/user.entity.js';
 import { SnakeNamingStrategy } from './snake-naming.strategy.js';
 
 type PostgresOptions = Extract<DataSourceOptions, { type: 'postgres' }>;
@@ -18,13 +21,18 @@ describe('buildDataSourceOptions', () => {
     });
   });
 
-  it('carga entidades y migraciones por patrón de archivos', () => {
-    expect(options.entities).toEqual([
-      expect.stringMatching(/[\\/]src[\\/]\*\*[\\/]\*\.entity\.ts$/),
-    ]);
+  it('lista las entidades por clase y carga las migraciones por patrón', () => {
+    expect(options.entities).toEqual([User, Topic, Word]);
     expect(options.migrations).toEqual([
       expect.stringMatching(/[\\/]src[\\/]migrations[\\/]\*\.ts$/),
     ]);
+  });
+
+  it('genera los UUID con gen_random_uuid() sin instalar extensiones', () => {
+    expect(options).toMatchObject({
+      uuidExtension: 'pgcrypto',
+      installExtensions: false,
+    });
   });
 
   it('nombra en snake_case', () => {

@@ -1,0 +1,207 @@
+{
+  "slug": "opinions-emotions",
+  "name": "Opiniones y emociones",
+  "category": "general",
+  "words": [
+    {
+      "term": "angry",
+      "meaningEs": "bravo / enojado",
+      "exampleEn": "My dad gets {{angry}} when I come home late.",
+      "exampleEs": "Mi papá se pone bravo cuando llego tarde a la casa.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "worried",
+      "meaningEs": "preocupado",
+      "exampleEn": "I'm {{worried}} about my brother's exam.",
+      "exampleEs": "Estoy preocupado por el examen de mi hermano.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "agree",
+      "meaningEs": "estar de acuerdo",
+      "exampleEn": "I {{agree}} with you completely.",
+      "exampleEs": "Estoy completamente de acuerdo contigo.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "opinion",
+      "meaningEs": "opinión",
+      "exampleEn": "What is your {{opinion}} of the new movie?",
+      "exampleEs": "¿Cuál es tu opinión sobre la nueva película?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "feeling",
+      "meaningEs": "sentimiento / sensación",
+      "exampleEn": "I have a good {{feeling}} about this trip.",
+      "exampleEs": "Tengo un buen presentimiento sobre este viaje.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "disagree",
+      "meaningEs": "estar en desacuerdo",
+      "exampleEn": "Sorry, but I {{disagree}} with that idea.",
+      "exampleEs": "Lo siento, pero no estoy de acuerdo con esa idea.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "point of view",
+      "meaningEs": "punto de vista",
+      "exampleEn": "I understand your {{point of view}}.",
+      "exampleEs": "Entiendo tu punto de vista.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "in my opinion",
+      "meaningEs": "en mi opinión",
+      "exampleEn": "The book is better, {{in my opinion}}.",
+      "exampleEs": "En mi opinión, el libro es mejor.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "proud",
+      "meaningEs": "orgulloso",
+      "exampleEn": "I'm so {{proud}} of my little sister.",
+      "exampleEs": "Estoy muy orgulloso de mi hermanita.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "embarrassed",
+      "meaningEs": "apenado / avergonzado",
+      "exampleEn": "I felt {{embarrassed}} when I forgot her name.",
+      "exampleEs": "Me dio mucha pena cuando olvidé su nombre.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "mood",
+      "meaningEs": "estado de ánimo / genio",
+      "exampleEn": "She's in a great {{mood}} today.",
+      "exampleEs": "Hoy está de muy buen genio.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "complain",
+      "meaningEs": "quejarse",
+      "exampleEn": "My neighbor likes to {{complain}} about everything.",
+      "exampleEs": "A mi vecino le gusta quejarse de todo.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "stress",
+      "meaningEs": "estrés",
+      "exampleEn": "Yoga helps me deal with {{stress}}.",
+      "exampleEs": "El yoga me ayuda a manejar el estrés.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "fear",
+      "meaningEs": "miedo",
+      "exampleEn": "My biggest {{fear}} is speaking in public.",
+      "exampleEs": "Mi mayor miedo es hablar en público.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "convince",
+      "meaningEs": "convencer",
+      "exampleEn": "I tried to {{convince}} my friends to come.",
+      "exampleEs": "Traté de convencer a mis amigos de venir.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "argue",
+      "meaningEs": "discutir / pelear",
+      "exampleEn": "My brothers {{argue}} about football all the time.",
+      "exampleEs": "Mis hermanos discuten por fútbol todo el tiempo.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "honestly",
+      "meaningEs": "sinceramente / la verdad",
+      "exampleEn": "I {{honestly}} think it was a bad decision.",
+      "exampleEs": "Sinceramente creo que fue una mala decisión.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "calm down",
+      "meaningEs": "calmarse",
+      "exampleEn": "Please {{calm down}} and tell me what happened.",
+      "exampleEs": "Por favor cálmate y cuéntame qué pasó.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "relief",
+      "meaningEs": "alivio",
+      "exampleEn": "What a {{relief}}! Everyone is safe.",
+      "exampleEs": "¡Qué alivio! Todos están bien.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "overwhelmed",
+      "meaningEs": "agobiado / abrumado",
+      "exampleEn": "I feel {{overwhelmed}} with so many things to do.",
+      "exampleEs": "Me siento agobiado con tantas cosas por hacer.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "cheer up",
+      "meaningEs": "animarse",
+      "exampleEn": "Good music always helps me {{cheer up}}.",
+      "exampleEs": "La buena música siempre me ayuda a animarme.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "regret",
+      "meaningEs": "arrepentirse de",
+      "exampleEn": "I don't {{regret}} moving to another city.",
+      "exampleEs": "No me arrepiento de haberme mudado a otra ciudad.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "anxiety",
+      "meaningEs": "ansiedad",
+      "exampleEn": "Talking to friends helps with my {{anxiety}}.",
+      "exampleEs": "Hablar con amigos me ayuda con la ansiedad.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "deep down",
+      "meaningEs": "en el fondo",
+      "exampleEn": "He's a very kind person {{deep down}}.",
+      "exampleEs": "En el fondo, es una persona muy amable.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "frustration",
+      "meaningEs": "frustración",
+      "exampleEn": "I understand your {{frustration}} with the situation.",
+      "exampleEs": "Entiendo tu frustración con la situación.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    }
+  ]
+}

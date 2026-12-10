@@ -1,0 +1,58 @@
+// Uso: pnpm seed [--dir <carpeta>]
+// Carga el contenido de `content/seed/` (o de --dir) en la base de
+// `DATABASE_URL`. El script de package.json compila antes y corre este archivo
+// desde `dist`, igual que la CLI de migraciones.
+import { parseArgs } from 'node:util';
+import dataSource from '../database/data-source.js';
+import { buildAppConfig } from '../common/config/app.config.js';
+import { DEFAULT_CONTENT_DIR } from '../content/seed/content-files.js';
+import { ContentValidationError } from '../content/seed/content-validation.js';
+import { runSeed } from './run-seed.js';
+
+const { values } = parseArgs({
+  options: { dir: { type: 'string', default: DEFAULT_CONTENT_DIR } },
+});
+
+async function main(): Promise<number> {
+  // `data-source.js` ya cargó el `.env`.
+  const { defaultUserId } = buildAppConfig(process.env);
+  if (!defaultUserId) {
+    console.error('Falta la variable de entorno DEFAULT_USER_ID');
+    return 1;
+  }
+
+  await dataSource.initialize();
+  try {
+    if (await dataSource.showMigrations()) {
+      console.error(
+        'Hay migraciones pendientes. Ejecuta `pnpm migration:run` antes del seed.',
+      );
+      return 1;
+    }
+    const summary = await runSeed(dataSource, {
+      contentDir: values.dir,
+      defaultUserId,
+    });
+    console.log(
+      [
+        `Seed aplicado desde ${values.dir}: ${summary.files} archivo(s), ${summary.topicsInFiles} tema(s), ${summary.wordsInFiles} palabra(s).`,
+        `En la base: ${summary.topicsInDatabase} tema(s), ${summary.wordsInDatabase} palabra(s).`,
+        summary.userCreated
+          ? `Usuario ${defaultUserId} creado.`
+          : `El usuario ${defaultUserId} ya existía.`,
+      ].join('\n'),
+    );
+    return 0;
+  } catch (error) {
+    if (error instanceof ContentValidationError) {
+      console.error(error.message);
+      console.error('No se escribió nada en la base.');
+      return 1;
+    }
+    throw error;
+  } finally {
+    await dataSource.destroy();
+  }
+}
+
+process.exitCode = await main();

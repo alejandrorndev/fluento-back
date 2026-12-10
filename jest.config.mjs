@@ -32,6 +32,6 @@ export default {
   ...baseConfig,
   rootDir: 'src',
   testRegex: '.*\\.spec\\.ts$',
-  collectCoverageFrom: ['**/*.ts', '!main.ts'],
+  collectCoverageFrom: ['**/*.ts', '!main.ts', '!seed/main.ts'],
   coverageDirectory: '../coverage',
 };

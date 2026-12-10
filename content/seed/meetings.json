@@ -1,0 +1,207 @@
+{
+  "slug": "meetings",
+  "name": "Reuniones",
+  "category": "work",
+  "words": [
+    {
+      "term": "meeting",
+      "meaningEs": "reunión",
+      "exampleEn": "I have a {{meeting}} with the client at ten.",
+      "exampleEs": "Tengo una reunión con el cliente a las diez.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "call",
+      "meaningEs": "llamada",
+      "exampleEn": "The {{call}} starts in five minutes.",
+      "exampleEs": "La llamada empieza en cinco minutos.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "camera",
+      "meaningEs": "cámara",
+      "exampleEn": "Can you turn on your {{camera}}, please?",
+      "exampleEs": "¿Puedes prender tu cámara, por favor?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "join",
+      "meaningEs": "unirse / entrar",
+      "exampleEn": "Can you {{join}} the call at three?",
+      "exampleEs": "¿Puedes unirte a la llamada a las tres?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "online",
+      "meaningEs": "conectado / en línea",
+      "exampleEn": "Is everyone {{online}}? Let's start.",
+      "exampleEs": "¿Todos están conectados? Empecemos.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "agenda",
+      "meaningEs": "agenda / orden del día",
+      "exampleEn": "What's on the {{agenda}} for today?",
+      "exampleEs": "¿Qué hay en la agenda de hoy?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "update",
+      "meaningEs": "novedad / actualización",
+      "exampleEn": "Any {{update}} on the login issue?",
+      "exampleEs": "¿Alguna novedad sobre el problema del login?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "action item",
+      "meaningEs": "tarea pendiente",
+      "exampleEn": "Each {{action item}} needs an owner and a date.",
+      "exampleEs": "Cada tarea pendiente necesita un responsable y una fecha.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "slide",
+      "meaningEs": "diapositiva",
+      "exampleEn": "Can you go back to the previous {{slide}}?",
+      "exampleEs": "¿Puedes volver a la diapositiva anterior?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "postpone",
+      "meaningEs": "posponer / aplazar",
+      "exampleEn": "Can we {{postpone}} the demo until Friday?",
+      "exampleEs": "¿Podemos posponer la demo hasta el viernes?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "reschedule",
+      "meaningEs": "reprogramar",
+      "exampleEn": "I need to {{reschedule}} our one-on-one.",
+      "exampleEs": "Necesito reprogramar nuestra reunión uno a uno.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "schedule",
+      "meaningEs": "programar / agendar",
+      "exampleEn": "Let's {{schedule}} a call for Monday morning.",
+      "exampleEs": "Agendemos una llamada para el lunes en la mañana.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "mute",
+      "meaningEs": "silenciar",
+      "exampleEn": "Please {{mute}} your microphone when you're not talking.",
+      "exampleEs": "Por favor silencia tu micrófono cuando no estés hablando.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "present",
+      "meaningEs": "presentar / exponer",
+      "exampleEn": "Who is going to {{present}} the demo today?",
+      "exampleEs": "¿Quién va a presentar la demo hoy?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "go over",
+      "meaningEs": "repasar",
+      "exampleEn": "Let's {{go over}} the numbers again.",
+      "exampleEs": "Repasemos los números otra vez.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "available",
+      "meaningEs": "disponible",
+      "exampleEn": "Are you {{available}} tomorrow at nine?",
+      "exampleEs": "¿Estás disponible mañana a las nueve?",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "productive",
+      "meaningEs": "productivo",
+      "exampleEn": "That was a really {{productive}} meeting.",
+      "exampleEs": "Esa fue una reunión muy productiva.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "briefly",
+      "meaningEs": "brevemente",
+      "exampleEn": "Can you {{briefly}} explain the problem?",
+      "exampleEs": "¿Puedes explicar brevemente el problema?",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "take notes",
+      "meaningEs": "tomar notas",
+      "exampleEn": "Can someone {{take notes}} today?",
+      "exampleEs": "¿Alguien puede tomar notas hoy?",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "attendee",
+      "meaningEs": "asistente / participante",
+      "exampleEn": "Please send the slides to every {{attendee}}.",
+      "exampleEs": "Por favor envía las diapositivas a cada asistente.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "minutes",
+      "meaningEs": "acta (de reunión)",
+      "exampleEn": "Who is writing the {{minutes}} today?",
+      "exampleEs": "¿Quién va a escribir el acta hoy?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "wrap up",
+      "meaningEs": "cerrar / concluir",
+      "exampleEn": "We have five minutes left, so let's {{wrap up}}.",
+      "exampleEs": "Nos quedan cinco minutos, así que cerremos.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "off-topic",
+      "meaningEs": "fuera de tema",
+      "exampleEn": "That's a bit {{off-topic}}, let's move on.",
+      "exampleEs": "Eso está un poco fuera de tema, sigamos.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "on the same page",
+      "meaningEs": "alineados / en sintonía",
+      "exampleEn": "Let's make sure we're all {{on the same page}}.",
+      "exampleEs": "Asegurémonos de que todos estemos alineados.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "touch base",
+      "meaningEs": "ponerse en contacto",
+      "exampleEn": "Let's {{touch base}} again next week.",
+      "exampleEs": "Hablemos de nuevo la próxima semana.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    }
+  ]
+}

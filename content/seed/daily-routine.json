@@ -1,0 +1,207 @@
+{
+  "slug": "daily-routine",
+  "name": "Rutina diaria",
+  "category": "general",
+  "words": [
+    {
+      "term": "wake up",
+      "meaningEs": "despertarse",
+      "exampleEn": "I usually {{wake up}} at six on weekdays.",
+      "exampleEs": "Normalmente me despierto a las seis entre semana.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "breakfast",
+      "meaningEs": "desayuno",
+      "exampleEn": "I always eat {{breakfast}} with my family.",
+      "exampleEs": "Siempre desayuno con mi familia.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "shower",
+      "meaningEs": "ducha",
+      "exampleEn": "I take a quick {{shower}} every morning.",
+      "exampleEs": "Me doy una ducha rápida todas las mañanas.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "usually",
+      "meaningEs": "normalmente / por lo general",
+      "exampleEn": "On Sundays I {{usually}} visit my grandparents.",
+      "exampleEs": "Los domingos por lo general visito a mis abuelos.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "tired",
+      "meaningEs": "cansado",
+      "exampleEn": "I feel very {{tired}} after a long day.",
+      "exampleEs": "Me siento muy cansado después de un día largo.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "get dressed",
+      "meaningEs": "vestirse",
+      "exampleEn": "It only takes me five minutes to {{get dressed}}.",
+      "exampleEs": "Solo me demoro cinco minutos en vestirme.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "oversleep",
+      "meaningEs": "quedarse dormido",
+      "exampleEn": "Don't {{oversleep}} tomorrow; we leave at seven.",
+      "exampleEs": "No te quedes dormido mañana; salimos a las siete.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "chore",
+      "meaningEs": "oficio / tarea de la casa",
+      "exampleEn": "Washing the dishes is my least favorite {{chore}}.",
+      "exampleEs": "Lavar los platos es el oficio que menos me gusta.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "habit",
+      "meaningEs": "hábito / costumbre",
+      "exampleEn": "Reading before bed is a good {{habit}}.",
+      "exampleEs": "Leer antes de dormir es un buen hábito.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "alarm",
+      "meaningEs": "alarma / despertador",
+      "exampleEn": "I set an {{alarm}} for half past five.",
+      "exampleEs": "Puse una alarma para las cinco y media.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "nap",
+      "meaningEs": "siesta",
+      "exampleEn": "I like to take a short {{nap}} on Sunday afternoons.",
+      "exampleEs": "Me gusta hacer una siesta corta los domingos por la tarde.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "hurry",
+      "meaningEs": "apurarse",
+      "exampleEn": "We need to {{hurry}} or we'll miss the bus.",
+      "exampleEs": "Tenemos que apurarnos o vamos a perder el bus.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "routine",
+      "meaningEs": "rutina",
+      "exampleEn": "Stretching is part of my morning {{routine}}.",
+      "exampleEs": "Estirarme hace parte de mi rutina de la mañana.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "lazy",
+      "meaningEs": "perezoso",
+      "exampleEn": "I feel a bit {{lazy}} on rainy days.",
+      "exampleEs": "Me siento un poco perezoso los días de lluvia.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "sleepy",
+      "meaningEs": "con sueño / soñoliento",
+      "exampleEn": "I always feel {{sleepy}} after lunch.",
+      "exampleEs": "Siempre me da sueño después del almuerzo.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "stay up",
+      "meaningEs": "trasnochar / quedarse despierto",
+      "exampleEn": "I sometimes {{stay up}} late watching series.",
+      "exampleEs": "A veces trasnocho viendo series.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "get ready",
+      "meaningEs": "alistarse / arreglarse",
+      "exampleEn": "I need twenty minutes to {{get ready}} in the morning.",
+      "exampleEs": "Necesito veinte minutos para alistarme en la mañana.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "tidy up",
+      "meaningEs": "ordenar / organizar",
+      "exampleEn": "I {{tidy up}} my room every Saturday.",
+      "exampleEs": "Ordeno mi cuarto todos los sábados.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "rarely",
+      "meaningEs": "casi nunca",
+      "exampleEn": "I {{rarely}} skip breakfast.",
+      "exampleEs": "Casi nunca me salto el desayuno.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "wind down",
+      "meaningEs": "relajarse / desconectarse",
+      "exampleEn": "I read a book to {{wind down}} before bed.",
+      "exampleEs": "Leo un libro para relajarme antes de dormir.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "hectic",
+      "meaningEs": "agitado / ajetreado",
+      "exampleEn": "Mornings at my house are always {{hectic}}.",
+      "exampleEs": "Las mañanas en mi casa siempre son agitadas.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "sleep in",
+      "meaningEs": "dormir hasta tarde",
+      "exampleEn": "On Sundays I like to {{sleep in}}.",
+      "exampleEs": "Los domingos me gusta dormir hasta tarde.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "errand",
+      "meaningEs": "diligencia / vuelta",
+      "exampleEn": "I have to do an {{errand}} at the bank.",
+      "exampleEs": "Tengo que hacer una vuelta en el banco.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "leisure",
+      "meaningEs": "ocio / tiempo libre",
+      "exampleEn": "I don't have much {{leisure}} time during the week.",
+      "exampleEs": "No tengo mucho tiempo libre durante la semana.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "on a daily basis",
+      "meaningEs": "a diario",
+      "exampleEn": "I check the weather {{on a daily basis}}.",
+      "exampleEs": "Reviso el clima a diario.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    }
+  ]
+}

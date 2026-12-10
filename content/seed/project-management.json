@@ -1,0 +1,207 @@
+{
+  "slug": "project-management",
+  "name": "Gestión de proyectos",
+  "category": "work",
+  "words": [
+    {
+      "term": "team",
+      "meaningEs": "equipo",
+      "exampleEn": "Our {{team}} has five developers.",
+      "exampleEs": "Nuestro equipo tiene cinco desarrolladores.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "task",
+      "meaningEs": "tarea",
+      "exampleEn": "This {{task}} should take two days.",
+      "exampleEs": "Esta tarea debería tomar dos días.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "manager",
+      "meaningEs": "jefe / gerente",
+      "exampleEn": "I'll ask my {{manager}} about it.",
+      "exampleEs": "Le voy a preguntar a mi jefe.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "organize",
+      "meaningEs": "organizar",
+      "exampleEn": "Let's {{organize}} the tasks by priority.",
+      "exampleEs": "Organicemos las tareas por prioridad.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "done",
+      "meaningEs": "terminado / listo",
+      "exampleEn": "Is the login page {{done}}?",
+      "exampleEs": "¿Ya está terminada la página de login?",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "deadline",
+      "meaningEs": "fecha de entrega / fecha límite",
+      "exampleEn": "The {{deadline}} is next Friday.",
+      "exampleEs": "La fecha de entrega es el próximo viernes.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "progress",
+      "meaningEs": "avance / progreso",
+      "exampleEn": "We made good {{progress}} this week.",
+      "exampleEs": "Tuvimos buen avance esta semana.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "priority",
+      "meaningEs": "prioridad",
+      "exampleEn": "Security is our top {{priority}} right now.",
+      "exampleEs": "La seguridad es nuestra prioridad principal ahora.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "risk",
+      "meaningEs": "riesgo",
+      "exampleEn": "What's the biggest {{risk}} in this project?",
+      "exampleEs": "¿Cuál es el mayor riesgo de este proyecto?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "estimate",
+      "meaningEs": "estimar",
+      "exampleEn": "Can you {{estimate}} how long it will take?",
+      "exampleEs": "¿Puedes estimar cuánto tiempo va a tomar?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "assign",
+      "meaningEs": "asignar",
+      "exampleEn": "I'll {{assign}} this ticket to Laura.",
+      "exampleEs": "Le voy a asignar este ticket a Laura.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "complete",
+      "meaningEs": "completar",
+      "exampleEn": "We need to {{complete}} the first phase by May.",
+      "exampleEs": "Tenemos que completar la primera fase para mayo.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "track",
+      "meaningEs": "llevar el control",
+      "exampleEn": "We {{track}} all our tasks in Jira.",
+      "exampleEs": "Llevamos el control de todas las tareas en Jira.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "approve",
+      "meaningEs": "aprobar",
+      "exampleEn": "The client needs to {{approve}} the design first.",
+      "exampleEs": "El cliente tiene que aprobar el diseño primero.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "realistic",
+      "meaningEs": "realista",
+      "exampleEn": "Is this deadline {{realistic}}?",
+      "exampleEs": "¿Es realista esta fecha de entrega?",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "efficient",
+      "meaningEs": "eficiente",
+      "exampleEn": "We need a more {{efficient}} process for code reviews.",
+      "exampleEs": "Necesitamos un proceso más eficiente para las revisiones de código.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "currently",
+      "meaningEs": "actualmente",
+      "exampleEn": "We are {{currently}} working on the mobile app.",
+      "exampleEs": "Actualmente estamos trabajando en la app móvil.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "on track",
+      "meaningEs": "bien encaminado / al día",
+      "exampleEn": "Are we still {{on track}} for the launch?",
+      "exampleEs": "¿Seguimos bien encaminados para el lanzamiento?",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "behind schedule",
+      "meaningEs": "atrasado",
+      "exampleEn": "The project is two weeks {{behind schedule}}.",
+      "exampleEs": "El proyecto está atrasado dos semanas.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "stakeholder",
+      "meaningEs": "parte interesada",
+      "exampleEn": "We'll present the roadmap to every {{stakeholder}}.",
+      "exampleEs": "Vamos a presentar el roadmap a cada parte interesada.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "milestone",
+      "meaningEs": "hito",
+      "exampleEn": "Finishing the beta is a big {{milestone}}.",
+      "exampleEs": "Terminar la beta es un hito importante.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "scope",
+      "meaningEs": "alcance",
+      "exampleEn": "That feature is out of {{scope}} for this phase.",
+      "exampleEs": "Esa funcionalidad está fuera del alcance de esta fase.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "prioritize",
+      "meaningEs": "priorizar",
+      "exampleEn": "We need to {{prioritize}} bugs over new features.",
+      "exampleEs": "Tenemos que priorizar los bugs sobre las funcionalidades nuevas.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "feasible",
+      "meaningEs": "viable / factible",
+      "exampleEn": "Is it {{feasible}} to launch in March?",
+      "exampleEs": "¿Es viable lanzar en marzo?",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "on hold",
+      "meaningEs": "en pausa",
+      "exampleEn": "The mobile project is {{on hold}} until next year.",
+      "exampleEs": "El proyecto móvil está en pausa hasta el próximo año.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    }
+  ]
+}

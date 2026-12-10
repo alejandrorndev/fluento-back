@@ -1,0 +1,207 @@
+{
+  "slug": "software-development",
+  "name": "Desarrollo de software",
+  "category": "work",
+  "words": [
+    {
+      "term": "code",
+      "meaningEs": "código",
+      "exampleEn": "Can you push your {{code}} before lunch?",
+      "exampleEs": "¿Puedes subir tu código antes del almuerzo?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "user",
+      "meaningEs": "usuario",
+      "exampleEn": "The {{user}} can't see the new button.",
+      "exampleEs": "El usuario no puede ver el botón nuevo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "log in",
+      "meaningEs": "iniciar sesión",
+      "exampleEn": "I can't {{log in}} to the staging server.",
+      "exampleEs": "No puedo iniciar sesión en el servidor de staging.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "install",
+      "meaningEs": "instalar",
+      "exampleEn": "You need to {{install}} Node 20 first.",
+      "exampleEs": "Primero tienes que instalar Node 20.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "download",
+      "meaningEs": "descargar",
+      "exampleEn": "You can {{download}} the logs from the dashboard.",
+      "exampleEs": "Puedes descargar los logs desde el dashboard.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "bug",
+      "meaningEs": "error / bug",
+      "exampleEn": "I found a {{bug}} in the payment form.",
+      "exampleEs": "Encontré un bug en el formulario de pagos.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "feature",
+      "meaningEs": "funcionalidad",
+      "exampleEn": "This {{feature}} will be ready next sprint.",
+      "exampleEs": "Esta funcionalidad estará lista el próximo sprint.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "release",
+      "meaningEs": "lanzamiento / versión",
+      "exampleEn": "The next {{release}} is on Thursday.",
+      "exampleEs": "El próximo lanzamiento es el jueves.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "requirement",
+      "meaningEs": "requerimiento / requisito",
+      "exampleEn": "The client changed the {{requirement}} again.",
+      "exampleEs": "El cliente cambió el requerimiento otra vez.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "branch",
+      "meaningEs": "rama",
+      "exampleEn": "Create a new {{branch}} for this ticket.",
+      "exampleEs": "Crea una rama nueva para este ticket.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "pull request",
+      "meaningEs": "solicitud de cambios / PR",
+      "exampleEn": "I opened a {{pull request}} with the fix.",
+      "exampleEs": "Abrí un pull request con la corrección.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "deploy",
+      "meaningEs": "desplegar / hacer deploy",
+      "exampleEn": "We usually {{deploy}} on Tuesday mornings.",
+      "exampleEs": "Normalmente desplegamos los martes en la mañana.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "merge",
+      "meaningEs": "fusionar / hacer merge",
+      "exampleEn": "Don't {{merge}} it until the tests pass.",
+      "exampleEs": "No lo fusiones hasta que pasen las pruebas.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "review",
+      "meaningEs": "revisar",
+      "exampleEn": "Can you {{review}} my changes today?",
+      "exampleEs": "¿Puedes revisar mis cambios hoy?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "stable",
+      "meaningEs": "estable",
+      "exampleEn": "The new version is not {{stable}} yet.",
+      "exampleEs": "La versión nueva todavía no es estable.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "broken",
+      "meaningEs": "roto / dañado",
+      "exampleEn": "The build is {{broken}} again.",
+      "exampleEs": "El build está roto otra vez.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "manually",
+      "meaningEs": "manualmente",
+      "exampleEn": "I had to restart the server {{manually}}.",
+      "exampleEs": "Tuve que reiniciar el servidor manualmente.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "locally",
+      "meaningEs": "en local",
+      "exampleEn": "It works {{locally}} but not on staging.",
+      "exampleEs": "Funciona en local pero no en staging.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "in production",
+      "meaningEs": "en producción",
+      "exampleEn": "The bug only happens {{in production}}.",
+      "exampleEs": "El error solo pasa en producción.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "edge case",
+      "meaningEs": "caso borde / caso límite",
+      "exampleEn": "Did you test the {{edge case}} with empty lists?",
+      "exampleEs": "¿Probaste el caso borde con listas vacías?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "refactor",
+      "meaningEs": "refactorizar",
+      "exampleEn": "We should {{refactor}} this function before adding more logic.",
+      "exampleEs": "Deberíamos refactorizar esta función antes de agregar más lógica.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "deprecated",
+      "meaningEs": "obsoleto",
+      "exampleEn": "This method is {{deprecated}}, use the new one.",
+      "exampleEs": "Este método está obsoleto, usa el nuevo.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "scalable",
+      "meaningEs": "escalable",
+      "exampleEn": "We need a more {{scalable}} solution for the API.",
+      "exampleEs": "Necesitamos una solución más escalable para la API.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "up and running",
+      "meaningEs": "funcionando",
+      "exampleEn": "The new server is {{up and running}}.",
+      "exampleEs": "El servidor nuevo ya está funcionando.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "under the hood",
+      "meaningEs": "por dentro / internamente",
+      "exampleEn": "The app looks simple, but a lot happens {{under the hood}}.",
+      "exampleEs": "La app se ve sencilla, pero por dentro pasan muchas cosas.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    }
+  ]
+}

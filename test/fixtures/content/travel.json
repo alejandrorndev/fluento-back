@@ -1,0 +1,31 @@
+{
+  "slug": "travel",
+  "name": "Viajes",
+  "category": "general",
+  "words": [
+    {
+      "term": "luggage",
+      "meaningEs": "equipaje",
+      "exampleEn": "My {{luggage}} did not arrive.",
+      "exampleEs": "Mi equipaje no llegó.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "book",
+      "meaningEs": "reservar",
+      "exampleEn": "I need to {{book}} a hotel room.",
+      "exampleEs": "Necesito reservar una habitación de hotel.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "delay",
+      "meaningEs": "retraso",
+      "exampleEn": "There is a two-hour {{delay}}.",
+      "exampleEs": "Hay un retraso de dos horas.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    }
+  ]
+}

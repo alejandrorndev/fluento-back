@@ -28,6 +28,11 @@ function useTestDatabase(): void {
 /**
  * Levanta la app completa contra `fluento-db-test`, con la misma
  * configuración HTTP que `main.ts`, y aplica las migraciones pendientes.
+ *
+ * TypeORM carga `src/migrations/*.ts` con un `import()` propio que no pasa
+ * por el transformador de Jest: lo resuelve Node, que quita los tipos de forma
+ * nativa. Por eso las migraciones solo usan sintaxis de TypeScript que se
+ * puede borrar sin transformar (`import type`, sin decoradores ni `enum`).
  */
 export async function createTestApp(): Promise<INestApplication<App>> {
   useTestDatabase();

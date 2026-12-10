@@ -1,0 +1,207 @@
+{
+  "slug": "travel",
+  "name": "Viajes",
+  "category": "general",
+  "words": [
+    {
+      "term": "ticket",
+      "meaningEs": "tiquete / boleto",
+      "exampleEn": "I bought a {{ticket}} to Cartagena for December.",
+      "exampleEs": "Compré un tiquete a Cartagena para diciembre.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "passport",
+      "meaningEs": "pasaporte",
+      "exampleEn": "Don't forget your {{passport}} at home!",
+      "exampleEs": "¡No se te olvide el pasaporte en la casa!",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "cheap",
+      "meaningEs": "barato",
+      "exampleEn": "We found a {{cheap}} hotel near the beach.",
+      "exampleEs": "Encontramos un hotel barato cerca de la playa.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "arrive",
+      "meaningEs": "llegar",
+      "exampleEn": "What time does the bus {{arrive}} in Medellín?",
+      "exampleEs": "¿A qué hora llega el bus a Medellín?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "abroad",
+      "meaningEs": "en el exterior / al extranjero",
+      "exampleEn": "My sister wants to study {{abroad}} next year.",
+      "exampleEs": "Mi hermana quiere estudiar en el exterior el próximo año.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "book",
+      "meaningEs": "reservar",
+      "exampleEn": "I need to {{book}} a hotel for Friday night.",
+      "exampleEs": "Necesito reservar un hotel para el viernes en la noche.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "pack",
+      "meaningEs": "empacar",
+      "exampleEn": "I always {{pack}} the night before a trip.",
+      "exampleEs": "Siempre empaco la noche antes de un viaje.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "delayed",
+      "meaningEs": "retrasado",
+      "exampleEn": "Our flight was {{delayed}} for two hours.",
+      "exampleEs": "Nuestro vuelo estuvo retrasado dos horas.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "luggage",
+      "meaningEs": "equipaje",
+      "exampleEn": "You can bring one piece of {{luggage}} for free.",
+      "exampleEs": "Puedes llevar una pieza de equipaje gratis.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "boarding pass",
+      "meaningEs": "pase de abordar",
+      "exampleEn": "Please show your {{boarding pass}} at the gate.",
+      "exampleEs": "Por favor muestre su pase de abordar en la puerta.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "sightseeing",
+      "meaningEs": "turismo / recorrido turístico",
+      "exampleEn": "We spent the whole day {{sightseeing}} in Bogotá.",
+      "exampleEs": "Pasamos todo el día haciendo turismo en Bogotá.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "souvenir",
+      "meaningEs": "recuerdo / souvenir",
+      "exampleEn": "I bought a small {{souvenir}} for my mom.",
+      "exampleEs": "Le compré un recuerdo pequeño a mi mamá.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "check in",
+      "meaningEs": "registrarse / hacer check-in",
+      "exampleEn": "We can {{check in}} at the hotel after 3 p.m.",
+      "exampleEs": "Podemos registrarnos en el hotel después de las 3 p. m.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "get lost",
+      "meaningEs": "perderse",
+      "exampleEn": "It's easy to {{get lost}} in the old town.",
+      "exampleEs": "Es fácil perderse en el centro histórico.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "rent",
+      "meaningEs": "alquilar",
+      "exampleEn": "We want to {{rent}} a car for the weekend.",
+      "exampleEs": "Queremos alquilar un carro para el fin de semana.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "crowded",
+      "meaningEs": "lleno de gente",
+      "exampleEn": "The beach was too {{crowded}} on Saturday.",
+      "exampleEs": "La playa estaba demasiado llena de gente el sábado.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "fully booked",
+      "meaningEs": "sin cupo / completo",
+      "exampleEn": "The hotel is {{fully booked}} for the holidays.",
+      "exampleEs": "El hotel no tiene cupo para las vacaciones.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "take off",
+      "meaningEs": "despegar",
+      "exampleEn": "The plane will {{take off}} in ten minutes.",
+      "exampleEs": "El avión va a despegar en diez minutos.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "on time",
+      "meaningEs": "a tiempo / puntual",
+      "exampleEn": "Luckily, the train left {{on time}}.",
+      "exampleEs": "Por suerte, el tren salió a tiempo.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "layover",
+      "meaningEs": "escala",
+      "exampleEn": "We have a three-hour {{layover}} in Panama.",
+      "exampleEs": "Tenemos una escala de tres horas en Panamá.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "itinerary",
+      "meaningEs": "itinerario",
+      "exampleEn": "I'll send you our {{itinerary}} for the trip.",
+      "exampleEs": "Te voy a mandar nuestro itinerario del viaje.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "breathtaking",
+      "meaningEs": "impresionante / espectacular",
+      "exampleEn": "The view from the mountain was {{breathtaking}}.",
+      "exampleEs": "La vista desde la montaña era impresionante.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "off the beaten track",
+      "meaningEs": "poco turístico",
+      "exampleEn": "We prefer small towns {{off the beaten track}}.",
+      "exampleEs": "Preferimos pueblitos poco turísticos.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "set off",
+      "meaningEs": "ponerse en camino / salir",
+      "exampleEn": "Let's {{set off}} early to avoid the traffic.",
+      "exampleEs": "Salgamos temprano para evitar el tráfico.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "jet lag",
+      "meaningEs": "desfase horario / jet lag",
+      "exampleEn": "I had terrible {{jet lag}} after my flight to Madrid.",
+      "exampleEs": "Tuve un jet lag terrible después de mi vuelo a Madrid.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    }
+  ]
+}

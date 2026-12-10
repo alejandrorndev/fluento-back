@@ -1,0 +1,207 @@
+{
+  "slug": "office-talk",
+  "name": "Conversación de oficina",
+  "category": "work",
+  "words": [
+    {
+      "term": "coworker",
+      "meaningEs": "compañero de trabajo",
+      "exampleEn": "My {{coworker}} brought cake for everyone.",
+      "exampleEs": "Mi compañero de trabajo trajo torta para todos.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "boss",
+      "meaningEs": "jefe",
+      "exampleEn": "My {{boss}} is on vacation this week.",
+      "exampleEs": "Mi jefe está de vacaciones esta semana.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "office",
+      "meaningEs": "oficina",
+      "exampleEn": "Are you coming to the {{office}} tomorrow?",
+      "exampleEs": "¿Vas a venir a la oficina mañana?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "chat",
+      "meaningEs": "charlar",
+      "exampleEn": "We always {{chat}} a bit before the daily.",
+      "exampleEs": "Siempre charlamos un rato antes de la daily.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "how's it going",
+      "meaningEs": "¿qué tal? / ¿cómo va todo?",
+      "exampleEn": "Hey Ana, {{how's it going}}?",
+      "exampleEs": "Hola Ana, ¿qué tal?",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "small talk",
+      "meaningEs": "charla casual",
+      "exampleEn": "I'm not very good at {{small talk}}.",
+      "exampleEs": "No soy muy bueno para la charla casual.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "coffee break",
+      "meaningEs": "pausa para el café",
+      "exampleEn": "Let's talk about it during the {{coffee break}}.",
+      "exampleEs": "Hablemos de eso en la pausa para el café.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "day off",
+      "meaningEs": "día libre",
+      "exampleEn": "I'm taking a {{day off}} on Friday.",
+      "exampleEs": "Voy a tomarme un día libre el viernes.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "new hire",
+      "meaningEs": "empleado nuevo",
+      "exampleEn": "Let's welcome our {{new hire}}, Daniel!",
+      "exampleEs": "¡Démosle la bienvenida a Daniel, nuestro nuevo compañero!",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "catch up",
+      "meaningEs": "ponerse al día",
+      "exampleEn": "Let's {{catch up}} over lunch next week.",
+      "exampleEs": "Pongámonos al día en un almuerzo la próxima semana.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "hang out",
+      "meaningEs": "pasar el rato",
+      "exampleEn": "We sometimes {{hang out}} after work.",
+      "exampleEs": "A veces salimos a pasar el rato después del trabajo.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "joke",
+      "meaningEs": "bromear / echar chiste",
+      "exampleEn": "He loves to {{joke}} about Mondays.",
+      "exampleEs": "A él le encanta bromear sobre los lunes.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "celebrate",
+      "meaningEs": "celebrar",
+      "exampleEn": "We're going to {{celebrate}} the launch on Friday.",
+      "exampleEs": "Vamos a celebrar el lanzamiento el viernes.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "introduce",
+      "meaningEs": "presentar (a alguien)",
+      "exampleEn": "Let me {{introduce}} you to the design team.",
+      "exampleEs": "Déjame presentarte al equipo de diseño.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "friendly",
+      "meaningEs": "amable / amigable",
+      "exampleEn": "Everyone here is very {{friendly}}.",
+      "exampleEs": "Todos aquí son muy amables.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "lately",
+      "meaningEs": "últimamente",
+      "exampleEn": "Have you been busy {{lately}}?",
+      "exampleEs": "¿Has estado ocupado últimamente?",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "anyway",
+      "meaningEs": "en fin",
+      "exampleEn": "Okay, {{anyway}}, back to work!",
+      "exampleEs": "Bueno, en fin, ¡de vuelta al trabajo!",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "grab a coffee",
+      "meaningEs": "tomarse un café / un tinto",
+      "exampleEn": "Do you want to {{grab a coffee}} later?",
+      "exampleEs": "¿Quieres tomarte un tinto más tarde?",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "long time no see",
+      "meaningEs": "¡tanto tiempo sin verte!",
+      "exampleEn": "Hey Laura, {{long time no see}}!",
+      "exampleEs": "¡Hola Laura, tanto tiempo sin verte!",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "gossip",
+      "meaningEs": "chisme",
+      "exampleEn": "I try to stay away from office {{gossip}}.",
+      "exampleEs": "Trato de mantenerme lejos de los chismes de oficina.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "team building",
+      "meaningEs": "integración (de equipo)",
+      "exampleEn": "We have a {{team building}} day in December.",
+      "exampleEs": "Tenemos un día de integración en diciembre.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "get along",
+      "meaningEs": "llevarse bien",
+      "exampleEn": "I {{get along}} really well with my team.",
+      "exampleEs": "Me llevo muy bien con mi equipo.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "swamped",
+      "meaningEs": "a full / muy ocupado",
+      "exampleEn": "Sorry, I'm totally {{swamped}} this week.",
+      "exampleEs": "Perdón, estoy a full esta semana.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "awkward",
+      "meaningEs": "incómodo",
+      "exampleEn": "There was an {{awkward}} silence after his joke.",
+      "exampleEs": "Hubo un silencio incómodo después de su chiste.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "upcoming",
+      "meaningEs": "próximo",
+      "exampleEn": "Are you going to the {{upcoming}} company party?",
+      "exampleEs": "¿Vas a ir a la próxima fiesta de la empresa?",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    }
+  ]
+}

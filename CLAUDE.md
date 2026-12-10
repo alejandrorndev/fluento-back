@@ -53,7 +53,10 @@ Los paquetes de Nest solo publican ESM y este proyecto también es ESM:
 - Configuración: solo `src/common/config/app.config.ts` lee `process.env` (validado con Joi en `env.validation.ts`); el resto inyecta `appConfig.KEY`. La excepción es `src/database/data-source.ts`, que usa la CLI de TypeORM fuera de Nest.
 - Reloj: ningún servicio llama a `new Date()`; inyecta `@Inject(CLOCK) clock: Clock` (`src/common/clock/`). En pruebas, `FakeClock` (`src/common/clock/testing/`). La fecha "de hoy" de un usuario se calcula con `localDateIn(timezone, instant)`.
 - Errores: los errores previstos se lanzan como `AppError(statusCode, code, message)` con un código del catálogo `ErrorCode` y mensaje en español; `AllExceptionsFilter` produce el formato único `{ statusCode, code, message, details? }`. Los DTO de entrada usan `class-validator`; los de respuesta se documentan con `@nestjs/swagger` (las respuestas de error con `ErrorResponseDto`).
-- TypeORM con `synchronize: false` y nombres en `snake_case`. Migraciones en `src/migrations/`; la CLI corre sobre el data source compilado (`dist/database/data-source.js`), por eso los scripts compilan antes: `pnpm migration:generate <Nombre>`, `pnpm migration:run`, `pnpm migration:revert`, `pnpm migration:show`.
+- TypeORM con `synchronize: false` y nombres en `snake_case`. Las entidades se registran por clase en `src/database/entities.ts` (una entidad nueva se agrega ahí). Migraciones en `src/migrations/`; la CLI corre sobre el data source compilado (`dist/database/data-source.js`), por eso los scripts compilan antes: `pnpm migration:generate <Nombre>`, `pnpm migration:run`, `pnpm migration:revert`, `pnpm migration:show`. Revisa cada migración generada (un enum compartido entre tablas, como `cefr_level`, sale duplicado). En las e2e, Node carga las migraciones `.ts` sin pasar por Jest, así que solo usan sintaxis de tipos borrable (`import type`, sin decoradores ni `enum`).
+- TypeORM 1.x rechaza `undefined` en un `where`: arma el filtro solo con los valores presentes.
+- Contenido: un `content/seed/<slug>.json` por tema; `pnpm seed` lo valida (`src/content/seed/`) y lo carga con `runSeed` (`src/seed/`). Las e2e usan el contenido pequeño de `test/fixtures/content/`.
+- Usuario actual: `@CurrentUser()` (`src/users/`) en el parámetro del controlador; el módulo del controlador importa `UsersModule`.
 
 ## Telemetría
 

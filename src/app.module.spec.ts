@@ -6,7 +6,17 @@ import { DatabaseModule } from './database/database.module.js';
 
 @Global()
 @Module({
-  providers: [{ provide: DataSource, useValue: {} }],
+  providers: [
+    {
+      provide: DataSource,
+      // Lo mínimo para que `TypeOrmModule.forFeature` cree los repositorios.
+      useValue: {
+        options: { type: 'postgres' },
+        entityMetadatas: [],
+        getRepository: () => ({}),
+      },
+    },
+  ],
   exports: [DataSource],
 })
 class FakeDatabaseModule {}

@@ -40,7 +40,15 @@ API de Fluento, una app web gamificada para aprender inglés.
    pnpm migration:run
    ```
 
-4. Levantar la API en modo desarrollo:
+4. Cargar el contenido inicial (12 temas, 300 palabras de `content/seed/`) y crear el usuario de `DEFAULT_USER_ID`:
+
+   ```
+   pnpm seed
+   ```
+
+   Valida todos los archivos antes de escribir y, si algo está mal, indica archivo, palabra y campo. Se puede correr las veces que haga falta: no duplica nada.
+
+5. Levantar la API en modo desarrollo:
 
    ```
    pnpm start:dev
@@ -75,6 +83,7 @@ API de Fluento, una app web gamificada para aprender inglés.
 | `pnpm migration:run` | Compila y aplica las migraciones pendientes en `DATABASE_URL` |
 | `pnpm migration:revert` | Compila y revierte la última migración aplicada |
 | `pnpm migration:show` | Compila y lista las migraciones indicando cuáles están aplicadas |
+| `pnpm seed` | Compila y carga en `DATABASE_URL` el contenido de `content/seed/` (o de otra carpeta con `pnpm seed --dir <carpeta>`) y el usuario fijo; es idempotente |
 | `pnpm deploy` | `nest deploy`, incluido por el generador de Nest (sin uso en el entorno local) |
 
 Antes de cada commit: `pnpm lint && pnpm build && pnpm test && pnpm test:e2e` (las e2e necesitan la base `fluento-db-test` disponible).
