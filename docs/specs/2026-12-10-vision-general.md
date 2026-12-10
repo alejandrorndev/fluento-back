@@ -21,14 +21,14 @@ Fluento es una app web gamificada para aprender inglés desde el español. Las e
 | Backend | NestJS (TypeScript), TypeORM, PostgreSQL 17 |
 | Migraciones | TypeORM, versionadas en el repositorio; `synchronize` desactivado |
 | Frontend | React, Vite, TypeScript, Tailwind CSS, TanStack Query, React Router |
-| Pruebas | Jest (back), Vitest + Testing Library (front) |
-| Entorno local | PostgreSQL en Docker Compose; Node 24; pnpm |
+| Pruebas y lint | Jest y ESLint en ambos repositorios (Testing Library en el front) |
+| Entorno local | PostgreSQL 16 existente en Docker (puerto 5440); Node 24; pnpm |
 
 ## Repositorios
 
 | Repositorio | Contenido |
 |---|---|
-| `fluento-back` | API, migraciones, contenido precargado, `docker-compose.yml` y **todos los specs** (`docs/specs/`) |
+| `fluento-back` | API, migraciones, contenido precargado y **todos los specs** (`docs/specs/`) |
 | `fluento-front` | Aplicación web |
 
 El contrato entre ambos es la especificación OpenAPI que publica el back. El front genera sus tipos a partir de ella.
