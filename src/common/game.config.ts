@@ -29,6 +29,11 @@ export const gameConfig = {
     /** Puntos por acierto; se suman al terminar la partida. */
     pointsPerCorrect: 5,
   },
+  /** Palabras propias (fase 2, corte 7). */
+  myWords: {
+    /** Máximo de palabras propias por usuario. */
+    max: 500,
+  },
 } as const;
 
 /** Tipo de ejercicio de la sesión de estudio. */

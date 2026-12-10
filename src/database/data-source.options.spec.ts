@@ -53,6 +53,7 @@ describe('buildDataSourceOptions', () => {
       'UserStats1796922577635',
       'UserLevelChoice1796924795045',
       'SurvivalRuns1796930000000',
+      'MyWords1796940000000',
     ]);
   });
 

@@ -86,6 +86,23 @@ describe('selectNewWords', () => {
     expect(levels(4)).toEqual(['A1', 'A1', 'A2', 'A2']);
     expect(levels(5)).toEqual(['A1', 'A1', 'A2', 'A2', 'B1']);
   });
+
+  it('las prioritarias (palabras propias) van primero, sin importar el nivel', () => {
+    const own = new Set(['own-c2', 'own-a1']);
+    const mixed = [
+      word('b1', 'B1'),
+      word('own-c2', 'C2'),
+      word('a2', 'A2'),
+      word('own-a1', 'A1'),
+    ];
+    const pick = (count: number) =>
+      selectNewWords(mixed, 'B1', count, identity, (w) => own.has(w.id)).map(
+        (w) => w.id,
+      );
+
+    expect(pick(2)).toEqual(['own-c2', 'own-a1']);
+    expect(pick(4)).toEqual(['own-c2', 'own-a1', 'b1', 'a2']);
+  });
 });
 
 describe('buildPlan', () => {

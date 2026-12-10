@@ -45,15 +45,19 @@ export class Attempt {
   })
   user: User;
 
-  @Column({ type: 'uuid' })
-  wordId: string;
+  /**
+   * Palabra respondida; nula si después se borró (una palabra propia): el
+   * intento se conserva como historial.
+   */
+  @Column({ type: 'uuid', nullable: true })
+  wordId: string | null;
 
-  @ManyToOne(() => Word, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => Word, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({
     name: 'word_id',
     foreignKeyConstraintName: 'attempts_word_id_fkey',
   })
-  word: Word;
+  word: Word | null;
 
   /** Id del ejercicio dentro del plan de la sesión. */
   @Column({ type: 'uuid' })

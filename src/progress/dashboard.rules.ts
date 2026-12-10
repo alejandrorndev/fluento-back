@@ -7,7 +7,7 @@ import type {
 /** Datos del panel ya leídos de la base. */
 export interface DashboardInput {
   counts: ReviewCounts;
-  /** Palabras del contenido. */
+  /** Palabras que ve el usuario: las del seed y las suyas propias. */
   totalWords: number;
   /** Cupo diario de palabras nuevas del usuario. */
   newWordsPerDay: number;

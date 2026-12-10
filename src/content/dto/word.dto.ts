@@ -61,10 +61,22 @@ export class WordDto {
   meaningEs: string;
 
   @ApiProperty({
-    description: 'Frase de ejemplo, sin marcas.',
+    type: String,
+    nullable: true,
+    description:
+      'Frase de ejemplo, sin marcas. Siempre presente en las palabras del seed; null en una palabra propia sin ejemplo.',
     example: 'We had to postpone the meeting until Friday.',
   })
-  exampleEn: string;
+  exampleEn: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Traducción del ejemplo. Siempre presente en las palabras del seed; null en una palabra propia sin ella.',
+    example: 'Tuvimos que posponer la reunión hasta el viernes.',
+  })
+  exampleEs: string | null;
 
   @ApiProperty({ enum: PARTS_OF_SPEECH, example: 'verb' })
   partOfSpeech: PartOfSpeech;
@@ -74,6 +86,13 @@ export class WordDto {
 
   @ApiProperty({ type: WordTopicDto })
   topic: WordTopicDto;
+
+  @ApiProperty({
+    description:
+      'Palabra propia del usuario actual (tema `my-words`); se puede editar y borrar en `/my-words`.',
+    example: false,
+  })
+  isMine: boolean;
 
   @ApiProperty({
     type: WordProgressDto,

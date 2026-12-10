@@ -1,7 +1,10 @@
 import { AppError, ErrorCode } from '../common/errors/app-error.js';
 import { gradeAnswer } from './answer-grading.js';
 
-const example = 'We had to {{postpone}} the meeting.';
+const example = {
+  term: 'postpone',
+  exampleEn: 'We had to {{postpone}} the meeting.',
+};
 const choice = {
   type: 'choice' as const,
   wordId: 'w1',
@@ -46,5 +49,12 @@ describe('gradeAnswer', () => {
       isCorrect: true,
     });
     expect(gradeAnswer(write, example, 'delay').isCorrect).toBe(false);
+  });
+
+  it('write sin ejemplo: compara con term', () => {
+    const write = { type: 'write' as const, wordId: 'w1' };
+    const own = { term: 'kettle', exampleEn: null };
+    expect(gradeAnswer(write, own, ' Kettle ').isCorrect).toBe(true);
+    expect(gradeAnswer(write, own, 'tetera').isCorrect).toBe(false);
   });
 });

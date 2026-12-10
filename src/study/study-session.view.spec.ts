@@ -103,7 +103,11 @@ describe('toExerciseDto', () => {
       isRetry: false,
       answered: false,
       word: { id: 'w2', partOfSpeech: 'verb', cefrLevel: 'B1' },
-      prompt: { exampleEnWithBlank: 'I ____ it.', meaningEs: 'reservar' },
+      prompt: {
+        exampleEnWithBlank: 'I ____ it.',
+        meaningEs: 'reservar',
+        instruction: null,
+      },
       options: null,
       presentation: null,
       result: null,
@@ -158,10 +162,68 @@ describe('toExerciseDto', () => {
     });
   });
 
-  it('falla si falta una palabra del plan', () => {
-    expect(() => toExerciseDto({ ...write, wordId: 'zz' }, words)).toThrow(
-      'zz',
+  it('una palabra borrada se muestra como "(palabra borrada)", sin ejemplo', () => {
+    const dto = toExerciseDto(
+      { ...write, wordId: 'zz', answered: true },
+      words,
+      attempt({ exerciseId: 'e2', isCorrect: false, answerGiven: 'x' }),
     );
+    expect(dto.prompt).toEqual({
+      exampleEnWithBlank: null,
+      meaningEs: '(palabra borrada)',
+      instruction: 'Escribe en inglés: (palabra borrada)',
+    });
+    expect(dto.result?.word).toEqual({
+      id: 'zz',
+      term: '(palabra borrada)',
+      meaningEs: '(palabra borrada)',
+      exampleEn: null,
+      exampleEs: null,
+    });
+  });
+
+  describe('palabra propia sin ejemplo', () => {
+    const own = new Map([
+      ...words,
+      [
+        'w9',
+        {
+          ...makeWord('w9', 'kettle', 'tetera'),
+          exampleEn: null,
+          exampleEs: null,
+        },
+      ],
+    ]);
+
+    it('write: sin frase, con la consigna "Escribe en inglés"', () => {
+      expect(toExerciseDto({ ...write, wordId: 'w9' }, own).prompt).toEqual({
+        exampleEnWithBlank: null,
+        meaningEs: 'tetera',
+        instruction: 'Escribe en inglés: tetera',
+      });
+    });
+
+    it('choice: prompt.exampleEn y la presentación sin ejemplo', () => {
+      const dto = toExerciseDto({ ...choice, wordId: 'w9' }, own);
+      expect(dto.prompt).toEqual({ exampleEn: null });
+      expect(dto.presentation).toEqual({
+        meaningEs: 'tetera',
+        exampleEn: null,
+        exampleEs: null,
+      });
+    });
+
+    it('el resultado de un write espera term', () => {
+      const dto = toExerciseDto(
+        { ...write, wordId: 'w9', answered: true },
+        own,
+        attempt({ exerciseId: 'e2', isCorrect: true, answerGiven: 'kettle' }),
+      );
+      expect(dto.result).toMatchObject({
+        correctAnswer: 'kettle',
+        word: { term: 'kettle', exampleEn: null, exampleEs: null },
+      });
+    });
   });
 });
 

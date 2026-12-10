@@ -6,6 +6,7 @@ import {
   type TopicCategory,
 } from '../content.enums.js';
 import { hasSingleMarker } from '../example-text.js';
+import { MY_WORDS_TOPIC } from '../my-words.rules.js';
 
 /** Un archivo de `content/seed/` ya leído, antes de validarlo. */
 export interface ContentFile {
@@ -86,7 +87,8 @@ function list(values: readonly string[]): string {
  *
  * Reglas: campos obligatorios y no vacíos; `slug` en minúsculas con guiones e
  * igual al nombre del archivo; `category`, `partOfSpeech` y `cefrLevel`
- * válidos; exactamente un `{{…}}` en `exampleEn`; ningún `slug` repetido y
+ * válidos; exactamente un `{{…}}` en `exampleEn`; `my-words` reservado (es
+ * el tema de las palabras propias); ningún `slug` repetido y
  * ningún `term` repetido en el mismo archivo ni entre archivos (sin distinguir
  * mayúsculas).
  */
@@ -122,6 +124,8 @@ export function validateContent(files: ContentFile[]): SeedTopic[] {
       report('slug', 'es obligatorio');
     } else if (!SLUG.test(slug)) {
       report('slug', 'solo admite minúsculas, números y guiones');
+    } else if (slug === MY_WORDS_TOPIC.slug) {
+      report('slug', `${slug} está reservado para las palabras propias`);
     } else if (`${slug}.json` !== file) {
       report('slug', `debe coincidir con el nombre del archivo (${file})`);
     } else if (slugs.has(slug)) {

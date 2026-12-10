@@ -17,6 +17,7 @@ const word = {
   cefrLevel: 'B1',
   topicId: TOPIC_ID,
   topic: { id: TOPIC_ID, slug: 'meetings', name: 'Reuniones' },
+  source: 'seed',
 } as Word;
 
 describe('toWordDto', () => {
@@ -26,10 +27,26 @@ describe('toWordDto', () => {
       term: 'postpone',
       meaningEs: 'posponer',
       exampleEn: 'We had to postpone the meeting.',
+      exampleEs: 'Tuvimos que posponer la reunión.',
       partOfSpeech: 'verb',
       cefrLevel: 'B1',
       topic: { id: TOPIC_ID, slug: 'meetings', name: 'Reuniones' },
+      isMine: false,
       progress: null,
+    });
+  });
+
+  it('una palabra propia sin ejemplo: isMine true y ejemplos null', () => {
+    const own = {
+      ...word,
+      exampleEn: null,
+      exampleEs: null,
+      source: 'user',
+    } as Word;
+    expect(toWordDto(own, null)).toMatchObject({
+      exampleEn: null,
+      exampleEs: null,
+      isMine: true,
     });
   });
 

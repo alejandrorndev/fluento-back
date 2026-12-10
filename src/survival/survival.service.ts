@@ -4,6 +4,7 @@ import { DataSource, type EntityManager, In } from 'typeorm';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { gameConfig } from '../common/game.config.js';
 import { Word } from '../content/word.entity.js';
+import { visibleWordsWhere } from '../content/word-visibility.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { GamificationService } from '../gamification/gamification.service.js';
 import { ReviewService } from '../review/review.service.js';
@@ -134,7 +135,7 @@ export class SurvivalService {
       }
 
       const word = await manager.findOneByOrFail(Word, { id: current.wordId });
-      const { isCorrect } = gradeAnswer(current, word.exampleEn, answer);
+      const { isCorrect } = gradeAnswer(current, word, answer);
       const { lives, score, lost } = applySurvivalAnswer(run, isCorrect);
       run.lives = lives;
       run.score = score;
@@ -254,11 +255,15 @@ export class SurvivalService {
     if (!picked) {
       return null;
     }
-    // Los distractores de `choice` salen de todas las palabras, como en la
-    // sesión de estudio; `write` no los necesita.
+    // Los distractores de `choice` salen de las palabras que ve el usuario
+    // (las del seed y las suyas), como en la sesión de estudio; `write` no
+    // los necesita.
     const pool =
       exerciseTypeForBox(picked.box) === 'choice'
-        ? await manager.find(Word, { order: { id: 'ASC' } })
+        ? await manager.find(Word, {
+            where: visibleWordsWhere(userId),
+            order: { id: 'ASC' },
+          })
         : [];
     const word =
       pool.find((candidate) => candidate.id === picked.wordId) ??

@@ -28,7 +28,7 @@ export class DashboardService {
     const [stats, counts, totalWords, openSessionId] = await Promise.all([
       this.gamification.getStats(user),
       this.review.counts(this.dataSource.manager, user.id, today),
-      this.words.count(),
+      this.words.count(user.id),
       this.studySessions.openSessionId(user.id),
     ]);
     return {

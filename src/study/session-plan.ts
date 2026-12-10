@@ -76,17 +76,22 @@ export function newWordsQuota({
 }
 
 /**
- * Elige hasta `count` palabras nuevas: al azar, y luego por preferencia de
- * nivel (spec 4.1).
+ * Elige hasta `count` palabras nuevas (spec 4.1): primero las que cumplen
+ * `isPriority` (las palabras propias del usuario, fase 2 corte 7), al azar;
+ * después las demás, al azar y luego por preferencia de nivel.
  */
 export function selectNewWords<W extends WordLike>(
   candidates: W[],
   userLevel: CefrLevel,
   count: number,
   random: Random,
+  isPriority: (word: W) => boolean = () => false,
 ): W[] {
   if (count <= 0) return [];
-  return orderNewWordsByLevel(shuffle(candidates, random), userLevel).slice(
+  const shuffled = shuffle(candidates, random);
+  const priority = shuffled.filter((word) => isPriority(word));
+  const rest = shuffled.filter((word) => !isPriority(word));
+  return [...priority, ...orderNewWordsByLevel(rest, userLevel)].slice(
     0,
     count,
   );

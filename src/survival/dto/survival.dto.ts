@@ -137,7 +137,7 @@ export class SurvivalCorrectAnswerDto {
 
   @ApiProperty({
     description:
-      'Lo que había que responder: en `choice`, el significado (igual a `meaningEs`); en `write`, el texto esperado en la frase (puede ser una forma de `term`, p. ej. "postponed").',
+      'Lo que había que responder: en `choice`, el significado (igual a `meaningEs`); en `write`, el texto esperado en la frase (puede ser una forma de `term`, p. ej. "postponed") o `term` si la palabra no tiene ejemplo.',
     example: 'posponer',
   })
   text: string;

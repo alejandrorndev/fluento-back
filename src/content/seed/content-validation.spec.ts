@@ -117,6 +117,18 @@ describe('validateContent', () => {
       ]);
     });
 
+    it('rechaza el slug my-words, reservado para las palabras propias', () => {
+      expect(
+        issuesOf([file(topic({ slug: 'my-words' }), 'my-words.json')]),
+      ).toEqual([
+        {
+          file: 'my-words.json',
+          field: 'slug',
+          message: 'my-words está reservado para las palabras propias',
+        },
+      ]);
+    });
+
     it('rechaza un slug repetido entre archivos', () => {
       const issues = issuesOf([
         file(topic({ words: [word({ term: 'a' })] })),

@@ -19,7 +19,17 @@ import {
 import { Topic } from './topic.entity.js';
 
 @Entity('words')
-@Index('words_term_topic_id_key', ['term', 'topicId'], { unique: true })
+/**
+ * `words_term_topic_id_key` solo aplica al seed: todas las palabras propias van
+ * al tema `my-words`. Las propias tienen además el índice único
+ * `words_created_by_lower_term_key` sobre (`created_by`, `lower(term)`) con
+ * `source = 'user'` (migración `MyWords`); TypeORM no declara índices de
+ * expresiones, por eso no aparece aquí.
+ */
+@Index('words_term_topic_id_key', ['term', 'topicId'], {
+  unique: true,
+  where: `"source" = 'seed'`,
+})
 export class Word {
   @PrimaryGeneratedColumn('uuid', { primaryKeyConstraintName: 'words_pkey' })
   id: string;
@@ -31,12 +41,15 @@ export class Word {
   @Column({ type: 'text' })
   meaningEs: string;
 
-  /** Frase de ejemplo; la forma usada va marcada con `{{…}}`. */
-  @Column({ type: 'text' })
-  exampleEn: string;
+  /**
+   * Frase de ejemplo; la forma usada va marcada con `{{…}}`. Obligatoria en el
+   * seed; una palabra propia puede no tenerla.
+   */
+  @Column({ type: 'text', nullable: true })
+  exampleEn: string | null;
 
-  @Column({ type: 'text' })
-  exampleEs: string;
+  @Column({ type: 'text', nullable: true })
+  exampleEs: string | null;
 
   @Column({ type: 'enum', enum: PARTS_OF_SPEECH, enumName: 'part_of_speech' })
   partOfSpeech: PartOfSpeech;

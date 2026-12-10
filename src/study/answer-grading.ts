@@ -1,4 +1,4 @@
-import { isWriteAnswerCorrect } from './exercise.rules.js';
+import { isWriteAnswerCorrect, type WrittenWord } from './exercise.rules.js';
 import type { PlanItem } from './session-plan.js';
 import { StudyErrors } from './study.errors.js';
 
@@ -13,11 +13,12 @@ export interface GradedAnswer {
  * Califica `answer` para un ejercicio. En `choice`, `answer` es el id opaco de
  * una de las opciones (sin importar mayúsculas ni espacios); si no lo es,
  * lanza `VALIDATION_ERROR`. En `write`, se compara con el texto marcado en
- * `exampleEn` de la palabra, ignorando mayúsculas y espacios.
+ * `exampleEn` de la palabra o, si no tiene ejemplo, con `term`, ignorando
+ * mayúsculas y espacios.
  */
 export function gradeAnswer(
   item: Pick<PlanItem, 'type' | 'wordId' | 'options'>,
-  exampleEn: string,
+  word: WrittenWord,
   answer: string,
 ): GradedAnswer {
   if (item.type === 'choice') {
@@ -32,6 +33,6 @@ export function gradeAnswer(
   }
   return {
     answerGiven: answer,
-    isCorrect: isWriteAnswerCorrect(answer, exampleEn),
+    isCorrect: isWriteAnswerCorrect(answer, word),
   };
 }

@@ -6,7 +6,11 @@ export class TopicDto {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
-  @ApiProperty({ example: 'meetings' })
+  @ApiProperty({
+    description:
+      'Identificador estable. `my-words` es el tema "Mis palabras" con las palabras propias del usuario: va primero y solo aparece si el usuario tiene alguna.',
+    example: 'meetings',
+  })
   slug: string;
 
   @ApiProperty({ example: 'Reuniones' })
@@ -15,7 +19,13 @@ export class TopicDto {
   @ApiProperty({ enum: TOPIC_CATEGORIES, example: 'work' })
   category: TopicCategory;
 
-  @ApiProperty({ type: 'integer', minimum: 0, example: 35 })
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Palabras del tema que ve el usuario actual: las del seed y, en `my-words`, las suyas propias.',
+    example: 35,
+  })
   totalWords: number;
 
   @ApiProperty({

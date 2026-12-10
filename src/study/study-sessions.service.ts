@@ -7,6 +7,7 @@ import { gameConfig } from '../common/game.config.js';
 import { TopicsService } from '../content/topics.service.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { Word } from '../content/word.entity.js';
+import { visibleWordsWhere } from '../content/word-visibility.js';
 import { GamificationService } from '../gamification/gamification.service.js';
 import { displayedStreak } from '../gamification/streak.rules.js';
 import { ReviewService } from '../review/review.service.js';
@@ -144,11 +145,7 @@ export class StudySessionsService {
       }
 
       const word = await manager.findOneByOrFail(Word, { id: item.wordId });
-      const { answerGiven, isCorrect } = gradeAnswer(
-        item,
-        word.exampleEn,
-        answer,
-      );
+      const { answerGiven, isCorrect } = gradeAnswer(item, word, answer);
 
       const now = this.clock.now();
       const outcome = item.isRetry
@@ -367,7 +364,11 @@ export class StudySessionsService {
       seenToday,
     });
 
-    const allWords = await manager.find(Word, { order: { id: 'ASC' } });
+    // Solo las palabras que ve el usuario: las del seed y las suyas.
+    const allWords = await manager.find(Word, {
+      where: visibleWordsWhere(user.id),
+      order: { id: 'ASC' },
+    });
     const words = new Map(allWords.map((word) => [word.id, word]));
     const started = await this.review.startedWordIds(manager, user.id);
     const candidates = allWords.filter(
@@ -379,6 +380,7 @@ export class StudySessionsService {
       user.cefrLevel,
       newQuota,
       this.random,
+      (word) => word.source === 'user',
     );
     const reviews = due.flatMap((userWord): DueReview<Word>[] => {
       const word = words.get(userWord.wordId);

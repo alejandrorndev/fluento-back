@@ -212,6 +212,7 @@ describe('Contenido (e2e)', () => {
             term: 'postpone',
             meaningEs: 'posponer',
             exampleEn: 'We had to postpone the meeting until Friday.',
+            exampleEs: 'Tuvimos que posponer la reunión hasta el viernes.',
             partOfSpeech: 'verb',
             cefrLevel: 'B1',
             topic: {
@@ -219,6 +220,7 @@ describe('Contenido (e2e)', () => {
               slug: 'meetings',
               name: 'Reuniones',
             },
+            isMine: false,
             progress: null,
           },
         ],

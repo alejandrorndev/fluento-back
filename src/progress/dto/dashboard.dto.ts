@@ -41,7 +41,7 @@ export class DashboardTodayDto {
     type: 'integer',
     minimum: 0,
     description:
-      'Palabras del contenido que el usuario nunca vio, sin filtro de tema y sin mirar el cupo diario. Si es mayor que 0 se puede pedir una sesión `extra` para aprender más.',
+      'Palabras que el usuario nunca vio (las del seed y sus palabras propias), sin filtro de tema y sin mirar el cupo diario. Si es mayor que 0 se puede pedir una sesión `extra` para aprender más.',
     example: 335,
   })
   unseenWords: number;
@@ -71,7 +71,8 @@ export class DashboardVocabularyDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: 'Palabras del contenido.',
+    description:
+      'Vocabulario del usuario: las palabras del seed más sus palabras propias.',
     example: 420,
   })
   total: number;
