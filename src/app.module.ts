@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { appConfig } from './common/config/app.config.js';
 import { envValidationSchema } from './common/config/env.validation.js';
+import { DatabaseModule } from './database/database.module.js';
 
 @Module({
   imports: [
@@ -10,6 +11,7 @@ import { envValidationSchema } from './common/config/env.validation.js';
       load: [appConfig],
       validationSchema: envValidationSchema,
     }),
+    DatabaseModule,
   ],
 })
 export class AppModule {}

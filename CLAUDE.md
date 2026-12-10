@@ -49,6 +49,9 @@ Los paquetes de Nest solo publican ESM y este proyecto también es ESM:
 
 `src/main.ts` crea la app y escucha en `PORT` (3000 por defecto); `src/app.module.ts` es el módulo raíz que importa los demás.
 
+- Configuración: solo `src/common/config/app.config.ts` lee `process.env` (validado con Joi en `env.validation.ts`); el resto inyecta `appConfig.KEY`. La excepción es `src/database/data-source.ts`, que usa la CLI de TypeORM fuera de Nest.
+- TypeORM con `synchronize: false` y nombres en `snake_case`. Migraciones en `src/migrations/`; la CLI corre sobre el data source compilado (`dist/database/data-source.js`), por eso los scripts compilan antes: `pnpm migration:generate <Nombre>`, `pnpm migration:run`, `pnpm migration:revert`, `pnpm migration:show`.
+
 ## Telemetría
 
 El proyecto no usa NestJS Observe ni ninguna telemetría externa.
