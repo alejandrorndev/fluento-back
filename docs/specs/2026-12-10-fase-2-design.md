@@ -154,7 +154,7 @@ CRUD, validaciones, duplicado, aislamiento entre usuarios, prioridad en la sesi�
 - **Intento:** el usuario responde los 10 ejercicios y envía todo junto; el back corrige y guarda el intento. Las opciones se barajan por intento con el `RANDOM` inyectado (ids opacos, como en `choice`); `order` envía las palabras barajadas.
 - **Puntos:** `gameConfig.grammar.pointsPerCorrect` (5) por acierto en cada intento + `gameConfig.grammar.firstPassBonus` (20) la primera vez que se aprueba.
 - **Progreso:** `best_score`, `attempts`, `passed_at`.
-- `order`: correcto si la frase normalizada (minúsculas, espacios simples, sin puntuación final) coincide con `answer`.
+- `order`: correcto si la frase normalizada (minúsculas, espacios simples, sin puntuación final) coincide con `answer` o con alguna de `alsoAccepted` (opcional en el JSON: otros órdenes válidos, p. ej. "if you study you will pass" para "you will pass if you study").
 
 ### Datos
 
