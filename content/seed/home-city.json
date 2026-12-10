@@ -1,0 +1,287 @@
+{
+  "slug": "home-city",
+  "name": "Casa y ciudad",
+  "category": "general",
+  "words": [
+    {
+      "term": "house",
+      "meaningEs": "casa",
+      "exampleEn": "Our {{house}} has a small garden.",
+      "exampleEs": "Nuestra casa tiene un jardín pequeño.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "room",
+      "meaningEs": "cuarto / habitación",
+      "exampleEn": "My {{room}} is next to the bathroom.",
+      "exampleEs": "Mi cuarto está al lado del baño.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "kitchen",
+      "meaningEs": "cocina",
+      "exampleEn": "My mother is in the {{kitchen}}.",
+      "exampleEs": "Mi mamá está en la cocina.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "street",
+      "meaningEs": "calle",
+      "exampleEn": "I live on a quiet {{street}}.",
+      "exampleEs": "Vivo en una calle tranquila.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "city",
+      "meaningEs": "ciudad",
+      "exampleEn": "Medellín is a beautiful {{city}}.",
+      "exampleEs": "Medellín es una ciudad hermosa.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "park",
+      "meaningEs": "parque",
+      "exampleEn": "The children play in the {{park}}.",
+      "exampleEs": "Los niños juegan en el parque.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "bus",
+      "meaningEs": "bus",
+      "exampleEn": "I take the {{bus}} to work.",
+      "exampleEs": "Tomo el bus para ir al trabajo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "live",
+      "meaningEs": "vivir",
+      "exampleEn": "I {{live}} with my parents.",
+      "exampleEs": "Vivo con mis papás.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "big",
+      "meaningEs": "grande",
+      "exampleEn": "Bogotá is a very {{big}} city.",
+      "exampleEs": "Bogotá es una ciudad muy grande.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "near",
+      "meaningEs": "cerca",
+      "exampleEn": "The supermarket is very {{near}}.",
+      "exampleEs": "El supermercado queda muy cerca.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "neighbor",
+      "meaningEs": "vecino",
+      "exampleEn": "Our {{neighbor}} has a very friendly dog.",
+      "exampleEs": "Nuestro vecino tiene un perro muy amigable.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "clean",
+      "meaningEs": "limpiar",
+      "exampleEn": "We {{clean}} the whole house on Saturdays.",
+      "exampleEs": "Limpiamos toda la casa los sábados.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "downstairs",
+      "meaningEs": "abajo / en el primer piso",
+      "exampleEn": "The kitchen is {{downstairs}}.",
+      "exampleEs": "La cocina queda abajo.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "quiet",
+      "meaningEs": "tranquilo / silencioso",
+      "exampleEn": "I live on a very {{quiet}} street.",
+      "exampleEs": "Vivo en una calle muy tranquila.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "move",
+      "meaningEs": "mudarse",
+      "exampleEn": "We want to {{move}} to a bigger apartment.",
+      "exampleEs": "Queremos mudarnos a un apartamento más grande.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "landlord",
+      "meaningEs": "arrendador / dueño",
+      "exampleEn": "The {{landlord}} lives on the top floor.",
+      "exampleEs": "El arrendador vive en el último piso.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "neighborhood",
+      "meaningEs": "barrio",
+      "exampleEn": "There are many parks in my {{neighborhood}}.",
+      "exampleEs": "Hay muchos parques en mi barrio.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "traffic",
+      "meaningEs": "tráfico / trancón",
+      "exampleEn": "There is a lot of {{traffic}} on Friday evenings.",
+      "exampleEs": "Hay mucho trancón los viernes por la tarde.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "sidewalk",
+      "meaningEs": "andén",
+      "exampleEn": "Please don't park on the {{sidewalk}}.",
+      "exampleEs": "Por favor no se parquee en el andén.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "furniture",
+      "meaningEs": "muebles",
+      "exampleEn": "We bought new {{furniture}} for the living room.",
+      "exampleEs": "Compramos muebles nuevos para la sala.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "noisy",
+      "meaningEs": "ruidoso",
+      "exampleEn": "The street outside my window is very {{noisy}}.",
+      "exampleEs": "La calle frente a mi ventana es muy ruidosa.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "spacious",
+      "meaningEs": "amplio / espacioso",
+      "exampleEn": "The new apartment is bright and {{spacious}}.",
+      "exampleEs": "El apartamento nuevo es iluminado y amplio.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "share",
+      "meaningEs": "compartir",
+      "exampleEn": "I {{share}} an apartment with two friends.",
+      "exampleEs": "Comparto un apartamento con dos amigos.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "fix",
+      "meaningEs": "arreglar",
+      "exampleEn": "Can you help me {{fix}} the kitchen sink?",
+      "exampleEs": "¿Me ayudas a arreglar el lavaplatos?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "get around",
+      "meaningEs": "moverse / desplazarse",
+      "exampleEn": "It's easy to {{get around}} the city by bike.",
+      "exampleEs": "Es fácil moverse por la ciudad en bicicleta.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "on foot",
+      "meaningEs": "a pie",
+      "exampleEn": "The supermarket is ten minutes away {{on foot}}.",
+      "exampleEs": "El supermercado queda a diez minutos a pie.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "block",
+      "meaningEs": "cuadra",
+      "exampleEn": "Walk one more {{block}} and turn right.",
+      "exampleEs": "Camine una cuadra más y voltee a la derecha.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "safe",
+      "meaningEs": "seguro",
+      "exampleEn": "Is this area {{safe}} at night?",
+      "exampleEs": "¿Esta zona es segura de noche?",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "lock",
+      "meaningEs": "cerrar con llave",
+      "exampleEn": "Remember to {{lock}} the door when you leave.",
+      "exampleEs": "Acuérdate de cerrar la puerta con llave cuando salgas.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "outskirts",
+      "meaningEs": "afueras",
+      "exampleEn": "They live on the {{outskirts}} of Medellín.",
+      "exampleEs": "Viven en las afueras de Medellín.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "run-down",
+      "meaningEs": "deteriorado / descuidado",
+      "exampleEn": "That old building looks really {{run-down}}.",
+      "exampleEs": "Ese edificio viejo se ve muy deteriorado.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "settle in",
+      "meaningEs": "instalarse / adaptarse",
+      "exampleEn": "It took us a month to {{settle in}} to our new home.",
+      "exampleEs": "Nos demoramos un mes en instalarnos en la casa nueva.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "utilities",
+      "meaningEs": "servicios públicos",
+      "exampleEn": "The rent includes water and other {{utilities}}.",
+      "exampleEs": "El arriendo incluye el agua y otros servicios públicos.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "within walking distance",
+      "meaningEs": "cerca, caminando",
+      "exampleEn": "The park is {{within walking distance}} of my house.",
+      "exampleEs": "El parque queda cerca de mi casa, caminando.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "pedestrian",
+      "meaningEs": "peatón",
+      "exampleEn": "A {{pedestrian}} was crossing the street.",
+      "exampleEs": "Un peatón estaba cruzando la calle.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    }
+  ]
+}

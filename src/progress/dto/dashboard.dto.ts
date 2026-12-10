@@ -1,0 +1,103 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
+import { MeStatsDto } from '../../gamification/dto/stats.dto.js';
+
+/** El usuario actual, resumido para el saludo. */
+export class DashboardUserDto {
+  @ApiProperty({ example: 'Estudiante' })
+  name: string;
+
+  @ApiProperty({ enum: CEFR_LEVELS, example: 'B1' })
+  cefrLevel: CefrLevel;
+
+  @ApiProperty({
+    description:
+      'El usuario ya eligió su nivel (`PATCH /me`). Si es false, la app le pregunta antes de estudiar.',
+    example: true,
+  })
+  levelChosen: boolean;
+}
+
+/** Lo que toca estudiar hoy (en la zona del usuario). */
+export class DashboardTodayDto {
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Palabras con el repaso pendiente (`nextReviewOn <= hoy`).',
+    example: 12,
+  })
+  dueReviews: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Palabras nuevas que se pueden estudiar hoy: el menor entre el cupo diario restante y las palabras nunca vistas.',
+    example: 10,
+  })
+  newWordsAvailable: number;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description: 'Id de la sesión abierta; null si no hay.',
+    example: null,
+  })
+  openSessionId: string | null;
+
+  @ApiProperty({
+    type: String,
+    format: 'date',
+    nullable: true,
+    description:
+      'Solo si `dueReviews` es 0: el día del próximo repaso (`YYYY-MM-DD`). null si hay repasos pendientes o si no hay ninguno programado.',
+    example: null,
+  })
+  nextReviewOn: string | null;
+}
+
+/** Progreso del vocabulario. */
+export class DashboardVocabularyDto {
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Palabras del contenido.',
+    example: 420,
+  })
+  total: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Palabras empezadas (estudiadas al menos una vez).',
+    example: 85,
+  })
+  started: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Palabras dominadas: en la caja 5.',
+    example: 12,
+  })
+  mastered: number;
+}
+
+/** Respuesta de `GET /dashboard`. */
+export class DashboardDto {
+  @ApiProperty({ type: DashboardUserDto })
+  user: DashboardUserDto;
+
+  @ApiProperty({
+    type: MeStatsDto,
+    description: 'Lo mismo que `GET /me/stats`.',
+  })
+  stats: MeStatsDto;
+
+  @ApiProperty({ type: DashboardTodayDto })
+  today: DashboardTodayDto;
+
+  @ApiProperty({ type: DashboardVocabularyDto })
+  vocabulary: DashboardVocabularyDto;
+}

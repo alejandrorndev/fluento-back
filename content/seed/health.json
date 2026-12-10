@@ -1,0 +1,287 @@
+{
+  "slug": "health",
+  "name": "Salud",
+  "category": "general",
+  "words": [
+    {
+      "term": "doctor",
+      "meaningEs": "médico / doctor",
+      "exampleEn": "The {{doctor}} is very kind.",
+      "exampleEs": "El médico es muy amable.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "hospital",
+      "meaningEs": "hospital",
+      "exampleEn": "My uncle is in the {{hospital}}.",
+      "exampleEs": "Mi tío está en el hospital.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "body",
+      "meaningEs": "cuerpo",
+      "exampleEn": "Water is good for your {{body}}.",
+      "exampleEs": "El agua es buena para tu cuerpo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "head",
+      "meaningEs": "cabeza",
+      "exampleEn": "My {{head}} feels hot.",
+      "exampleEs": "Siento la cabeza caliente.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "eye",
+      "meaningEs": "ojo",
+      "exampleEn": "I have something in my {{eye}}.",
+      "exampleEs": "Tengo algo en el ojo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "cold",
+      "meaningEs": "resfriado / gripa",
+      "exampleEn": "I have a {{cold}} today.",
+      "exampleEs": "Hoy tengo gripa.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "feel",
+      "meaningEs": "sentirse",
+      "exampleEn": "I {{feel}} tired today.",
+      "exampleEs": "Hoy me siento cansado.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "rest",
+      "meaningEs": "descansar",
+      "exampleEn": "You need to {{rest}} at home.",
+      "exampleEs": "Necesitas descansar en la casa.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "fine",
+      "meaningEs": "bien (de salud)",
+      "exampleEn": "Thanks, I'm {{fine}} now.",
+      "exampleEs": "Gracias, ya estoy bien.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "strong",
+      "meaningEs": "fuerte",
+      "exampleEn": "My grandfather is old but {{strong}}.",
+      "exampleEs": "Mi abuelo es mayor pero fuerte.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "headache",
+      "meaningEs": "dolor de cabeza",
+      "exampleEn": "I have a terrible {{headache}} today.",
+      "exampleEs": "Hoy tengo un dolor de cabeza terrible.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "sick",
+      "meaningEs": "enfermo",
+      "exampleEn": "I can't go to class because I'm {{sick}}.",
+      "exampleEs": "No puedo ir a clase porque estoy enfermo.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "medicine",
+      "meaningEs": "medicina / remedio",
+      "exampleEn": "Take this {{medicine}} twice a day.",
+      "exampleEs": "Tómate esta medicina dos veces al día.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "hurt",
+      "meaningEs": "doler",
+      "exampleEn": "Does your knee still {{hurt}}?",
+      "exampleEs": "¿Todavía te duele la rodilla?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "exercise",
+      "meaningEs": "hacer ejercicio",
+      "exampleEn": "I try to {{exercise}} three times a week.",
+      "exampleEs": "Trato de hacer ejercicio tres veces a la semana.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "symptom",
+      "meaningEs": "síntoma",
+      "exampleEn": "A high fever is a common {{symptom}} of the flu.",
+      "exampleEs": "La fiebre alta es un síntoma común de la gripa.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "pill",
+      "meaningEs": "pastilla",
+      "exampleEn": "I took a {{pill}} for the pain.",
+      "exampleEs": "Me tomé una pastilla para el dolor.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "prescription",
+      "meaningEs": "fórmula médica",
+      "exampleEn": "You need a {{prescription}} to buy this medicine.",
+      "exampleEs": "Necesitas una fórmula médica para comprar esta medicina.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "check-up",
+      "meaningEs": "chequeo / control médico",
+      "exampleEn": "I have a {{check-up}} with my doctor next week.",
+      "exampleEs": "Tengo un control con mi médico la próxima semana.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "injury",
+      "meaningEs": "lesión",
+      "exampleEn": "He had a knee {{injury}} playing soccer.",
+      "exampleEs": "Tuvo una lesión de rodilla jugando fútbol.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "cough",
+      "meaningEs": "toser",
+      "exampleEn": "The smoke made me {{cough}} a lot.",
+      "exampleEs": "El humo me hizo toser mucho.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "sneeze",
+      "meaningEs": "estornudar",
+      "exampleEn": "Dust always makes me {{sneeze}}.",
+      "exampleEs": "El polvo siempre me hace estornudar.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "recover",
+      "meaningEs": "recuperarse",
+      "exampleEn": "It took me two weeks to {{recover}} completely.",
+      "exampleEs": "Me demoré dos semanas en recuperarme por completo.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "healthy",
+      "meaningEs": "saludable / sano",
+      "exampleEn": "I want to eat more {{healthy}} food.",
+      "exampleEs": "Quiero comer comida más saludable.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "dizzy",
+      "meaningEs": "mareado",
+      "exampleEn": "I felt {{dizzy}} when I stood up.",
+      "exampleEs": "Me sentí mareado cuando me paré.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "sore",
+      "meaningEs": "adolorido",
+      "exampleEn": "My legs are {{sore}} after yesterday's run.",
+      "exampleEs": "Tengo las piernas adoloridas después de correr ayer.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "see a doctor",
+      "meaningEs": "ir al médico",
+      "exampleEn": "You should {{see a doctor}} about that cough.",
+      "exampleEs": "Deberías ir al médico por esa tos.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "feel better",
+      "meaningEs": "sentirse mejor",
+      "exampleEn": "I hope you {{feel better}} soon.",
+      "exampleEs": "Espero que te sientas mejor pronto.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "allergic",
+      "meaningEs": "alérgico",
+      "exampleEn": "I'm {{allergic}} to peanuts.",
+      "exampleEs": "Soy alérgico al maní.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "treatment",
+      "meaningEs": "tratamiento",
+      "exampleEn": "The {{treatment}} lasts about three months.",
+      "exampleEs": "El tratamiento dura unos tres meses.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "side effect",
+      "meaningEs": "efecto secundario",
+      "exampleEn": "A common {{side effect}} of this pill is sleepiness.",
+      "exampleEs": "Un efecto secundario común de esta pastilla es el sueño.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "get over",
+      "meaningEs": "reponerse de / superar",
+      "exampleEn": "It took me a week to {{get over}} the flu.",
+      "exampleEs": "Me demoré una semana en reponerme de la gripa.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "heal",
+      "meaningEs": "sanar / cicatrizar",
+      "exampleEn": "The cut will {{heal}} in a few days.",
+      "exampleEs": "La cortada va a sanar en pocos días.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "regularly",
+      "meaningEs": "con regularidad",
+      "exampleEn": "You should check your blood pressure {{regularly}}.",
+      "exampleEs": "Deberías revisarte la presión con regularidad.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "under the weather",
+      "meaningEs": "indispuesto / maluco",
+      "exampleEn": "I'm feeling a bit {{under the weather}} today.",
+      "exampleEs": "Hoy me siento un poco maluco.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    }
+  ]
+}

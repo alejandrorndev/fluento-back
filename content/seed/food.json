@@ -1,0 +1,287 @@
+{
+  "slug": "food",
+  "name": "Comida y restaurantes",
+  "category": "general",
+  "words": [
+    {
+      "term": "water",
+      "meaningEs": "agua",
+      "exampleEn": "Can I have a glass of {{water}}?",
+      "exampleEs": "¿Me regalas un vaso de agua?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "bread",
+      "meaningEs": "pan",
+      "exampleEn": "I eat {{bread}} with cheese for breakfast.",
+      "exampleEs": "Como pan con queso en el desayuno.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "eat",
+      "meaningEs": "comer",
+      "exampleEn": "We {{eat}} lunch at one o'clock.",
+      "exampleEs": "Almorzamos a la una.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "drink",
+      "meaningEs": "beber / tomar",
+      "exampleEn": "I {{drink}} orange juice every day.",
+      "exampleEs": "Tomo jugo de naranja todos los días.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "rice",
+      "meaningEs": "arroz",
+      "exampleEn": "My mother makes chicken with {{rice}}.",
+      "exampleEs": "Mi mamá hace arroz con pollo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "egg",
+      "meaningEs": "huevo",
+      "exampleEn": "I want an {{egg}} for breakfast.",
+      "exampleEs": "Quiero un huevo para el desayuno.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "fruit",
+      "meaningEs": "fruta",
+      "exampleEn": "Mango is my favorite {{fruit}}.",
+      "exampleEs": "El mango es mi fruta favorita.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "cook",
+      "meaningEs": "cocinar",
+      "exampleEn": "My brother likes to {{cook}}.",
+      "exampleEs": "A mi hermano le gusta cocinar.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "hot",
+      "meaningEs": "caliente",
+      "exampleEn": "Be careful, the soup is {{hot}}.",
+      "exampleEs": "Cuidado, la sopa está caliente.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "sweet",
+      "meaningEs": "dulce",
+      "exampleEn": "This cake is very {{sweet}}.",
+      "exampleEs": "Este pastel es muy dulce.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "hungry",
+      "meaningEs": "con hambre",
+      "exampleEn": "I'm really {{hungry}}. Let's eat something.",
+      "exampleEs": "Tengo mucha hambre. Comamos algo.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "menu",
+      "meaningEs": "menú / carta",
+      "exampleEn": "Could we see the {{menu}}, please?",
+      "exampleEs": "¿Nos regala la carta, por favor?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "delicious",
+      "meaningEs": "delicioso",
+      "exampleEn": "My grandmother's soup is {{delicious}}.",
+      "exampleEs": "La sopa de mi abuela es deliciosa.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "order",
+      "meaningEs": "pedir (en un restaurante)",
+      "exampleEn": "Are you ready to {{order}}?",
+      "exampleEs": "¿Ya están listos para pedir?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "bill",
+      "meaningEs": "cuenta",
+      "exampleEn": "Can we have the {{bill}}, please?",
+      "exampleEs": "¿Nos trae la cuenta, por favor?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "recipe",
+      "meaningEs": "receta",
+      "exampleEn": "This {{recipe}} is easy and quick.",
+      "exampleEs": "Esta receta es fácil y rápida.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "ingredient",
+      "meaningEs": "ingrediente",
+      "exampleEn": "Plantain is the main {{ingredient}} in this dish.",
+      "exampleEs": "El plátano es el ingrediente principal de este plato.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "spicy",
+      "meaningEs": "picante",
+      "exampleEn": "Is this sauce very {{spicy}}?",
+      "exampleEs": "¿Esta salsa es muy picante?",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "boil",
+      "meaningEs": "hervir",
+      "exampleEn": "First, {{boil}} the potatoes for twenty minutes.",
+      "exampleEs": "Primero, hierva las papas durante veinte minutos.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "fry",
+      "meaningEs": "freír",
+      "exampleEn": "My dad likes to {{fry}} the fish with garlic.",
+      "exampleEs": "A mi papá le gusta freír el pescado con ajo.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "dessert",
+      "meaningEs": "postre",
+      "exampleEn": "Do you want {{dessert}} or just coffee?",
+      "exampleEs": "¿Quieres postre o solo café?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "tip",
+      "meaningEs": "propina",
+      "exampleEn": "We usually leave a ten percent {{tip}}.",
+      "exampleEs": "Normalmente dejamos un diez por ciento de propina.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "vegetarian",
+      "meaningEs": "vegetariano",
+      "exampleEn": "Do you have any {{vegetarian}} options?",
+      "exampleEs": "¿Tienen alguna opción vegetariana?",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "taste",
+      "meaningEs": "probar",
+      "exampleEn": "Do you want to {{taste}} the soup?",
+      "exampleEs": "¿Quieres probar la sopa?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "portion",
+      "meaningEs": "porción",
+      "exampleEn": "The {{portion}} was too big for one person.",
+      "exampleEs": "La porción era demasiado grande para una persona.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "leftovers",
+      "meaningEs": "sobras",
+      "exampleEn": "We had the {{leftovers}} for lunch the next day.",
+      "exampleEs": "Almorzamos las sobras al día siguiente.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "to go",
+      "meaningEs": "para llevar",
+      "exampleEn": "Can I get a coffee {{to go}}?",
+      "exampleEs": "¿Me da un café para llevar?",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "set the table",
+      "meaningEs": "poner la mesa",
+      "exampleEn": "Can you help me {{set the table}}?",
+      "exampleEs": "¿Me ayudas a poner la mesa?",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "fresh",
+      "meaningEs": "fresco",
+      "exampleEn": "They make the juice with {{fresh}} fruit.",
+      "exampleEs": "Hacen el jugo con fruta fresca.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "craving",
+      "meaningEs": "antojo",
+      "exampleEn": "I have a {{craving}} for something sweet.",
+      "exampleEs": "Tengo antojo de algo dulce.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "season",
+      "meaningEs": "sazonar / condimentar",
+      "exampleEn": "Don't forget to {{season}} the meat.",
+      "exampleEs": "No se te olvide sazonar la carne.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "treat",
+      "meaningEs": "invitar",
+      "exampleEn": "Let me {{treat}} you to lunch today.",
+      "exampleEs": "Déjame invitarte a almorzar hoy.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "split the bill",
+      "meaningEs": "dividir la cuenta",
+      "exampleEn": "Let's {{split the bill}} three ways.",
+      "exampleEs": "Dividamos la cuenta entre tres.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "barely",
+      "meaningEs": "apenas / casi no",
+      "exampleEn": "I {{barely}} ate anything today.",
+      "exampleEs": "Hoy casi no comí nada.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "appetizer",
+      "meaningEs": "entrada / aperitivo",
+      "exampleEn": "Let's share an {{appetizer}} first.",
+      "exampleEs": "Compartamos una entrada primero.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    }
+  ]
+}

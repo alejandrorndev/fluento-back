@@ -1,0 +1,29 @@
+/**
+ * Constantes del juego (spec 4.1–4.5). Las reglas puras las leen de aquí;
+ * no dependen de Nest ni del entorno.
+ */
+export const gameConfig = {
+  session: { maxExercises: 15, maxRetriesPerWord: 1 },
+  boxes: { min: 1, max: 5, intervalDays: { 1: 1, 2: 2, 3: 4, 4: 8, 5: 16 } },
+  exerciseTypeByBox: {
+    1: 'choice',
+    2: 'choice',
+    3: 'write',
+    4: 'write',
+    5: 'write',
+  },
+  choice: { optionsCount: 4 },
+  points: {
+    choice: 10,
+    write: 15,
+    streakBonus: 20,
+    streakEvery: 5,
+    dailyBonus: 30,
+  },
+} as const;
+
+/** Tipo de ejercicio de la sesión de estudio. */
+export type ExerciseType = 'choice' | 'write';
+
+/** Caja válida del repaso espaciado (1–5). */
+export type Box = keyof typeof gameConfig.boxes.intervalDays;

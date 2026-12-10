@@ -1,0 +1,6 @@
+allowBuilds:
+  '@parcel/watcher': true
+  # Telemetría de swagger-ui-dist: el proyecto no usa telemetría externa.
+  '@scarf/scarf': false
+  '@swc/core': true
+  esbuild: true

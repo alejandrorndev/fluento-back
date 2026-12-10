@@ -1,0 +1,15 @@
+{
+  "slug": "travel",
+  "name": "Viajes",
+  "category": "general",
+  "words": [
+    {
+      "term": "luggage",
+      "meaningEs": "equipaje",
+      "exampleEn": "My luggage did not arrive.",
+      "exampleEs": "Mi equipaje no llegó.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    }
+  ]
+}

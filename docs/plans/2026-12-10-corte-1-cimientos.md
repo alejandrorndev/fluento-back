@@ -11,9 +11,10 @@ No se crea ninguna tabla de negocio en este corte; eso empieza en el corte 2.
 
 ## Convenciones
 
-- **Rama:** `corte-1-cimientos` en cada repositorio. Se integra a `main` al cumplir la verificación final.
+- **Rama:** todo el desarrollo va a `develop` en cada repositorio. El paso a `main` se hace con un PR que abre el dueño del proyecto.
 - **Commits:** uno por tarea, con prefijo convencional (`chore:`, `feat:`, `test:`, `docs:`).
 - **Versiones:** las últimas estables que instalen los generadores oficiales el día de la implementación. Node 24 y pnpm.
+- **Pruebas y lint:** siempre **Jest** y **ESLint**, en ambos repositorios, aunque el generador traiga otra herramienta. Si una versión de TypeScript no es compatible con `typescript-eslint`, se usa la versión compatible más reciente.
 - **Orden:** primero todo el back (B1–B9), luego el front (F1–F7), porque el front genera sus tipos desde el Swagger del back.
 - **Cada tarea termina con su verificación en verde** antes de pasar a la siguiente.
 
@@ -34,18 +35,25 @@ El repositorio ya tiene `README.md` y `docs/`, así que el proyecto se genera en
 
 **Verificación:** `pnpm lint`, `pnpm build` y `pnpm test` terminan sin errores.
 
-### B2. PostgreSQL en Docker
+### B1b. Jest, ESLint y guías para asistentes
 
-1. `docker-compose.yml` con un servicio `db`:
-   - imagen `postgres:17`;
-   - usuario, contraseña y base `fluento` tomados de variables con valores por defecto para desarrollo;
-   - puerto del host configurable con `DB_PORT` (por defecto 5432);
-   - volumen con nombre para los datos;
-   - `healthcheck` con `pg_isready`.
-2. `docker/initdb/01-create-test-db.sql` que crea la base `fluento_test`; se monta en `/docker-entrypoint-initdb.d`.
-3. `.env.example` con: `PORT=3000`, `DATABASE_URL`, `DATABASE_URL_TEST`, `CORS_ORIGIN=http://localhost:5173`, `DEFAULT_USER_ID` (un UUID fijo). Copiarlo a `.env` en local.
+La CLI de Nest 12 genera Vitest y oxlint; el proyecto usa **Jest** y **ESLint**.
 
-**Verificación:** `docker compose up -d` deja el contenedor `healthy`, y `docker compose exec db psql -U fluento -l` lista `fluento` y `fluento_test`.
+1. Quitar Vitest, `@vitest/*`, oxlint y sus configuraciones.
+2. Configurar Jest para un proyecto ESM (los paquetes de Nest 12 solo publican ESM): pruebas unitarias `src/**/*.spec.ts` y e2e `test/**/*.e2e-spec.ts` con su propia configuración. Scripts `test`, `test:watch`, `test:cov`, `test:e2e`.
+3. Configurar ESLint (flat config) con `typescript-eslint` con tipos y `eslint-config-prettier`. Script `lint`.
+4. Agregar `CLAUDE.md` con las notas de NestJS del proyecto adaptadas a Jest, ESLint y sin telemetría, y la carpeta `.claude/skills/` con las skills oficiales de NestJS.
+
+**Verificación:** una prueba unitaria trivial pasa con `pnpm test`; `pnpm lint` y `pnpm build` sin errores.
+
+### B2. Base de datos local
+
+La base de desarrollo es `fluento-db`, dentro de un PostgreSQL 16 que ya corre en Docker en el puerto 5440 (contenedor compartido `security-db`). No se crea un contenedor propio ni `docker-compose.yml`.
+
+1. Crear la base de pruebas `fluento-db-test` en ese mismo servidor, si no existe.
+2. `.env.example` con: `PORT=3000`, `DATABASE_URL`, `DATABASE_URL_TEST`, `CORS_ORIGIN=http://localhost:5173`, `DEFAULT_USER_ID` (un UUID fijo), con valores de ejemplo sin contraseña real. Copiarlo a `.env` con los datos reales.
+
+**Verificación:** con las URL del `.env`, se puede conectar a `fluento-db` y a `fluento-db-test`.
 
 ### B3. Configuración validada
 
@@ -129,7 +137,7 @@ El repositorio ya tiene `README.md` y `docs/`, así que el proyecto se genera en
 4. Ampliar `README.md` con requisitos, los comandos de la sección 7 del spec y la lista de scripts.
 5. Commit, push de la rama.
 
-**Verificación de la parte A:** con Docker arriba, `pnpm lint && pnpm build && pnpm test && pnpm test:e2e` pasa completo.
+**Verificación de la parte A:** con la base de datos arriba, `pnpm lint && pnpm build && pnpm test && pnpm test:e2e` pasa completo.
 
 ---
 
@@ -144,6 +152,15 @@ El repositorio ya tiene `README.md` y `docs/`, así que el proyecto se genera en
 5. Borrar el contenido de ejemplo de Vite.
 
 **Verificación:** `pnpm lint` y `pnpm build` sin errores; `pnpm dev` abre una página en blanco con el título "Fluento".
+
+### F1b. ESLint en lugar de oxlint
+
+create-vite genera TypeScript 7 y oxlint, y `typescript-eslint` aún no admite TypeScript 7.
+
+1. Bajar TypeScript a la versión más reciente que admita `typescript-eslint` (6.0.x).
+2. Quitar oxlint y configurar ESLint (flat config) con `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` y `eslint-config-prettier`.
+
+**Verificación:** `pnpm lint`, `pnpm format:check` y `pnpm build` sin errores.
 
 ### F2. Tailwind y tema
 
@@ -193,7 +210,7 @@ Esta pantalla es provisional: el corte 5 la reemplaza por el panel. Su función 
 
 ### F6. Pruebas
 
-1. Instalar Vitest, Testing Library (`react`, `user-event`, `jest-dom`), `jsdom` y MSW.
+1. Instalar Jest (entorno `jsdom`), Testing Library (`react`, `user-event`, `jest-dom`) y MSW. Jest debe resolver el alias `@/` y no depender de `import.meta.env` (la URL de la API se lee en un único módulo de configuración que las pruebas pueden sustituir).
 2. `src/test/setup.ts` con `jest-dom` y el servidor de MSW; `src/test/render.tsx` con un `render` que envuelve en los proveedores (router y query client sin reintentos).
 3. Pruebas de `HealthPage`:
    - muestra el esqueleto mientras carga;
@@ -212,17 +229,17 @@ Esta pantalla es provisional: el corte 5 la reemplaza por el panel. Su función 
 
 ## Verificación final del corte
 
-Con ambos repos en su rama `corte-1-cimientos`:
+Con ambos repos en su rama `develop`:
 
-1. Desde cero en `fluento-back`: `docker compose up -d`, `pnpm install`, `pnpm migration:run`, `pnpm start:dev`.
+1. Desde cero en `fluento-back`, con la base `fluento-db` disponible: `pnpm install`, `pnpm migration:run`, `pnpm start:dev`.
 2. Desde cero en `fluento-front`: `pnpm install`, `pnpm gen:api` (no debe producir cambios respecto al archivo versionado), `pnpm dev`.
 3. `http://localhost:5173` muestra "Todo listo" con la API y la base de datos arriba.
-4. Al detener el contenedor de la base (`docker compose stop db`) y pulsar "Reintentar", la pantalla muestra el estado de error; al volver a iniciarlo y reintentar, vuelve a "Todo listo".
+4. Al detener la API y pulsar "Reintentar", la pantalla muestra el estado de error; al volver a iniciarla y reintentar, vuelve a "Todo listo". (No se detiene el contenedor de la base, porque lo comparten otros proyectos; el caso "base caída" lo cubren las pruebas de B7.)
 5. El interruptor de tema funciona y se conserva al recargar.
 6. La pantalla se ve bien a 360 px de ancho.
 7. Todas las suites, `lint` y `build` pasan en ambos repos.
 
-Cumplido esto, cada rama se integra a `main` y se escribe el plan del corte 2 (contenido).
+Cumplido esto, se abren los PRs de `develop` a `main` y se escribe el plan del corte 2 (contenido).
 
 ## Fuera de este corte
 

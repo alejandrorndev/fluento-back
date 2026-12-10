@@ -1,0 +1,287 @@
+{
+  "slug": "job-interviews",
+  "name": "Entrevistas de trabajo",
+  "category": "work",
+  "words": [
+    {
+      "term": "work",
+      "meaningEs": "trabajar",
+      "exampleEn": "I {{work}} in a bank.",
+      "exampleEs": "Trabajo en un banco.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "name",
+      "meaningEs": "nombre",
+      "exampleEn": "My {{name}} is Laura.",
+      "exampleEs": "Mi nombre es Laura.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "age",
+      "meaningEs": "edad",
+      "exampleEn": "What is your {{age}}?",
+      "exampleEs": "¿Cuál es tu edad?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "study",
+      "meaningEs": "estudiar",
+      "exampleEn": "I {{study}} English at night.",
+      "exampleEs": "Estudio inglés por la noche.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "learn",
+      "meaningEs": "aprender",
+      "exampleEn": "I want to {{learn}} new things.",
+      "exampleEs": "Quiero aprender cosas nuevas.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "student",
+      "meaningEs": "estudiante",
+      "exampleEn": "I am a university {{student}}.",
+      "exampleEs": "Soy estudiante universitario.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "speak",
+      "meaningEs": "hablar (un idioma)",
+      "exampleEn": "I {{speak}} Spanish and a little English.",
+      "exampleEs": "Hablo español y un poco de inglés.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "language",
+      "meaningEs": "idioma",
+      "exampleEn": "English is a useful {{language}}.",
+      "exampleEs": "El inglés es un idioma útil.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "good at",
+      "meaningEs": "bueno para",
+      "exampleEn": "I am {{good at}} math.",
+      "exampleEs": "Soy bueno para las matemáticas.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "money",
+      "meaningEs": "dinero / plata",
+      "exampleEn": "I need {{money}} for my studies.",
+      "exampleEs": "Necesito plata para mis estudios.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "job",
+      "meaningEs": "trabajo / empleo",
+      "exampleEn": "I'm looking for a new {{job}} in tech.",
+      "exampleEs": "Estoy buscando un nuevo trabajo en tecnología.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "company",
+      "meaningEs": "empresa",
+      "exampleEn": "Why do you want to work for our {{company}}?",
+      "exampleEs": "¿Por qué quieres trabajar en nuestra empresa?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "salary",
+      "meaningEs": "salario / sueldo",
+      "exampleEn": "What are your {{salary}} expectations?",
+      "exampleEs": "¿Cuáles son tus expectativas salariales?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "earn",
+      "meaningEs": "ganar (dinero)",
+      "exampleEn": "How much do you {{earn}} in your current job?",
+      "exampleEs": "¿Cuánto ganas en tu trabajo actual?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "hard-working",
+      "meaningEs": "trabajador",
+      "exampleEn": "My last manager said I'm very {{hard-working}}.",
+      "exampleEs": "Mi jefe anterior dijo que soy muy trabajador.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "interview",
+      "meaningEs": "entrevista",
+      "exampleEn": "I have a job {{interview}} on Monday.",
+      "exampleEs": "Tengo una entrevista de trabajo el lunes.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "skill",
+      "meaningEs": "habilidad",
+      "exampleEn": "Communication is an important {{skill}} for this role.",
+      "exampleEs": "La comunicación es una habilidad importante para este cargo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "position",
+      "meaningEs": "cargo / puesto",
+      "exampleEn": "The backend {{position}} is still open.",
+      "exampleEs": "El cargo de backend todavía está abierto.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "resume",
+      "meaningEs": "hoja de vida",
+      "exampleEn": "Please send us your {{resume}} in English.",
+      "exampleEs": "Por favor envíanos tu hoja de vida en inglés.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "apply",
+      "meaningEs": "postularse / aplicar",
+      "exampleEn": "I want to {{apply}} for the senior role.",
+      "exampleEs": "Quiero postularme para el cargo senior.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "hire",
+      "meaningEs": "contratar",
+      "exampleEn": "They want to {{hire}} two new developers.",
+      "exampleEs": "Quieren contratar a dos desarrolladores nuevos.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "manage",
+      "meaningEs": "gestionar / administrar",
+      "exampleEn": "I {{manage}} the cloud infrastructure for three clients.",
+      "exampleEs": "Gestiono la infraestructura en la nube de tres clientes.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "achieve",
+      "meaningEs": "lograr",
+      "exampleEn": "What did you {{achieve}} in your last job?",
+      "exampleEs": "¿Qué lograste en tu último trabajo?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "lead",
+      "meaningEs": "liderar",
+      "exampleEn": "I {{lead}} a team of four developers.",
+      "exampleEs": "Lidero un equipo de cuatro desarrolladores.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "reliable",
+      "meaningEs": "confiable",
+      "exampleEn": "My teammates know I'm {{reliable}}.",
+      "exampleEs": "Mis compañeros saben que soy confiable.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "remote",
+      "meaningEs": "remoto",
+      "exampleEn": "Is this position fully {{remote}}?",
+      "exampleEs": "¿Este cargo es totalmente remoto?",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "fluently",
+      "meaningEs": "con fluidez",
+      "exampleEn": "I want to speak English {{fluently}} in meetings.",
+      "exampleEs": "Quiero hablar inglés con fluidez en las reuniones.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "team player",
+      "meaningEs": "buen compañero de equipo",
+      "exampleEn": "I'm a {{team player}} and I enjoy pair programming.",
+      "exampleEs": "Soy buen compañero de equipo y disfruto programar en pareja.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "in charge of",
+      "meaningEs": "a cargo de / encargado de",
+      "exampleEn": "I was {{in charge of}} the payments module.",
+      "exampleEs": "Estaba a cargo del módulo de pagos.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "strength",
+      "meaningEs": "fortaleza / punto fuerte",
+      "exampleEn": "My main {{strength}} is solving problems.",
+      "exampleEs": "Mi principal fortaleza es resolver problemas.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "background",
+      "meaningEs": "trayectoria / formación",
+      "exampleEn": "Tell me a bit about your {{background}}.",
+      "exampleEs": "Cuéntame un poco sobre tu trayectoria.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "negotiate",
+      "meaningEs": "negociar",
+      "exampleEn": "I'd like to {{negotiate}} the start date.",
+      "exampleEs": "Me gustaría negociar la fecha de inicio.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "proactive",
+      "meaningEs": "proactivo",
+      "exampleEn": "We're looking for someone {{proactive}} and curious.",
+      "exampleEs": "Buscamos a alguien proactivo y curioso.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "willing",
+      "meaningEs": "dispuesto",
+      "exampleEn": "Are you {{willing}} to travel once a month?",
+      "exampleEs": "¿Estás dispuesto a viajar una vez al mes?",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "bring to the table",
+      "meaningEs": "aportar",
+      "exampleEn": "What can you {{bring to the table}}?",
+      "exampleEs": "¿Qué puedes aportar?",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    }
+  ]
+}

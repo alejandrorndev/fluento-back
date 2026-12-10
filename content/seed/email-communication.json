@@ -1,0 +1,287 @@
+{
+  "slug": "email-communication",
+  "name": "Correos y comunicación",
+  "category": "work",
+  "words": [
+    {
+      "term": "write",
+      "meaningEs": "escribir",
+      "exampleEn": "Please {{write}} your name here.",
+      "exampleEs": "Por favor, escribe tu nombre aquí.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "read",
+      "meaningEs": "leer",
+      "exampleEn": "I {{read}} my messages in the morning.",
+      "exampleEs": "Leo mis mensajes en la mañana.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "send",
+      "meaningEs": "enviar / mandar",
+      "exampleEn": "Can you {{send}} me the photo?",
+      "exampleEs": "¿Me puedes mandar la foto?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "letter",
+      "meaningEs": "carta",
+      "exampleEn": "My grandmother wrote me a {{letter}}.",
+      "exampleEs": "Mi abuela me escribió una carta.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "address",
+      "meaningEs": "dirección",
+      "exampleEn": "What is your email {{address}}?",
+      "exampleEs": "¿Cuál es tu dirección de correo?",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "phone",
+      "meaningEs": "teléfono / celular",
+      "exampleEn": "My {{phone}} is on the table.",
+      "exampleEs": "Mi celular está en la mesa.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "answer",
+      "meaningEs": "responder / contestar",
+      "exampleEn": "Please {{answer}} my question.",
+      "exampleEs": "Por favor, responde mi pregunta.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "question",
+      "meaningEs": "pregunta",
+      "exampleEn": "I have a {{question}} for you.",
+      "exampleEs": "Tengo una pregunta para ti.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "short",
+      "meaningEs": "corto",
+      "exampleEn": "Her message is very {{short}}.",
+      "exampleEs": "Su mensaje es muy corto.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "soon",
+      "meaningEs": "pronto",
+      "exampleEn": "I will call you {{soon}}.",
+      "exampleEs": "Te llamo pronto.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A1"
+    },
+    {
+      "term": "email",
+      "meaningEs": "correo (electrónico)",
+      "exampleEn": "I'll send you an {{email}} with the details.",
+      "exampleEs": "Te voy a mandar un correo con los detalles.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "message",
+      "meaningEs": "mensaje",
+      "exampleEn": "I left you a {{message}} on Slack.",
+      "exampleEs": "Te dejé un mensaje en Slack.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "subject",
+      "meaningEs": "asunto",
+      "exampleEn": "Please write a clear {{subject}} for the email.",
+      "exampleEs": "Por favor escribe un asunto claro para el correo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "reply",
+      "meaningEs": "responder",
+      "exampleEn": "I'll {{reply}} to the client this afternoon.",
+      "exampleEs": "Le voy a responder al cliente esta tarde.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "below",
+      "meaningEs": "abajo / a continuación",
+      "exampleEn": "Please see the details {{below}}.",
+      "exampleEs": "Por favor mira los detalles a continuación.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "A2"
+    },
+    {
+      "term": "attachment",
+      "meaningEs": "archivo adjunto",
+      "exampleEn": "I can't open the {{attachment}}.",
+      "exampleEs": "No puedo abrir el archivo adjunto.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "inbox",
+      "meaningEs": "bandeja de entrada",
+      "exampleEn": "My {{inbox}} is full after the holidays.",
+      "exampleEs": "Mi bandeja de entrada está llena después de las vacaciones.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "draft",
+      "meaningEs": "borrador",
+      "exampleEn": "I saved a {{draft}} of the proposal.",
+      "exampleEs": "Guardé un borrador de la propuesta.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "thread",
+      "meaningEs": "hilo",
+      "exampleEn": "Please reply in the same {{thread}}.",
+      "exampleEs": "Por favor responde en el mismo hilo.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "forward",
+      "meaningEs": "reenviar",
+      "exampleEn": "Can you {{forward}} me that email?",
+      "exampleEs": "¿Me puedes reenviar ese correo?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "cc",
+      "meaningEs": "copiar (en un correo)",
+      "exampleEn": "Please {{cc}} my manager on your reply.",
+      "exampleEs": "Por favor copia a mi jefe en tu respuesta.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "confirm",
+      "meaningEs": "confirmar",
+      "exampleEn": "Can you {{confirm}} the time of the meeting?",
+      "exampleEs": "¿Puedes confirmar la hora de la reunión?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "remind",
+      "meaningEs": "recordar (a alguien)",
+      "exampleEn": "Can you {{remind}} me to send the invoice?",
+      "exampleEs": "¿Me puedes recordar enviar la factura?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "follow up",
+      "meaningEs": "hacer seguimiento",
+      "exampleEn": "I'll {{follow up}} with the client tomorrow.",
+      "exampleEs": "Mañana le hago seguimiento al cliente.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "urgent",
+      "meaningEs": "urgente",
+      "exampleEn": "This request is {{urgent}}, please check it today.",
+      "exampleEs": "Esta solicitud es urgente, por favor revísala hoy.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "formal",
+      "meaningEs": "formal",
+      "exampleEn": "Use a {{formal}} tone with new clients.",
+      "exampleEs": "Usa un tono formal con los clientes nuevos.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "polite",
+      "meaningEs": "cortés / amable",
+      "exampleEn": "Always be {{polite}}, even when the client is upset.",
+      "exampleEs": "Siempre sé cortés, incluso cuando el cliente está molesto.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "let me know",
+      "meaningEs": "avísame",
+      "exampleEn": "Please {{let me know}} if you have any questions.",
+      "exampleEs": "Por favor avísame si tienes alguna pregunta.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "kind regards",
+      "meaningEs": "saludos cordiales",
+      "exampleEn": "You can close the email with {{kind regards}} and your name.",
+      "exampleEs": "Puedes cerrar el correo con \"saludos cordiales\" y tu nombre.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "recipient",
+      "meaningEs": "destinatario",
+      "exampleEn": "Check the {{recipient}} before you hit send.",
+      "exampleEs": "Revisa el destinatario antes de darle enviar.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "clarify",
+      "meaningEs": "aclarar",
+      "exampleEn": "Could you {{clarify}} what you mean by \"soon\"?",
+      "exampleEs": "¿Podrías aclarar a qué te refieres con \"pronto\"?",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "loop in",
+      "meaningEs": "incluir (en la conversación)",
+      "exampleEn": "I'll {{loop in}} Carlos, he knows the API.",
+      "exampleEs": "Voy a incluir a Carlos, él conoce la API.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "concise",
+      "meaningEs": "conciso",
+      "exampleEn": "Keep your emails short and {{concise}}.",
+      "exampleEs": "Mantén tus correos cortos y concisos.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "promptly",
+      "meaningEs": "sin demora",
+      "exampleEn": "Thanks for replying so {{promptly}}.",
+      "exampleEs": "Gracias por responder tan rápido.",
+      "partOfSpeech": "adverb",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "thanks in advance",
+      "meaningEs": "gracias de antemano",
+      "exampleEn": "Please review it by Friday, {{thanks in advance}}.",
+      "exampleEs": "Por favor revísalo antes del viernes, gracias de antemano.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    }
+  ]
+}

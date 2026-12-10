@@ -1,0 +1,39 @@
+{
+  "slug": "meetings",
+  "name": "Reuniones",
+  "category": "work",
+  "words": [
+    {
+      "term": "postpone",
+      "meaningEs": "posponer",
+      "exampleEn": "We had to {{postpone}} the meeting until Friday.",
+      "exampleEs": "Tuvimos que posponer la reunión hasta el viernes.",
+      "partOfSpeech": "verb",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "agenda",
+      "meaningEs": "orden del día",
+      "exampleEn": "Please send the {{agenda}} before the call.",
+      "exampleEs": "Por favor envía el orden del día antes de la llamada.",
+      "partOfSpeech": "noun",
+      "cefrLevel": "B1"
+    },
+    {
+      "term": "follow up",
+      "meaningEs": "hacer seguimiento",
+      "exampleEn": "I will {{follow up}} with the client tomorrow.",
+      "exampleEs": "Haré seguimiento con el cliente mañana.",
+      "partOfSpeech": "phrase",
+      "cefrLevel": "B2"
+    },
+    {
+      "term": "late",
+      "meaningEs": "tarde",
+      "exampleEn": "Sorry, I am {{late}} for the meeting.",
+      "exampleEs": "Perdón, llego tarde a la reunión.",
+      "partOfSpeech": "adjective",
+      "cefrLevel": "A2"
+    }
+  ]
+}
