@@ -11,7 +11,26 @@ describe('envValidationSchema', () => {
     const result = envValidationSchema.validate(validEnv);
 
     expect(result.error).toBeUndefined();
-    expect(result.value).toMatchObject({ ...validEnv, PORT: 3000 });
+    expect(result.value).toMatchObject({
+      ...validEnv,
+      PORT: 3000,
+      DB_MIGRATIONS_RUN: false,
+    });
+  });
+
+  it('convierte DB_MIGRATIONS_RUN a booleano y rechaza otros valores', () => {
+    const ok = envValidationSchema.validate({
+      ...validEnv,
+      DB_MIGRATIONS_RUN: 'true',
+    });
+    expect(ok.error).toBeUndefined();
+    expect(ok.value).toMatchObject({ DB_MIGRATIONS_RUN: true });
+
+    const { error } = envValidationSchema.validate({
+      ...validEnv,
+      DB_MIGRATIONS_RUN: 'quizas',
+    });
+    expect(error).toBeDefined();
   });
 
   it('convierte PORT a número', () => {

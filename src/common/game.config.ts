@@ -3,7 +3,7 @@
  * no dependen de Nest ni del entorno.
  */
 export const gameConfig = {
-  session: { maxExercises: 15, maxRetriesPerWord: 1 },
+  session: { maxExercises: 15, maxRetriesPerWord: 1, extraNewWords: 10 },
   boxes: { min: 1, max: 5, intervalDays: { 1: 1, 2: 2, 3: 4, 4: 8, 5: 16 } },
   exerciseTypeByBox: {
     1: 'choice',

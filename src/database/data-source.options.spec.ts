@@ -17,13 +17,21 @@ describe('buildDataSourceOptions', () => {
     'postgres://user:pass@localhost:5440/fluento-db',
   ) as PostgresOptions;
 
-  it('usa la URL y nunca sincroniza ni migra al arrancar', () => {
+  it('usa la URL y por defecto nunca sincroniza ni migra al arrancar', () => {
     expect(options).toMatchObject({
       type: 'postgres',
       url: 'postgres://user:pass@localhost:5440/fluento-db',
       synchronize: false,
       migrationsRun: false,
     });
+  });
+
+  it('migra al arrancar solo si se pide', () => {
+    expect(
+      buildDataSourceOptions('postgres://u:p@localhost:5440/db', {
+        migrationsRun: true,
+      }),
+    ).toMatchObject({ migrationsRun: true, synchronize: false });
   });
 
   it('lista las entidades y las migraciones por clase', () => {

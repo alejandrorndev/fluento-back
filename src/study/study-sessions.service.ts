@@ -25,6 +25,7 @@ import {
   buildPlan,
   buildRetry,
   type DueReview,
+  newWordsQuota,
   selectNewWords,
 } from './session-plan.js';
 import { StudySession } from './study-session.entity.js';
@@ -38,6 +39,7 @@ import {
   toStudySessionDto,
   type WordsById,
 } from './study-session.view.js';
+import type { SessionMode } from './study.enums.js';
 import { StudyErrors } from './study.errors.js';
 
 const OPEN_SESSION_INDEX = 'study_sessions_user_id_open_key';
@@ -51,6 +53,13 @@ function isUniqueViolation(error: unknown, constraint: string): boolean {
     constraint?: string;
   };
   return driverError.code === '23505' && driverError.constraint === constraint;
+}
+
+export interface StartSessionOptions {
+  /** Tema del que salen las palabras nuevas. */
+  topicId?: string;
+  /** `daily` (por defecto) respeta el cupo diario; `extra` no. */
+  mode?: SessionMode;
 }
 
 export interface StartSessionResult {
@@ -73,9 +82,12 @@ export class StudySessionsService {
 
   /**
    * Devuelve la sesión abierta del usuario o arma una nueva (spec 4.1). Si
-   * hay una abierta, `topicId` se ignora.
+   * hay una abierta, `topicId` y `mode` se ignoran.
    */
-  async start(user: User, topicId?: string): Promise<StartSessionResult> {
+  async start(
+    user: User,
+    { topicId, mode = 'daily' }: StartSessionOptions = {},
+  ): Promise<StartSessionResult> {
     const open = await this.findOpen(user.id);
     if (open) {
       return { session: await this.toDto(open, user), created: false };
@@ -86,7 +98,7 @@ export class StudySessionsService {
 
     try {
       const session = await this.dataSource.transaction((manager) =>
-        this.createSession(manager, user, topicId ?? null),
+        this.createSession(manager, user, topicId ?? null, mode),
       );
       return { session: await this.toDto(session, user), created: true };
     } catch (error) {
@@ -348,6 +360,7 @@ export class StudySessionsService {
     manager: EntityManager,
     user: User,
     topicId: string | null,
+    mode: SessionMode,
   ): Promise<StudySession> {
     const now = this.clock.now();
     const today = localDateIn(user.timezone, now);
@@ -364,10 +377,12 @@ export class StudySessionsService {
       user.id,
       today,
     );
-    const newQuota = Math.min(
-      maxExercises - due.length,
-      Math.max(0, user.newWordsPerDay - seenToday),
-    );
+    const newQuota = newWordsQuota({
+      mode,
+      reviewCount: due.length,
+      newWordsPerDay: user.newWordsPerDay,
+      seenToday,
+    });
 
     const allWords = await manager.find(Word, { order: { id: 'ASC' } });
     const words = new Map(allWords.map((word) => [word.id, word]));

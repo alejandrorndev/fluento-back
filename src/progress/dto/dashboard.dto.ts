@@ -38,6 +38,15 @@ export class DashboardTodayDto {
   newWordsAvailable: number;
 
   @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Palabras del contenido que el usuario nunca vio, sin filtro de tema y sin mirar el cupo diario. Si es mayor que 0 se puede pedir una sesión `extra` para aprender más.',
+    example: 335,
+  })
+  unseenWords: number;
+
+  @ApiProperty({
     type: String,
     format: 'uuid',
     nullable: true,

@@ -30,6 +30,7 @@ export function buildDashboardProgress({
     today: {
       dueReviews: counts.due,
       newWordsAvailable: Math.min(remainingQuota, neverSeen),
+      unseenWords: neverSeen,
       openSessionId,
       nextReviewOn: counts.due === 0 ? counts.nextReviewOn : null,
     },

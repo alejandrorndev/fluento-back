@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -7,6 +8,8 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
+import { gameConfig } from '../../common/game.config.js';
+import { SESSION_MODES, type SessionMode } from '../study.enums.js';
 
 /** Cuerpo de `POST /study-sessions`. */
 export class CreateStudySessionDto {
@@ -18,6 +21,15 @@ export class CreateStudySessionDto {
   @IsOptional()
   @IsUUID()
   topicId?: string;
+
+  @ApiPropertyOptional({
+    enum: SESSION_MODES,
+    default: 'daily',
+    description: `\`daily\`: repasos pendientes y palabras nuevas hasta completar el cupo diario restante. \`extra\`: repasos pendientes y hasta ${gameConfig.session.extraNewWords} palabras nuevas aunque el cupo diario ya esté agotado. En ambos, como máximo ${gameConfig.session.maxExercises} ejercicios. Si ya hay una sesión abierta, se ignora.`,
+  })
+  @IsOptional()
+  @IsIn(SESSION_MODES)
+  mode?: SessionMode;
 }
 
 /** Parámetro `:id` de las rutas de una sesión. */
