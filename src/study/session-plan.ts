@@ -8,6 +8,7 @@ import {
   shuffle,
   type WordLike,
 } from './exercise.rules.js';
+import type { SessionMode } from './study.enums.js';
 
 /** Un ejercicio del plan de la sesión (spec 4.1), guardado en `plan` (JSONB). */
 export interface PlanItem {
@@ -45,6 +46,33 @@ export interface BuildPlanInput<W extends WordLike> {
   pool: W[];
   random: Random;
   newId: () => string;
+}
+
+export interface NewWordsQuotaInput {
+  mode: SessionMode;
+  /** Repasos que ya entran en la sesión. */
+  reviewCount: number;
+  /** Cupo diario de palabras nuevas del usuario. */
+  newWordsPerDay: number;
+  /** Palabras vistas por primera vez hoy. */
+  seenToday: number;
+}
+
+/**
+ * Cuántas palabras nuevas caben en la sesión. En `daily`, lo que queda del
+ * cupo diario; en `extra`, `extraNewWords` sin mirar el cupo. En ambos, el
+ * total de la sesión no pasa de `maxExercises`.
+ */
+export function newWordsQuota({
+  mode,
+  reviewCount,
+  newWordsPerDay,
+  seenToday,
+}: NewWordsQuotaInput): number {
+  const { maxExercises, extraNewWords } = gameConfig.session;
+  const wanted =
+    mode === 'extra' ? extraNewWords : Math.max(0, newWordsPerDay - seenToday);
+  return Math.max(0, Math.min(maxExercises - reviewCount, wanted));
 }
 
 /**

@@ -2,6 +2,7 @@ import type { WordLike } from './exercise.rules.js';
 import {
   buildPlan,
   buildRetry,
+  newWordsQuota,
   type PlanItem,
   selectNewWords,
 } from './session-plan.js';
@@ -16,6 +17,35 @@ const ids = () => {
   let n = 0;
   return () => `ex-${++n}`;
 };
+
+describe('newWordsQuota', () => {
+  const quota = (
+    mode: 'daily' | 'extra',
+    reviewCount: number,
+    seenToday: number,
+    newWordsPerDay = 10,
+  ) => newWordsQuota({ mode, reviewCount, newWordsPerDay, seenToday });
+
+  it('daily: lo que queda del cupo diario', () => {
+    expect(quota('daily', 0, 0)).toBe(10);
+    expect(quota('daily', 0, 4)).toBe(6);
+    expect(quota('daily', 0, 10)).toBe(0);
+    expect(quota('daily', 0, 12)).toBe(0);
+  });
+
+  it('extra: 10 nuevas aunque el cupo diario esté agotado', () => {
+    expect(quota('extra', 0, 10)).toBe(10);
+    expect(quota('extra', 0, 30)).toBe(10);
+    expect(quota('extra', 0, 0, 0)).toBe(10);
+  });
+
+  it('en ambos modos el total no pasa de maxExercises (15)', () => {
+    expect(quota('daily', 8, 0)).toBe(7);
+    expect(quota('extra', 8, 10)).toBe(7);
+    expect(quota('extra', 15, 10)).toBe(0);
+    expect(quota('daily', 15, 0)).toBe(0);
+  });
+});
 
 describe('selectNewWords', () => {
   const candidates = [

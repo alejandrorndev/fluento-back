@@ -22,6 +22,7 @@ describe('buildDashboardProgress', () => {
       today: {
         dueReviews: 0,
         newWordsAvailable: 10,
+        unseenWords: 300,
         openSessionId: null,
         nextReviewOn: null,
       },
@@ -44,6 +45,16 @@ describe('buildDashboardProgress', () => {
     expect(today({ started: 300 }, 300)).toBe(0);
   });
 
+  it('las nunca vistas no dependen del cupo diario', () => {
+    const { today } = buildDashboardProgress({
+      counts: { ...none, started: 40, firstSeenToday: 25 },
+      totalWords: 300,
+      newWordsPerDay: 10,
+      openSessionId: null,
+    });
+    expect(today).toMatchObject({ newWordsAvailable: 0, unseenWords: 260 });
+  });
+
   it('con repasos pendientes no da la fecha del próximo', () => {
     const { today } = buildDashboardProgress({
       counts: { ...none, started: 5, due: 2, nextReviewOn: '2026-12-12' },
@@ -54,6 +65,7 @@ describe('buildDashboardProgress', () => {
     expect(today).toEqual({
       dueReviews: 2,
       newWordsAvailable: 10,
+      unseenWords: 295,
       openSessionId: 's-1',
       nextReviewOn: null,
     });
@@ -75,6 +87,7 @@ describe('buildDashboardProgress', () => {
     expect(result.today).toMatchObject({
       dueReviews: 0,
       newWordsAvailable: 0,
+      unseenWords: 0,
       nextReviewOn: '2026-12-11',
     });
     expect(result.vocabulary).toEqual({ total: 7, started: 7, mastered: 2 });

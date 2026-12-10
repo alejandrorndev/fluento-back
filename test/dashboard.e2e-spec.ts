@@ -166,6 +166,7 @@ describe('Panel (e2e)', () => {
       today: {
         dueReviews: 0,
         newWordsAvailable: 5,
+        unseenWords: 7,
         openSessionId: null,
         nextReviewOn: null,
       },
@@ -221,6 +222,7 @@ describe('Panel (e2e)', () => {
       today: {
         dueReviews: 0,
         newWordsAvailable: 0,
+        unseenWords: 0,
         openSessionId: null,
         nextReviewOn: '2026-12-11',
       },
@@ -247,8 +249,13 @@ describe('Panel (e2e)', () => {
       .post(`/api/v1/study-sessions/${session.id}/complete`)
       .expect(200);
 
+    // Agotado el cupo, quedan palabras nunca vistas para una sesión extra.
     await expect(dashboard()).resolves.toMatchObject({
-      today: { newWordsAvailable: 0, nextReviewOn: '2026-12-12' },
+      today: {
+        newWordsAvailable: 0,
+        unseenWords: 4,
+        nextReviewOn: '2026-12-12',
+      },
       vocabulary: { started: 3 },
     });
 
@@ -312,8 +319,16 @@ describe('Panel (e2e)', () => {
         'newWordsAvailable',
         'nextReviewOn',
         'openSessionId',
+        'unseenWords',
       ].sort(),
     );
+    expect(schemas.DashboardTodayDto.properties.unseenWords).toMatchObject({
+      type: 'integer',
+      minimum: 0,
+    });
+    expect(
+      schemas.DashboardTodayDto.properties.unseenWords,
+    ).not.toHaveProperty('nullable');
     expect(schemas.DashboardTodayDto.properties.openSessionId).toMatchObject({
       type: 'string',
       format: 'uuid',

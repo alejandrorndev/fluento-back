@@ -63,14 +63,18 @@ export class StudySessionsController {
   })
   @ApiConflictResponse({
     type: ErrorResponseDto,
-    description: 'NOTHING_TO_STUDY: no hay repasos ni palabras nuevas.',
+    description:
+      'NOTHING_TO_STUDY: no hay repasos ni palabras nuevas. En `daily`, tampoco queda cupo diario; en `extra`, no quedan palabras nunca vistas (del tema, si se pidió uno).',
   })
   async start(
     @CurrentUser() user: User,
     @Body() body: CreateStudySessionDto,
     @Res({ passthrough: true }) response: Response,
   ): Promise<StudySessionDto> {
-    const { session, created } = await this.sessions.start(user, body?.topicId);
+    const { session, created } = await this.sessions.start(user, {
+      topicId: body?.topicId,
+      mode: body?.mode,
+    });
     response.status(created ? HttpStatus.CREATED : HttpStatus.OK);
     return session;
   }
