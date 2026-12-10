@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module.js';
@@ -29,17 +29,20 @@ function useTestDatabase(): void {
  * Levanta la app completa contra `fluento-db-test`, con la misma
  * configuración HTTP que `main.ts`, y aplica las migraciones pendientes.
  *
- * TypeORM carga `src/migrations/*.ts` con un `import()` propio que no pasa
- * por el transformador de Jest: lo resuelve Node, que quita los tipos de forma
- * nativa. Por eso las migraciones solo usan sintaxis de TypeScript que se
- * puede borrar sin transformar (`import type`, sin decoradores ni `enum`).
+ * Las migraciones se registran por clase (`src/database/migrations.ts`), así
+ * que Jest las transforma como cualquier otro módulo.
+ *
+ * `configure` permite reemplazar proveedores (p. ej. `CLOCK` o `RANDOM`)
+ * antes de compilar el módulo.
  */
-export async function createTestApp(): Promise<INestApplication<App>> {
+export async function createTestApp(
+  configure: (builder: TestingModuleBuilder) => TestingModuleBuilder = (b) => b,
+): Promise<INestApplication<App>> {
   useTestDatabase();
 
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule],
-  }).compile();
+  const moduleRef = await configure(
+    Test.createTestingModule({ imports: [AppModule] }),
+  ).compile();
 
   const app = moduleRef.createNestApplication<INestApplication<App>>({
     logger: ['error', 'warn'],

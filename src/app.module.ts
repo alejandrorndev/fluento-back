@@ -6,6 +6,7 @@ import { appConfig } from './common/config/app.config.js';
 import { envValidationSchema } from './common/config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { StudyModule } from './study/study.module.js';
 import { UsersModule } from './users/users.module.js';
 
 @Module({
@@ -20,6 +21,7 @@ import { UsersModule } from './users/users.module.js';
     HealthModule,
     UsersModule,
     ContentModule,
+    StudyModule,
   ],
 })
 export class AppModule {}

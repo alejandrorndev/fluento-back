@@ -1,0 +1,358 @@
+import { randomUUID } from 'node:crypto';
+import { Inject, Injectable } from '@nestjs/common';
+import { DataSource, type EntityManager, In, QueryFailedError } from 'typeorm';
+import { CLOCK, type Clock } from '../common/clock/clock.js';
+import { localDateIn } from '../common/clock/local-date.js';
+import { gameConfig } from '../common/game.config.js';
+import { TopicsService } from '../content/topics.service.js';
+import { Word } from '../content/word.entity.js';
+import { ReviewService } from '../review/review.service.js';
+import type { User } from '../users/user.entity.js';
+import { Attempt } from './attempt.entity.js';
+import type {
+  AnswerResultDto,
+  CompleteSessionResponseDto,
+  StudySessionDto,
+} from './dto/study-session.dto.js';
+import type { SubmitAnswerDto } from './dto/study-requests.dto.js';
+import { isWriteAnswerCorrect, type Random } from './exercise.rules.js';
+import { pointsForAnswer } from './points.rules.js';
+import { RANDOM } from './random.js';
+import {
+  buildPlan,
+  buildRetry,
+  type DueReview,
+  selectNewWords,
+} from './session-plan.js';
+import { StudySession } from './study-session.entity.js';
+import {
+  buildSummary,
+  planWordIds,
+  retriesExhausted,
+  toExerciseDto,
+  toExerciseResult,
+  toProgress,
+  toStudySessionDto,
+  type WordsById,
+} from './study-session.view.js';
+import { StudyErrors } from './study.errors.js';
+
+const OPEN_SESSION_INDEX = 'study_sessions_user_id_open_key';
+const ATTEMPT_UNIQUE_INDEX = 'attempts_session_id_exercise_id_key';
+
+/** `true` si el error es una violación del índice único `constraint`. */
+function isUniqueViolation(error: unknown, constraint: string): boolean {
+  if (!(error instanceof QueryFailedError)) return false;
+  const driverError = error.driverError as {
+    code?: string;
+    constraint?: string;
+  };
+  return driverError.code === '23505' && driverError.constraint === constraint;
+}
+
+export interface StartSessionResult {
+  session: StudySessionDto;
+  /** `false` si se devolvió la sesión abierta que ya existía. */
+  created: boolean;
+}
+
+/** Armado, lectura, respuesta y cierre de sesiones de estudio (spec 4 y 5). */
+@Injectable()
+export class StudySessionsService {
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly review: ReviewService,
+    private readonly topics: TopicsService,
+    @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(RANDOM) private readonly random: Random,
+  ) {}
+
+  /**
+   * Devuelve la sesión abierta del usuario o arma una nueva (spec 4.1). Si
+   * hay una abierta, `topicId` se ignora.
+   */
+  async start(user: User, topicId?: string): Promise<StartSessionResult> {
+    const open = await this.findOpen(user.id);
+    if (open) {
+      return { session: await this.toDto(open), created: false };
+    }
+    if (topicId && !(await this.topics.exists(topicId))) {
+      throw StudyErrors.topicNotFound();
+    }
+
+    try {
+      const session = await this.dataSource.transaction((manager) =>
+        this.createSession(manager, user, topicId ?? null),
+      );
+      return { session: await this.toDto(session), created: true };
+    } catch (error) {
+      // Otra petición creó la sesión al mismo tiempo: se devuelve esa.
+      if (isUniqueViolation(error, OPEN_SESSION_INDEX)) {
+        const existing = await this.findOpen(user.id);
+        if (existing) {
+          return { session: await this.toDto(existing), created: false };
+        }
+      }
+      throw error;
+    }
+  }
+
+  /** La sesión, si es del usuario. */
+  async get(user: User, id: string): Promise<StudySessionDto> {
+    const session = await this.dataSource.manager.findOneBy(StudySession, {
+      id,
+      userId: user.id,
+    });
+    if (!session) {
+      throw StudyErrors.sessionNotFound();
+    }
+    return this.toDto(session);
+  }
+
+  /**
+   * Califica una respuesta. En una sola transacción, con la fila de la sesión
+   * bloqueada: intento, `user_words`, plan y contadores de la sesión.
+   */
+  answer(
+    user: User,
+    sessionId: string,
+    { exerciseId, answer }: SubmitAnswerDto,
+  ): Promise<AnswerResultDto> {
+    return this.dataSource.transaction(async (manager) => {
+      const session = await this.lockSession(manager, user.id, sessionId);
+      if (session.status === 'completed') {
+        throw StudyErrors.sessionAlreadyCompleted();
+      }
+      const index = session.plan.findIndex(
+        (item) => item.exerciseId === exerciseId,
+      );
+      if (index < 0) {
+        throw StudyErrors.exerciseNotFound();
+      }
+      const item = session.plan[index];
+      if (item.answered) {
+        throw StudyErrors.exerciseAlreadyAnswered();
+      }
+
+      const word = await manager.findOneByOrFail(Word, { id: item.wordId });
+      let answerGiven = answer;
+      let isCorrect: boolean;
+      if (item.type === 'choice') {
+        answerGiven = answer.trim().toLowerCase();
+        const chosen = item.options?.find(
+          (option) => option.optionId === answerGiven,
+        );
+        if (!chosen) {
+          throw StudyErrors.invalidOption();
+        }
+        isCorrect = chosen.wordId === word.id;
+      } else {
+        isCorrect = isWriteAnswerCorrect(answer, word.exampleEn);
+      }
+
+      const now = this.clock.now();
+      const outcome = item.isRetry
+        ? null
+        : await this.review.applyAnswer(manager, {
+            userId: user.id,
+            wordId: word.id,
+            isCorrect,
+            today: localDateIn(user.timezone, now),
+            now,
+          });
+      const points = pointsForAnswer({
+        type: item.type,
+        isCorrect,
+        isRetry: item.isRetry,
+        consecutiveCorrectBefore: session.consecutiveCorrect,
+      });
+
+      const attempt = manager.create(Attempt, {
+        sessionId: session.id,
+        userId: user.id,
+        wordId: word.id,
+        exerciseId,
+        exerciseType: item.type,
+        answerGiven,
+        isCorrect,
+        isRetry: item.isRetry,
+        points: points.total,
+        streakBonus: points.streakBonus,
+        previousBox: outcome?.previousBox ?? null,
+        newBox: outcome?.newBox ?? null,
+        nextReviewOn: outcome?.nextReviewOn ?? null,
+      });
+      try {
+        await manager.insert(Attempt, attempt);
+      } catch (error) {
+        if (isUniqueViolation(error, ATTEMPT_UNIQUE_INDEX)) {
+          throw StudyErrors.exerciseAlreadyAnswered();
+        }
+        throw error;
+      }
+
+      const plan = session.plan.map((planItem, i) =>
+        i === index ? { ...planItem, answered: true } : planItem,
+      );
+      const retry =
+        !isCorrect && !item.isRetry && !retriesExhausted(plan, item.wordId)
+          ? buildRetry(item, this.random, randomUUID)
+          : null;
+      if (retry) {
+        plan.push(retry);
+      }
+
+      session.plan = plan;
+      session.pointsEarned += points.total;
+      session.consecutiveCorrect = points.consecutiveCorrectAfter;
+      if (!item.isRetry) {
+        if (isCorrect) {
+          session.correctCount += 1;
+        } else {
+          session.wrongCount += 1;
+        }
+      }
+      await manager.save(session);
+
+      const words = await this.wordsById(
+        manager,
+        planWordIds(retry ? [item, retry] : [item]),
+      );
+      return {
+        ...toExerciseResult(item, word, attempt),
+        retryExercise: retry ? toExerciseDto(retry, words) : null,
+        sessionProgress: toProgress(session),
+      };
+    });
+  }
+
+  /**
+   * Cierra la sesión si todos sus ejercicios están respondidos y devuelve el
+   * resumen. Cerrar una sesión ya completada devuelve el mismo resumen.
+   */
+  complete(user: User, sessionId: string): Promise<CompleteSessionResponseDto> {
+    return this.dataSource.transaction(async (manager) => {
+      const session = await this.lockSession(manager, user.id, sessionId);
+      if (session.status === 'open') {
+        if (session.plan.some((item) => !item.answered)) {
+          throw StudyErrors.sessionNotFinished();
+        }
+        session.status = 'completed';
+        session.completedAt = this.clock.now();
+        await manager.save(session);
+      }
+      const attempts = await manager.findBy(Attempt, {
+        sessionId: session.id,
+      });
+      const words = await this.wordsById(manager, planWordIds(session.plan));
+      return { summary: buildSummary(session, attempts, words) };
+    });
+  }
+
+  private findOpen(userId: string): Promise<StudySession | null> {
+    return this.dataSource.manager.findOneBy(StudySession, {
+      userId,
+      status: 'open',
+    });
+  }
+
+  private async lockSession(
+    manager: EntityManager,
+    userId: string,
+    id: string,
+  ): Promise<StudySession> {
+    const session = await manager.findOne(StudySession, {
+      where: { id, userId },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!session) {
+      throw StudyErrors.sessionNotFound();
+    }
+    return session;
+  }
+
+  private async createSession(
+    manager: EntityManager,
+    user: User,
+    topicId: string | null,
+  ): Promise<StudySession> {
+    const now = this.clock.now();
+    const today = localDateIn(user.timezone, now);
+    const { maxExercises } = gameConfig.session;
+
+    const due = await this.review.findDue(
+      manager,
+      user.id,
+      today,
+      maxExercises,
+    );
+    const seenToday = await this.review.countFirstSeenOn(
+      manager,
+      user.id,
+      today,
+    );
+    const newQuota = Math.min(
+      maxExercises - due.length,
+      Math.max(0, user.newWordsPerDay - seenToday),
+    );
+
+    const allWords = await manager.find(Word, { order: { id: 'ASC' } });
+    const words = new Map(allWords.map((word) => [word.id, word]));
+    const started = await this.review.startedWordIds(manager, user.id);
+    const candidates = allWords.filter(
+      (word) =>
+        !started.has(word.id) && (topicId === null || word.topicId === topicId),
+    );
+    const newWords = selectNewWords(
+      candidates,
+      user.cefrLevel,
+      newQuota,
+      this.random,
+    );
+    const reviews = due.flatMap((userWord): DueReview<Word>[] => {
+      const word = words.get(userWord.wordId);
+      return word ? [{ word, box: userWord.box }] : [];
+    });
+    if (reviews.length === 0 && newWords.length === 0) {
+      throw StudyErrors.nothingToStudy();
+    }
+
+    const plan = buildPlan({
+      reviews,
+      newWords,
+      pool: allWords,
+      random: this.random,
+      newId: randomUUID,
+    });
+    return manager.save(
+      manager.create(StudySession, {
+        userId: user.id,
+        topicId,
+        status: 'open',
+        plan,
+        startedAt: now,
+        completedAt: null,
+        pointsEarned: 0,
+        correctCount: 0,
+        wrongCount: 0,
+        consecutiveCorrect: 0,
+      }),
+    );
+  }
+
+  private async toDto(session: StudySession): Promise<StudySessionDto> {
+    const manager = this.dataSource.manager;
+    const attempts = await manager.findBy(Attempt, { sessionId: session.id });
+    const words = await this.wordsById(manager, planWordIds(session.plan));
+    return toStudySessionDto(session, attempts, words);
+  }
+
+  private async wordsById(
+    manager: EntityManager,
+    ids: string[],
+  ): Promise<WordsById> {
+    const words =
+      ids.length > 0 ? await manager.findBy(Word, { id: In(ids) }) : [];
+    return new Map(words.map((word) => [word.id, word]));
+  }
+}

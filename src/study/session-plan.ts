@@ -1,0 +1,135 @@
+import type { CefrLevel } from '../common/cefr-level.js';
+import { gameConfig, type ExerciseType } from '../common/game.config.js';
+import {
+  exerciseTypeForBox,
+  orderNewWordsByLevel,
+  pickDistractors,
+  type Random,
+  shuffle,
+  type WordLike,
+} from './exercise.rules.js';
+
+/** Un ejercicio del plan de la sesión (spec 4.1), guardado en `plan` (JSONB). */
+export interface PlanItem {
+  exerciseId: string;
+  wordId: string;
+  type: ExerciseType;
+  isNew: boolean;
+  isRetry: boolean;
+  /**
+   * Opciones ya mezcladas; solo en `choice`. `optionId` es opaco (la API
+   * solo expone ese id) y `wordId` es la palabra cuyo significado muestra.
+   */
+  options?: PlanOption[];
+  answered: boolean;
+}
+
+/** Una opción de un ejercicio `choice`. */
+export interface PlanOption {
+  optionId: string;
+  wordId: string;
+}
+
+/** Repaso pendiente: la palabra y su caja actual. */
+export interface DueReview<W extends WordLike = WordLike> {
+  word: W;
+  box: number;
+}
+
+export interface BuildPlanInput<W extends WordLike> {
+  /** Repasos, ya ordenados y recortados. */
+  reviews: DueReview<W>[];
+  /** Palabras nuevas, ya elegidas. */
+  newWords: W[];
+  /** Palabras de donde salen los distractores de `choice`. */
+  pool: W[];
+  random: Random;
+  newId: () => string;
+}
+
+/**
+ * Elige hasta `count` palabras nuevas: al azar, y luego por preferencia de
+ * nivel (spec 4.1).
+ */
+export function selectNewWords<W extends WordLike>(
+  candidates: W[],
+  userLevel: CefrLevel,
+  count: number,
+  random: Random,
+): W[] {
+  if (count <= 0) return [];
+  return orderNewWordsByLevel(shuffle(candidates, random), userLevel).slice(
+    0,
+    count,
+  );
+}
+
+function choiceOptions<W extends WordLike>(
+  target: W,
+  pool: W[],
+  random: Random,
+  newId: () => string,
+): PlanOption[] {
+  const distractors = pickDistractors(
+    target,
+    pool,
+    gameConfig.choice.optionsCount - 1,
+    random,
+  );
+  return shuffle(
+    [target, ...distractors].map((word) => ({
+      optionId: newId(),
+      wordId: word.id,
+    })),
+    random,
+  );
+}
+
+/** Arma el plan: un ejercicio por palabra, mezclados al azar (spec 4.1). */
+export function buildPlan<W extends WordLike>({
+  reviews,
+  newWords,
+  pool,
+  random,
+  newId,
+}: BuildPlanInput<W>): PlanItem[] {
+  const entries = [
+    ...reviews.map(({ word, box }) => ({ word, box, isNew: false })),
+    ...newWords.map((word) => ({ word, box: null, isNew: true })),
+  ];
+  const items = entries.map(({ word, box, isNew }): PlanItem => {
+    const type = exerciseTypeForBox(box);
+    return {
+      exerciseId: newId(),
+      wordId: word.id,
+      type,
+      isNew,
+      isRetry: false,
+      ...(type === 'choice'
+        ? { options: choiceOptions(word, pool, random, newId) }
+        : {}),
+      answered: false,
+    };
+  });
+  return shuffle(items, random);
+}
+
+/**
+ * Reintento de un ejercicio fallado (spec 4.4): misma palabra y tipo, con las
+ * mismas opciones en otro orden.
+ */
+export function buildRetry(
+  original: PlanItem,
+  random: Random,
+  newId: () => string,
+): PlanItem {
+  return {
+    exerciseId: newId(),
+    wordId: original.wordId,
+    type: original.type,
+    isNew: original.isNew,
+    isRetry: true,
+    ...(original.options ? { options: shuffle(original.options, random) } : {}),
+    answered: false,
+  };
+}

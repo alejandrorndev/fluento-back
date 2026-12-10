@@ -26,3 +26,14 @@ export function hasSingleMarker(exampleEn: string): boolean {
 export function stripMarkers(exampleEn: string): string {
   return exampleEn.replace(MARKER, '$1');
 }
+
+/** Texto del primer marcador `{{…}}` sin recortar, o `null` si no hay. */
+export function markerText(exampleEn: string): string | null {
+  const match = /\{\{([^{}]*)\}\}/.exec(exampleEn);
+  return match ? match[1] : null;
+}
+
+/** Reemplaza cada marcador `{{…}}` por `blank`. */
+export function blankMarkers(exampleEn: string, blank: string): string {
+  return exampleEn.replace(MARKER, blank);
+}

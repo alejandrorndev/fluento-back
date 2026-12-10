@@ -1,0 +1,14 @@
+import { InitialContent1796918754179 } from '../migrations/1796918754179-InitialContent.js';
+import { StudySessions1796920542160 } from '../migrations/1796920542160-StudySessions.js';
+
+/**
+ * Migraciones de la app, en orden. Se listan por clase, igual que las
+ * entidades: cargarlas por patrón de archivos usa el `import()` dinámico de
+ * TypeORM, que bajo Jest (módulos ESM en `vm`) falla en la segunda suite e2e
+ * del mismo proceso en cuanto hay más de una migración. Una migración nueva
+ * (`pnpm migration:generate`) se agrega aquí.
+ */
+export const MIGRATIONS = [
+  InitialContent1796918754179,
+  StudySessions1796920542160,
+];

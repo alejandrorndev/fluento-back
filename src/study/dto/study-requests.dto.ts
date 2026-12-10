@@ -1,0 +1,50 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  MaxLength,
+} from 'class-validator';
+
+/** Cuerpo de `POST /study-sessions`. */
+export class CreateStudySessionDto {
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'Tema del que salen las palabras nuevas. Los repasos nunca se filtran por tema.',
+  })
+  @IsOptional()
+  @IsUUID()
+  topicId?: string;
+}
+
+/** Parámetro `:id` de las rutas de una sesión. */
+export class SessionIdParamsDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  id: string;
+}
+
+export const MAX_ANSWER_LENGTH = 200;
+
+/** Cuerpo de `POST /study-sessions/:id/answers`. */
+export class SubmitAnswerDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  exerciseId: string;
+
+  @ApiProperty({
+    description:
+      'En `choice`, el `id` de la opción elegida; en `write`, el texto escrito.',
+    example: 'postpone',
+    minLength: 1,
+    maxLength: MAX_ANSWER_LENGTH,
+  })
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/\S/, { message: 'answer must not be blank' })
+  @MaxLength(MAX_ANSWER_LENGTH)
+  answer: string;
+}

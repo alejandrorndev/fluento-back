@@ -2,7 +2,11 @@ import type { DataSourceOptions } from 'typeorm';
 import { buildDataSourceOptions } from './data-source.options.js';
 import { Topic } from '../content/topic.entity.js';
 import { Word } from '../content/word.entity.js';
+import { UserWord } from '../review/user-word.entity.js';
+import { Attempt } from '../study/attempt.entity.js';
+import { StudySession } from '../study/study-session.entity.js';
 import { User } from '../users/user.entity.js';
+import { MIGRATIONS } from './migrations.js';
 import { SnakeNamingStrategy } from './snake-naming.strategy.js';
 
 type PostgresOptions = Extract<DataSourceOptions, { type: 'postgres' }>;
@@ -21,10 +25,19 @@ describe('buildDataSourceOptions', () => {
     });
   });
 
-  it('lista las entidades por clase y carga las migraciones por patrón', () => {
-    expect(options.entities).toEqual([User, Topic, Word]);
-    expect(options.migrations).toEqual([
-      expect.stringMatching(/[\\/]src[\\/]migrations[\\/]\*\.ts$/),
+  it('lista las entidades y las migraciones por clase', () => {
+    expect(options.entities).toEqual([
+      User,
+      Topic,
+      Word,
+      UserWord,
+      StudySession,
+      Attempt,
+    ]);
+    expect(options.migrations).toBe(MIGRATIONS);
+    expect(MIGRATIONS.map((m) => m.name)).toEqual([
+      'InitialContent1796918754179',
+      'StudySessions1796920542160',
     ]);
   });
 

@@ -1,4 +1,10 @@
-import { countMarkers, hasSingleMarker, stripMarkers } from './example-text.js';
+import {
+  blankMarkers,
+  countMarkers,
+  hasSingleMarker,
+  markerText,
+  stripMarkers,
+} from './example-text.js';
 
 describe('example-text', () => {
   describe('stripMarkers', () => {
@@ -40,5 +46,23 @@ describe('example-text', () => {
     ])('%s → %s', (text, expected) => {
       expect(hasSingleMarker(text)).toBe(expected);
     });
+  });
+});
+
+describe('markerText', () => {
+  it('devuelve el texto del marcador', () => {
+    expect(markerText('Let me {{follow up}} on that.')).toBe('follow up');
+  });
+
+  it('devuelve null sin marcador', () => {
+    expect(markerText('No markers here.')).toBeNull();
+  });
+});
+
+describe('blankMarkers', () => {
+  it('reemplaza el marcador por el hueco', () => {
+    expect(blankMarkers('The {{deadline}} is Friday.', '____')).toBe(
+      'The ____ is Friday.',
+    );
   });
 });
