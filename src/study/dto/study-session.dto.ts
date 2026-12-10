@@ -389,6 +389,13 @@ export class SessionSummaryDto {
   streakAfter: number;
 
   @ApiProperty({
+    description:
+      'La racha tras completar supera el récord que había antes de completar (empatarlo no cuenta).',
+    example: false,
+  })
+  isNewStreakRecord: boolean;
+
+  @ApiProperty({
     type: 'integer',
     minimum: 0,
     description: 'Puntos totales del usuario al completar, con el bono.',

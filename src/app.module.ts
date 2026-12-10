@@ -7,6 +7,7 @@ import { envValidationSchema } from './common/config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { GamificationModule } from './gamification/gamification.module.js';
 import { HealthModule } from './health/health.module.js';
+import { ProgressModule } from './progress/progress.module.js';
 import { StudyModule } from './study/study.module.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -24,6 +25,7 @@ import { UsersModule } from './users/users.module.js';
     ContentModule,
     GamificationModule,
     StudyModule,
+    ProgressModule,
   ],
 })
 export class AppModule {}

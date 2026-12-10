@@ -43,6 +43,7 @@ describe('completeSessionStats', () => {
       levelAfter: 2,
       streakBefore: 0,
       streakAfter: 1,
+      isNewStreakRecord: true,
       totalPoints: 110,
     });
     expect(state).toEqual({
@@ -69,6 +70,7 @@ describe('completeSessionStats', () => {
       levelAfter: 3,
       streakBefore: 4,
       streakAfter: 4,
+      isNewStreakRecord: false,
       totalPoints: 450,
     });
     expect(state).toEqual(before);
@@ -92,6 +94,7 @@ describe('completeSessionStats', () => {
       levelAfter: 3,
       streakBefore: 3,
       streakAfter: 4,
+      isNewStreakRecord: true,
     });
     expect(state.longestStreak).toBe(4);
   });
@@ -108,8 +111,59 @@ describe('completeSessionStats', () => {
       10,
       today,
     );
-    expect(outcome).toMatchObject({ streakBefore: 0, streakAfter: 1 });
+    expect(outcome).toMatchObject({
+      streakBefore: 0,
+      streakAfter: 1,
+      isNewStreakRecord: false,
+    });
     expect(state).toMatchObject({ currentStreak: 1, longestStreak: 7 });
+  });
+
+  describe('isNewStreakRecord', () => {
+    const withStreak = (
+      currentStreak: number,
+      longestStreak: number,
+    ): StatsState => ({
+      ...fresh,
+      currentStreak,
+      longestStreak,
+      lastStudyOn: '2026-12-09',
+    });
+
+    it('la primera racha supera el récord en cero', () => {
+      expect(
+        completeSessionStats(fresh, 0, today).outcome.isNewStreakRecord,
+      ).toBe(true);
+    });
+
+    it('empatar el récord no cuenta', () => {
+      // Racha 4 → 5 con récord 5.
+      const { outcome } = completeSessionStats(withStreak(4, 5), 0, today);
+      expect(outcome).toMatchObject({
+        streakAfter: 5,
+        isNewStreakRecord: false,
+      });
+    });
+
+    it('superarlo sí', () => {
+      const { outcome } = completeSessionStats(withStreak(5, 5), 0, today);
+      expect(outcome).toMatchObject({
+        streakAfter: 6,
+        isNewStreakRecord: true,
+      });
+    });
+
+    it('una segunda sesión el mismo día no es récord aunque la racha sea la mayor', () => {
+      const { outcome } = completeSessionStats(
+        { ...withStreak(6, 6), lastStudyOn: today },
+        0,
+        today,
+      );
+      expect(outcome).toMatchObject({
+        streakAfter: 6,
+        isNewStreakRecord: false,
+      });
+    });
   });
 });
 

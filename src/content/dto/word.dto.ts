@@ -14,6 +14,42 @@ export class WordTopicDto {
   name: string;
 }
 
+/** Progreso del usuario con una palabra que ya empezó (`user_words`). */
+export class WordProgressDto {
+  @ApiProperty({
+    type: 'integer',
+    minimum: 1,
+    maximum: 5,
+    description: 'Caja de Leitner; 5 es "dominada".',
+    example: 2,
+  })
+  box: number;
+
+  @ApiProperty({
+    format: 'date',
+    description:
+      'Día del próximo repaso (`YYYY-MM-DD`, en la zona del usuario).',
+    example: '2026-12-12',
+  })
+  nextReviewOn: string;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Aciertos, sin contar reintentos.',
+    example: 3,
+  })
+  correctCount: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Fallos, sin contar reintentos.',
+    example: 1,
+  })
+  wrongCount: number;
+}
+
 export class WordDto {
   @ApiProperty({ format: 'uuid' })
   id: string;
@@ -38,6 +74,14 @@ export class WordDto {
 
   @ApiProperty({ type: WordTopicDto })
   topic: WordTopicDto;
+
+  @ApiProperty({
+    type: WordProgressDto,
+    nullable: true,
+    description:
+      'Progreso del usuario actual con la palabra; null si nunca la estudió.',
+  })
+  progress: WordProgressDto | null;
 }
 
 /** Una página de palabras. */

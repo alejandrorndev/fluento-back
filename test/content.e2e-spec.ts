@@ -27,6 +27,8 @@ describe('Contenido (e2e)', () => {
   let defaultUserId: string;
 
   const http = () => request(app.getHttpServer());
+  const terms = (body: unknown) =>
+    (body as WordPageDto).items.map((word) => word.term);
   const seed = (contentDir = FIXTURES) =>
     runSeed(dataSource, { contentDir, defaultUserId });
 
@@ -158,6 +160,7 @@ describe('Contenido (e2e)', () => {
           name: 'Viajes',
           category: 'general',
           totalWords: 3,
+          startedWords: 0,
         },
         {
           id: expect.any(String) as unknown,
@@ -165,6 +168,7 @@ describe('Contenido (e2e)', () => {
           name: 'Reuniones',
           category: 'work',
           totalWords: 4,
+          startedWords: 0,
         },
       ]);
     });
@@ -179,9 +183,6 @@ describe('Contenido (e2e)', () => {
         (response.body as TopicDto[]).map((topic) => [topic.slug, topic]),
       );
     });
-
-    const terms = (body: unknown) =>
-      (body as WordPageDto).items.map((word) => word.term);
 
     it('sin filtros devuelve la primera página ordenada por term', async () => {
       const response = await http().get('/api/v1/words').expect(200);
@@ -218,6 +219,7 @@ describe('Contenido (e2e)', () => {
               slug: 'meetings',
               name: 'Reuniones',
             },
+            progress: null,
           },
         ],
         total: 4,
@@ -294,6 +296,9 @@ describe('Contenido (e2e)', () => {
       [{ pageSize: 101 }, 'pageSize'],
       [{ pageSize: 1.5 }, 'pageSize'],
       [{ otro: 1 }, 'otro'],
+      [{ box: 0 }, 'box'],
+      [{ box: 6 }, 'box'],
+      [{ box: 'nuevo' }, 'box'],
     ])(
       'parámetros inválidos %p responden 400 VALIDATION_ERROR',
       async (query, field) => {
@@ -309,6 +314,139 @@ describe('Contenido (e2e)', () => {
         });
       },
     );
+  });
+
+  describe('progreso del usuario en /topics y /words', () => {
+    let wordIds: Record<string, string>;
+
+    /** Fila de `user_words` del usuario actual. */
+    const setProgress = (
+      term: string,
+      box: number,
+      nextReviewOn: string,
+      correctCount: number,
+      wrongCount: number,
+    ) =>
+      dataSource.query(
+        `INSERT INTO user_words (user_id, word_id, box, next_review_on,
+           correct_count, wrong_count, first_seen_on, last_reviewed_at)
+         VALUES ($1, $2, $3, $4, $5, $6, '2026-12-01', now())`,
+        [
+          defaultUserId,
+          wordIds[term],
+          box,
+          nextReviewOn,
+          correctCount,
+          wrongCount,
+        ],
+      );
+
+    beforeAll(async () => {
+      const rows = await dataSource.query<{ id: string; term: string }[]>(
+        'SELECT id, term FROM words',
+      );
+      wordIds = Object.fromEntries(rows.map((row) => [row.term, row.id]));
+      await setProgress('postpone', 2, '2026-12-12', 1, 0);
+      await setProgress('agenda', 1, '2026-12-11', 0, 1);
+      await setProgress('book', 5, '2026-12-30', 6, 2);
+
+      // Las filas de otro usuario no cuentan.
+      const [{ id: other }] = await dataSource.query<{ id: string }[]>(
+        `INSERT INTO users (name, timezone, cefr_level, new_words_per_day)
+         VALUES ('Otra', 'America/Bogota', 'B1', 10) RETURNING id`,
+      );
+      await dataSource.query(
+        `INSERT INTO user_words (user_id, word_id, box, next_review_on, first_seen_on, last_reviewed_at)
+         SELECT $1, id, 2, '2026-12-12', '2026-12-01', now() FROM words`,
+        [other],
+      );
+    });
+
+    afterAll(async () => {
+      await dataSource.query('TRUNCATE user_words');
+      await dataSource.query('DELETE FROM users WHERE id <> $1', [
+        defaultUserId,
+      ]);
+    });
+
+    const page = async (query: object = {}): Promise<WordPageDto> =>
+      (await http().get('/api/v1/words').query(query).expect(200))
+        .body as WordPageDto;
+
+    it('cada tema trae startedWords: sus palabras empezadas por el usuario', async () => {
+      const response = await http().get('/api/v1/topics').expect(200);
+
+      expect(
+        (response.body as TopicDto[]).map(
+          ({ slug, totalWords, startedWords }) => ({
+            slug,
+            totalWords,
+            startedWords,
+          }),
+        ),
+      ).toEqual([
+        { slug: 'travel', totalWords: 3, startedWords: 1 },
+        { slug: 'meetings', totalWords: 4, startedWords: 2 },
+      ]);
+    });
+
+    it('cada palabra trae su progreso, o null si nunca se estudió', async () => {
+      const { items } = await page();
+
+      expect(
+        Object.fromEntries(items.map((item) => [item.term, item.progress])),
+      ).toEqual({
+        agenda: {
+          box: 1,
+          nextReviewOn: '2026-12-11',
+          correctCount: 0,
+          wrongCount: 1,
+        },
+        book: {
+          box: 5,
+          nextReviewOn: '2026-12-30',
+          correctCount: 6,
+          wrongCount: 2,
+        },
+        delay: null,
+        'follow up': null,
+        late: null,
+        luggage: null,
+        postpone: {
+          box: 2,
+          nextReviewOn: '2026-12-12',
+          correctCount: 1,
+          wrongCount: 0,
+        },
+      });
+    });
+
+    it.each([
+      ['1', ['agenda']],
+      ['2', ['postpone']],
+      ['3', []],
+      ['5', ['book']],
+      ['new', ['delay', 'follow up', 'late', 'luggage']],
+    ])('filtra por box=%s', async (box, expected) => {
+      const body = await page({ box });
+
+      expect(terms(body)).toEqual(expected);
+      expect(body.total).toBe(expected.length);
+    });
+
+    it('box se combina con los demás filtros y con la paginación', async () => {
+      const b2 = await page({ box: 'new', cefrLevel: 'B2' });
+      expect(terms(b2)).toEqual(['follow up']);
+      const [{ id: travelId }] = await dataSource.query<{ id: string }[]>(
+        `SELECT id FROM topics WHERE slug = 'travel'`,
+      );
+      const travel = await page({ box: '5', topicId: travelId });
+      expect(terms(travel)).toEqual(['book']);
+
+      const second = await page({ box: 'new', page: 2, pageSize: 3 });
+      expect(second).toMatchObject({ total: 4, page: 2, pageSize: 3 });
+      expect(terms(second)).toEqual(['luggage']);
+    });
   });
 
   it('Swagger publica /topics y /words', async () => {
@@ -327,6 +465,7 @@ describe('Contenido (e2e)', () => {
         'WordDto',
         'WordPageDto',
         'WordTopicDto',
+        'WordProgressDto',
       ]),
     );
   });

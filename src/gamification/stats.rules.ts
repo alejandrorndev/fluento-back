@@ -33,6 +33,11 @@ export interface CompletionOutcome {
   /** Racha mostrada antes de completar (`displayedStreak`). */
   streakBefore: number;
   streakAfter: number;
+  /**
+   * La racha tras completar supera el récord que había antes (empatarlo no
+   * cuenta).
+   */
+  isNewStreakRecord: boolean;
   /** Total de puntos tras el bono. */
   totalPoints: number;
 }
@@ -63,6 +68,7 @@ export function completeSessionStats(
       levelAfter: next.gameLevel,
       streakBefore: displayedStreak(state, today),
       streakAfter: next.currentStreak,
+      isNewStreakRecord: next.currentStreak > state.longestStreak,
       totalPoints: next.totalPoints,
     },
   };

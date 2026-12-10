@@ -14,6 +14,15 @@ import type { SessionSummaryDto } from './dto/study-session.dto.js';
 import type { PlanItem } from './session-plan.js';
 import { SESSION_STATUSES, type SessionStatus } from './study.enums.js';
 
+/**
+ * Resumen tal como se guarda en `summary`. Los guardados antes del corte 5 no
+ * tienen `isNewStreakRecord`.
+ */
+export type StoredSessionSummary = Omit<
+  SessionSummaryDto,
+  'isNewStreakRecord'
+> & { isNewStreakRecord?: boolean };
+
 /** Sesión de estudio (spec 3.2). Un usuario tiene a lo sumo una abierta. */
 @Entity('study_sessions')
 @Index('study_sessions_user_id_open_key', ['userId'], {
@@ -84,7 +93,7 @@ export class StudySession {
    * una sesión abierta (y en las completadas antes del corte 4).
    */
   @Column({ type: 'jsonb', nullable: true })
-  summary: SessionSummaryDto | null;
+  summary: StoredSessionSummary | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

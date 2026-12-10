@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { type EntityManager, LessThanOrEqual } from 'typeorm';
+import { gameConfig } from '../common/game.config.js';
 import { nextBox, nextReviewOn } from './review.rules.js';
 import { UserWord } from './user-word.entity.js';
 
@@ -9,6 +10,20 @@ export interface ReviewOutcome {
   previousBox: number | null;
   newBox: number;
   nextReviewOn: string;
+}
+
+/** Conteos de `user_words` de un usuario para el panel. */
+export interface ReviewCounts {
+  /** Palabras empezadas (con fila). */
+  started: number;
+  /** Palabras en la caja 5. */
+  mastered: number;
+  /** Repasos pendientes: `next_review_on <= today`. */
+  due: number;
+  /** Palabras vistas por primera vez `today` (cupo diario de nuevas). */
+  firstSeenToday: number;
+  /** El próximo repaso futuro (`> today`), o `null` si no hay. */
+  nextReviewOn: string | null;
 }
 
 export interface ApplyAnswerInput {
@@ -52,6 +67,46 @@ export class ReviewService {
     return manager
       .getRepository(UserWord)
       .countBy({ userId, firstSeenOn: day });
+  }
+
+  /** Conteos del usuario `today` en una sola consulta. */
+  async counts(
+    manager: EntityManager,
+    userId: string,
+    today: string,
+  ): Promise<ReviewCounts> {
+    const row = await manager
+      .getRepository(UserWord)
+      .createQueryBuilder('userWord')
+      .select('COUNT(*)::int', 'started')
+      .addSelect(
+        'COUNT(*) FILTER (WHERE userWord.box = :mastered)::int',
+        'mastered',
+      )
+      .addSelect(
+        'COUNT(*) FILTER (WHERE userWord.nextReviewOn <= :today)::int',
+        'due',
+      )
+      .addSelect(
+        'COUNT(*) FILTER (WHERE userWord.firstSeenOn = :today)::int',
+        'firstSeenToday',
+      )
+      .addSelect(
+        'MIN(userWord.nextReviewOn) FILTER (WHERE userWord.nextReviewOn > :today)::text',
+        'nextReviewOn',
+      )
+      .where('userWord.userId = :userId', { userId })
+      .setParameters({ today, mastered: gameConfig.boxes.max })
+      .getRawOne<ReviewCounts>();
+    return (
+      row ?? {
+        started: 0,
+        mastered: 0,
+        due: 0,
+        firstSeenToday: 0,
+        nextReviewOn: null,
+      }
+    );
   }
 
   /** Ids de todas las palabras que el usuario ya empezó. */

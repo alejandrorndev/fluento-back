@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { TOPIC_CATEGORIES, type TopicCategory } from '../content.enums.js';
 
-/** Un tema con su cantidad de palabras. */
+/** Un tema con su cantidad de palabras y las que el usuario ya empezó. */
 export class TopicDto {
   @ApiProperty({ format: 'uuid' })
   id: string;
@@ -15,6 +15,15 @@ export class TopicDto {
   @ApiProperty({ enum: TOPIC_CATEGORIES, example: 'work' })
   category: TopicCategory;
 
-  @ApiProperty({ example: 25 })
+  @ApiProperty({ type: 'integer', minimum: 0, example: 25 })
   totalWords: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Palabras del tema que el usuario actual ya empezó (con fila en `user_words`).',
+    example: 8,
+  })
+  startedWords: number;
 }

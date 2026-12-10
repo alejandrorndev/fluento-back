@@ -202,6 +202,7 @@ describe('resumen y sesión', () => {
     levelAfter: 2,
     streakBefore: 0,
     streakAfter: 1,
+    isNewStreakRecord: true,
     totalPoints: 110,
   };
 
@@ -216,6 +217,7 @@ describe('resumen y sesión', () => {
       levelAfter: 2,
       streakBefore: 0,
       streakAfter: 1,
+      isNewStreakRecord: true,
       totalPoints: 110,
       missedWords: [{ term: 'book', meaningEs: 'reservar' }],
     });

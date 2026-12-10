@@ -11,5 +11,6 @@ import { StudySessionsService } from './study-sessions.service.js';
   imports: [UsersModule, ContentModule, ReviewModule, GamificationModule],
   controllers: [StudySessionsController],
   providers: [StudySessionsService, randomProvider],
+  exports: [StudySessionsService],
 })
 export class StudyModule {}

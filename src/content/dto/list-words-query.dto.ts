@@ -4,6 +4,10 @@ import { IsIn, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 
 export const DEFAULT_PAGE_SIZE = 20;
+
+/** Filtro por estado: una caja (`1`–`5`) o `new` (nunca estudiada). */
+export const WORD_BOX_FILTERS = ['1', '2', '3', '4', '5', 'new'] as const;
+export type WordBoxFilter = (typeof WORD_BOX_FILTERS)[number];
 export const MAX_PAGE_SIZE = 100;
 
 /** Filtros y paginación de `GET /words`. */
@@ -23,6 +27,15 @@ export class ListWordsQueryDto {
   @IsOptional()
   @IsIn(CEFR_LEVELS)
   cefrLevel?: CefrLevel;
+
+  @ApiPropertyOptional({
+    enum: WORD_BOX_FILTERS,
+    description:
+      'Solo palabras en esta caja (`1`–`5`) o `new`: las que el usuario nunca estudió.',
+  })
+  @IsOptional()
+  @IsIn(WORD_BOX_FILTERS)
+  box?: WordBoxFilter;
 
   @ApiPropertyOptional({
     minimum: 1,

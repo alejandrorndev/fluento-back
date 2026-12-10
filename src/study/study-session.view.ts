@@ -174,6 +174,7 @@ export function buildSummary(
     levelAfter: outcome.levelAfter,
     streakBefore: outcome.streakBefore,
     streakAfter: outcome.streakAfter,
+    isNewStreakRecord: outcome.isNewStreakRecord,
     totalPoints: outcome.totalPoints,
     missedWords: firstTries
       .filter((item) => byExercise.get(item.exerciseId)?.isCorrect === false)

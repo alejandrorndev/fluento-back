@@ -383,6 +383,7 @@ describe('Sesiones de estudio (e2e)', () => {
         levelAfter: 2,
         streakBefore: 0,
         streakAfter: 1,
+        isNewStreakRecord: true,
         totalPoints: 110,
         missedWords: [{ term: 'agenda', meaningEs: 'orden del día' }],
       };

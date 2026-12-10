@@ -270,16 +270,19 @@ export class StudySessionsService {
         sessionId: session.id,
       });
       const words = await this.wordsById(manager, planWordIds(session.plan));
-      session.summary = buildSummary(session, attempts, words, outcome);
+      const summary = buildSummary(session, attempts, words, outcome);
+      session.summary = summary;
       await manager.save(session);
-      return { summary: session.summary };
+      return { summary };
     });
   }
 
   /**
-   * Resumen de una sesión completada: el guardado al completarla. Una sesión
-   * completada antes del corte 4 no lo tiene; se arma con sus contadores, sin
-   * bono, y con el nivel y la racha actuales como "antes" y "después".
+   * Resumen de una sesión completada: el guardado al completarla. Los
+   * guardados antes del corte 5 no tienen `isNewStreakRecord`: se lee como
+   * `false`. Una sesión completada antes del corte 4 no tiene resumen; se arma
+   * con sus contadores, sin bono, y con el nivel y la racha actuales como
+   * "antes" y "después".
    */
   private async summaryOf(
     manager: EntityManager,
@@ -287,7 +290,10 @@ export class StudySessionsService {
     user: User,
   ): Promise<SessionSummaryDto> {
     if (session.summary) {
-      return session.summary;
+      return {
+        ...session.summary,
+        isNewStreakRecord: session.summary.isNewStreakRecord ?? false,
+      };
     }
     const stats = await this.gamification.read(manager, user.id);
     const streak = displayedStreak(
@@ -302,8 +308,18 @@ export class StudySessionsService {
       levelAfter: stats.gameLevel,
       streakBefore: streak,
       streakAfter: streak,
+      isNewStreakRecord: false,
       totalPoints: stats.totalPoints,
     });
+  }
+
+  /** Id de la sesión abierta del usuario, o `null` si no tiene. */
+  async openSessionId(userId: string): Promise<string | null> {
+    const open = await this.dataSource.manager.findOne(StudySession, {
+      select: { id: true },
+      where: { userId, status: 'open' },
+    });
+    return open?.id ?? null;
   }
 
   private findOpen(userId: string): Promise<StudySession | null> {

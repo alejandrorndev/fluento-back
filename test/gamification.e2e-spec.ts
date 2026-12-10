@@ -488,6 +488,77 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
     });
   });
 
+  describe('récord de racha (isNewStreakRecord)', () => {
+    it('la primera racha supera el récord en cero', async () => {
+      await expect(
+        studySession({ topicId: topics.travel }),
+      ).resolves.toMatchObject({
+        streakBefore: 0,
+        streakAfter: 1,
+        isNewStreakRecord: true,
+      });
+      // La segunda del mismo día no cambia la racha: no es récord.
+      await expect(studySession()).resolves.toMatchObject({
+        streakAfter: 1,
+        isNewStreakRecord: false,
+      });
+    });
+
+    it('empatar el récord no cuenta', async () => {
+      await setStats({
+        current_streak: 4,
+        longest_streak: 5,
+        last_study_on: '2026-12-09',
+      });
+      await expect(
+        studySession({ topicId: topics.travel }),
+      ).resolves.toMatchObject({
+        streakBefore: 4,
+        streakAfter: 5,
+        isNewStreakRecord: false,
+      });
+    });
+
+    it('superarlo sí, y queda guardado en el resumen', async () => {
+      await setStats({
+        current_streak: 5,
+        longest_streak: 5,
+        last_study_on: '2026-12-09',
+      });
+      const summary = await studySession({ topicId: topics.travel });
+      expect(summary).toMatchObject({
+        streakAfter: 6,
+        isNewStreakRecord: true,
+      });
+      const [{ stored }] = await dataSource.query<{ stored: boolean }[]>(
+        `SELECT (summary->>'isNewStreakRecord')::boolean AS stored
+         FROM study_sessions WHERE status = 'completed'`,
+      );
+      expect(stored).toBe(true);
+    });
+
+    it('un resumen guardado sin el campo se lee como false', async () => {
+      const session = (await start({ topicId: topics.travel }).expect(201))
+        .body as StudySessionDto;
+      await answerAll(session);
+      await expect(complete(session.id)).resolves.toMatchObject({
+        isNewStreakRecord: true,
+      });
+      await dataSource.query(
+        `UPDATE study_sessions SET summary = summary - 'isNewStreakRecord'
+         WHERE id = $1`,
+        [session.id],
+      );
+
+      await expect(getSession(session.id)).resolves.toMatchObject({
+        summary: { isNewStreakRecord: false, streakAfter: 1 },
+      });
+      await expect(complete(session.id)).resolves.toMatchObject({
+        isNewStreakRecord: false,
+      });
+    });
+  });
+
   it('Swagger documenta /me/stats, el resumen ampliado y stats en la respuesta', async () => {
     const response = await http().get('/api/docs-json').expect(200);
     const document = response.body as {
