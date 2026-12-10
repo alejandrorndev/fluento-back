@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { DataSource, type EntityManager, In, QueryFailedError } from 'typeorm';
+import { DataSource, type EntityManager, In } from 'typeorm';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { localDateIn } from '../common/clock/local-date.js';
 import { gameConfig } from '../common/game.config.js';
 import { TopicsService } from '../content/topics.service.js';
+import { isUniqueViolation } from '../database/unique-violation.js';
 import { Word } from '../content/word.entity.js';
 import { GamificationService } from '../gamification/gamification.service.js';
 import { displayedStreak } from '../gamification/streak.rules.js';
@@ -18,7 +19,8 @@ import type {
   StudySessionDto,
 } from './dto/study-session.dto.js';
 import type { SubmitAnswerDto } from './dto/study-requests.dto.js';
-import { isWriteAnswerCorrect, type Random } from './exercise.rules.js';
+import { gradeAnswer } from './answer-grading.js';
+import type { Random } from './exercise.rules.js';
 import { pointsForAnswer } from './points.rules.js';
 import { RANDOM } from './random.js';
 import {
@@ -44,16 +46,6 @@ import { StudyErrors } from './study.errors.js';
 
 const OPEN_SESSION_INDEX = 'study_sessions_user_id_open_key';
 const ATTEMPT_UNIQUE_INDEX = 'attempts_session_id_exercise_id_key';
-
-/** `true` si el error es una violación del índice único `constraint`. */
-function isUniqueViolation(error: unknown, constraint: string): boolean {
-  if (!(error instanceof QueryFailedError)) return false;
-  const driverError = error.driverError as {
-    code?: string;
-    constraint?: string;
-  };
-  return driverError.code === '23505' && driverError.constraint === constraint;
-}
 
 export interface StartSessionOptions {
   /** Tema del que salen las palabras nuevas. */
@@ -152,20 +144,11 @@ export class StudySessionsService {
       }
 
       const word = await manager.findOneByOrFail(Word, { id: item.wordId });
-      let answerGiven = answer;
-      let isCorrect: boolean;
-      if (item.type === 'choice') {
-        answerGiven = answer.trim().toLowerCase();
-        const chosen = item.options?.find(
-          (option) => option.optionId === answerGiven,
-        );
-        if (!chosen) {
-          throw StudyErrors.invalidOption();
-        }
-        isCorrect = chosen.wordId === word.id;
-      } else {
-        isCorrect = isWriteAnswerCorrect(answer, word.exampleEn);
-      }
+      const { answerGiven, isCorrect } = gradeAnswer(
+        item,
+        word.exampleEn,
+        answer,
+      );
 
       const now = this.clock.now();
       const outcome = item.isRetry

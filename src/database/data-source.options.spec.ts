@@ -6,6 +6,7 @@ import { UserStats } from '../gamification/user-stats.entity.js';
 import { UserWord } from '../review/user-word.entity.js';
 import { Attempt } from '../study/attempt.entity.js';
 import { StudySession } from '../study/study-session.entity.js';
+import { SurvivalRun } from '../survival/survival-run.entity.js';
 import { User } from '../users/user.entity.js';
 import { MIGRATIONS } from './migrations.js';
 import { SnakeNamingStrategy } from './snake-naming.strategy.js';
@@ -43,6 +44,7 @@ describe('buildDataSourceOptions', () => {
       StudySession,
       Attempt,
       UserStats,
+      SurvivalRun,
     ]);
     expect(options.migrations).toBe(MIGRATIONS);
     expect(MIGRATIONS.map((m) => m.name)).toEqual([
@@ -50,6 +52,7 @@ describe('buildDataSourceOptions', () => {
       'StudySessions1796920542160',
       'UserStats1796922577635',
       'UserLevelChoice1796924795045',
+      'SurvivalRuns1796930000000',
     ]);
   });
 

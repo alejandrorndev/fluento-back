@@ -9,6 +9,7 @@ import { GamificationModule } from './gamification/gamification.module.js';
 import { HealthModule } from './health/health.module.js';
 import { ProgressModule } from './progress/progress.module.js';
 import { StudyModule } from './study/study.module.js';
+import { SurvivalModule } from './survival/survival.module.js';
 import { UsersModule } from './users/users.module.js';
 
 @Module({
@@ -26,6 +27,7 @@ import { UsersModule } from './users/users.module.js';
     GamificationModule,
     StudyModule,
     ProgressModule,
+    SurvivalModule,
   ],
 })
 export class AppModule {}

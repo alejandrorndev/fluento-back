@@ -20,6 +20,15 @@ export const gameConfig = {
     streakEvery: 5,
     dailyBonus: 30,
   },
+  /** Modo Supervivencia (fase 2, corte 6). */
+  survival: {
+    /** Vidas al empezar una partida. */
+    lives: 5,
+    /** Palabras empezadas (filas en `user_words`) para desbloquear el modo. */
+    unlockStartedWords: 20,
+    /** Puntos por acierto; se suman al terminar la partida. */
+    pointsPerCorrect: 5,
+  },
 } as const;
 
 /** Tipo de ejercicio de la sesión de estudio. */

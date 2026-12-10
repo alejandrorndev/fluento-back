@@ -4,6 +4,7 @@ import { UserStats } from '../gamification/user-stats.entity.js';
 import { UserWord } from '../review/user-word.entity.js';
 import { Attempt } from '../study/attempt.entity.js';
 import { StudySession } from '../study/study-session.entity.js';
+import { SurvivalRun } from '../survival/survival-run.entity.js';
 import { User } from '../users/user.entity.js';
 
 /**
@@ -19,4 +20,5 @@ export const ENTITIES = [
   StudySession,
   Attempt,
   UserStats,
+  SurvivalRun,
 ];

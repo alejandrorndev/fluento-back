@@ -120,6 +120,27 @@ export class ReviewService {
     return new Set(rows.map((row) => row.wordId));
   }
 
+  /** Palabras empezadas (con fila en `user_words`). */
+  countStarted(manager: EntityManager, userId: string): Promise<number> {
+    return manager.getRepository(UserWord).countBy({ userId });
+  }
+
+  /**
+   * Palabras empezadas con su caja, ordenadas por id de palabra (un orden
+   * estable para que el azar inyectado sea reproducible). Solo lectura.
+   */
+  async startedWordBoxes(
+    manager: EntityManager,
+    userId: string,
+  ): Promise<{ wordId: string; box: number }[]> {
+    const rows = await manager.getRepository(UserWord).find({
+      select: { wordId: true, box: true },
+      where: { userId },
+      order: { wordId: 'ASC' },
+    });
+    return rows.map(({ wordId, box }) => ({ wordId, box }));
+  }
+
   /**
    * Aplica una respuesta (que no es reintento): mueve la caja con
    * `nextBox`/`nextReviewOn` y actualiza los contadores. Si la palabra es

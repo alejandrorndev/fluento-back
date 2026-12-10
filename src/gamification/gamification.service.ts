@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { localDateIn } from '../common/clock/local-date.js';
+import { isNewSurvivalRecord } from '../survival/survival.rules.js';
 import type { User } from '../users/user.entity.js';
 import type { MeStatsDto } from './dto/stats.dto.js';
 import { GamificationErrors } from './gamification.errors.js';
@@ -67,6 +68,36 @@ export class GamificationService {
       return stateOf(stats);
     }
     return this.save(manager, stats, addPoints(stateOf(stats), points));
+  }
+
+  /** Récord de Supervivencia (aciertos de la mejor partida), sin bloquear. */
+  async bestSurvivalScore(
+    manager: EntityManager,
+    userId: string,
+  ): Promise<number> {
+    const stats = await manager.findOneBy(UserStats, { userId });
+    if (!stats) {
+      throw GamificationErrors.statsMissing();
+    }
+    return stats.bestSurvivalScore;
+  }
+
+  /**
+   * Guarda el puntaje de una partida de Supervivencia terminada: si supera el
+   * récord (empatarlo no cuenta), lo reemplaza. No toca puntos ni racha.
+   */
+  async recordSurvivalScore(
+    manager: EntityManager,
+    userId: string,
+    score: number,
+  ): Promise<{ bestScore: number; isNewRecord: boolean }> {
+    const stats = await this.lock(manager, userId);
+    if (!isNewSurvivalRecord(score, stats.bestSurvivalScore)) {
+      return { bestScore: stats.bestSurvivalScore, isNewRecord: false };
+    }
+    stats.bestSurvivalScore = score;
+    await manager.save(stats);
+    return { bestScore: score, isNewRecord: true };
   }
 
   /**
