@@ -1,9 +1,14 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { DataSource } from 'typeorm';
 import { AppModule } from './app.module.js';
 import { DatabaseModule } from './database/database.module.js';
 
-@Module({})
+@Global()
+@Module({
+  providers: [{ provide: DataSource, useValue: {} }],
+  exports: [DataSource],
+})
 class FakeDatabaseModule {}
 
 describe('AppModule', () => {

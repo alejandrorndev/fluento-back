@@ -4,6 +4,7 @@ import { ClockModule } from './common/clock/clock.module.js';
 import { appConfig } from './common/config/app.config.js';
 import { envValidationSchema } from './common/config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
+import { HealthModule } from './health/health.module.js';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { DatabaseModule } from './database/database.module.js';
     }),
     DatabaseModule,
     ClockModule,
+    HealthModule,
   ],
 })
 export class AppModule {}
