@@ -6,6 +6,7 @@ export interface EnvVars {
   DATABASE_URL_TEST?: string;
   CORS_ORIGIN: string;
   DEFAULT_USER_ID: string;
+  DB_MIGRATIONS_RUN: boolean;
 }
 
 const postgresUrl = Joi.string().uri({ scheme: ['postgres', 'postgresql'] });
@@ -17,4 +18,7 @@ export const envValidationSchema = Joi.object<EnvVars>({
   DATABASE_URL_TEST: postgresUrl.optional(),
   CORS_ORIGIN: Joi.string().required(),
   DEFAULT_USER_ID: Joi.string().guid().required(),
+  // En desarrollo, `true` aplica las migraciones pendientes al arrancar (y en
+  // cada recarga de `pnpm start:dev`).
+  DB_MIGRATIONS_RUN: Joi.boolean().default(false),
 });

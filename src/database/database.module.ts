@@ -8,7 +8,9 @@ import { buildDataSourceOptions } from './data-source.options.js';
     TypeOrmModule.forRootAsync({
       inject: [appConfig.KEY],
       useFactory: (config: AppConfigType) =>
-        buildDataSourceOptions(config.databaseUrl),
+        buildDataSourceOptions(config.databaseUrl, {
+          migrationsRun: config.migrationsRun,
+        }),
     }),
   ],
 })

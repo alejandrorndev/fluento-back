@@ -326,9 +326,9 @@ describe('Panel (e2e)', () => {
       type: 'integer',
       minimum: 0,
     });
-    expect(
-      schemas.DashboardTodayDto.properties.unseenWords,
-    ).not.toHaveProperty('nullable');
+    expect(schemas.DashboardTodayDto.properties.unseenWords).not.toHaveProperty(
+      'nullable',
+    );
     expect(schemas.DashboardTodayDto.properties.openSessionId).toMatchObject({
       type: 'string',
       format: 'uuid',

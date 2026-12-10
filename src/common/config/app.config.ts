@@ -6,6 +6,8 @@ export interface AppConfig {
   databaseUrlTest?: string;
   corsOrigin: string;
   defaultUserId: string;
+  /** Aplica las migraciones pendientes al arrancar la app. */
+  migrationsRun: boolean;
 }
 
 type Env = Record<string, string | undefined>;
@@ -21,6 +23,7 @@ export function buildAppConfig(env: Env): AppConfig {
     databaseUrlTest: env.DATABASE_URL_TEST || undefined,
     corsOrigin: env.CORS_ORIGIN ?? '',
     defaultUserId: env.DEFAULT_USER_ID ?? '',
+    migrationsRun: env.DB_MIGRATIONS_RUN === 'true',
   };
 }
 

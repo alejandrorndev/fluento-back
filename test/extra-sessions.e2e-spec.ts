@@ -121,9 +121,9 @@ describe('Sesión extra (e2e)', () => {
         ],
       );
     }
-    const wordRows = await dataSource.query<
-      { id: string; topic_id: string }[]
-    >('SELECT id, topic_id FROM words');
+    const wordRows = await dataSource.query<{ id: string; topic_id: string }[]>(
+      'SELECT id, topic_id FROM words',
+    );
     topicOf = new Map(wordRows.map((row) => [row.id, row.topic_id]));
     totalWords = wordRows.length;
   });

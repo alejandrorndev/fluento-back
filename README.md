@@ -31,6 +31,7 @@ API de Fluento, una app web gamificada para aprender inglés.
    | `DATABASE_URL_TEST` | Conexión a `fluento-db-test` (solo pruebas e2e) |
    | `CORS_ORIGIN` | Origen del front permitido por CORS (`http://localhost:5173`) |
    | `DEFAULT_USER_ID` | UUID del usuario que se usa mientras no hay inicio de sesión |
+   | `DB_MIGRATIONS_RUN` | `true` aplica las migraciones pendientes al arrancar la app (opcional, `false` por defecto) |
 
    La app no arranca si falta una variable obligatoria o tiene un formato inválido.
 
@@ -40,7 +41,9 @@ API de Fluento, una app web gamificada para aprender inglés.
    pnpm migration:run
    ```
 
-4. Cargar el contenido inicial (12 temas, 300 palabras de `content/seed/`) y crear el usuario de `DEFAULT_USER_ID`:
+   Con `DB_MIGRATIONS_RUN=true` en `.env` no hace falta: la app las aplica al arrancar.
+
+4. Cargar el contenido inicial (12 temas, 420 palabras de `content/seed/`) y crear el usuario de `DEFAULT_USER_ID`:
 
    ```
    pnpm seed
@@ -68,7 +71,7 @@ API de Fluento, una app web gamificada para aprender inglés.
 | Script | Qué hace |
 |---|---|
 | `pnpm start` | Compila y arranca la API |
-| `pnpm start:dev` | Arranca la API y la reinicia al guardar cambios |
+| `pnpm start:dev` | Arranca la API y la reinicia al guardar cambios; con `DB_MIGRATIONS_RUN=true` aplica también las migraciones nuevas |
 | `pnpm start:debug` | Como `start:dev`, con el inspector de Node activo |
 | `pnpm start:prod` | Arranca la API ya compilada (`dist/main.js`) |
 | `pnpm build` | Compila a `dist/` |
