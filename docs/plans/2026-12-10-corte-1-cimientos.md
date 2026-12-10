@@ -11,7 +11,7 @@ No se crea ninguna tabla de negocio en este corte; eso empieza en el corte 2.
 
 ## Convenciones
 
-- **Rama:** `corte-1-cimientos` en cada repositorio. Se integra a `main` al cumplir la verificación final.
+- **Rama:** todo el desarrollo va a `develop` en cada repositorio. El paso a `main` se hace con un PR que abre el dueño del proyecto.
 - **Commits:** uno por tarea, con prefijo convencional (`chore:`, `feat:`, `test:`, `docs:`).
 - **Versiones:** las últimas estables que instalen los generadores oficiales el día de la implementación. Node 24 y pnpm.
 - **Orden:** primero todo el back (B1–B9), luego el front (F1–F7), porque el front genera sus tipos desde el Swagger del back.
@@ -212,7 +212,7 @@ Esta pantalla es provisional: el corte 5 la reemplaza por el panel. Su función 
 
 ## Verificación final del corte
 
-Con ambos repos en su rama `corte-1-cimientos`:
+Con ambos repos en su rama `develop`:
 
 1. Desde cero en `fluento-back`: `docker compose up -d`, `pnpm install`, `pnpm migration:run`, `pnpm start:dev`.
 2. Desde cero en `fluento-front`: `pnpm install`, `pnpm gen:api` (no debe producir cambios respecto al archivo versionado), `pnpm dev`.
@@ -222,7 +222,7 @@ Con ambos repos en su rama `corte-1-cimientos`:
 6. La pantalla se ve bien a 360 px de ancho.
 7. Todas las suites, `lint` y `build` pasan en ambos repos.
 
-Cumplido esto, cada rama se integra a `main` y se escribe el plan del corte 2 (contenido).
+Cumplido esto, se abren los PRs de `develop` a `main` y se escribe el plan del corte 2 (contenido).
 
 ## Fuera de este corte
 
