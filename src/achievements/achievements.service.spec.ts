@@ -31,10 +31,15 @@ const SNAPSHOT_ROW = {
   pronunciationGoodSessions: 0,
   pronunciationExcellent: 4,
   pronunciationSessions: 2,
+  registered: 0,
 };
 
 /** `manager.query` falso: responde según la consulta. */
-function fakeManager(owned: string[], insertedByOthers: string[] = []) {
+function fakeManager(
+  owned: string[],
+  insertedByOthers: string[] = [],
+  row: typeof SNAPSHOT_ROW = SNAPSHOT_ROW,
+) {
   const query = jest.fn((sql: string, params?: unknown[]) =>
     Promise.resolve(answer(sql, params)),
   );
@@ -54,7 +59,7 @@ function fakeManager(owned: string[], insertedByOthers: string[] = []) {
     if (sql.includes('GROUP BY w.topic_id')) {
       return [{ done: 3, total: 7 }];
     }
-    return [SNAPSHOT_ROW];
+    return [row];
   }
   return { manager: { query } as unknown as EntityManager, query };
 }
@@ -84,6 +89,22 @@ describe('AchievementsService.evaluate', () => {
     expect(query.mock.calls.some(([sql]) => sql.includes('INSERT'))).toBe(
       false,
     );
+  });
+
+  it('un usuario registrado desbloquea account-created', async () => {
+    const { manager } = fakeManager(['first-session', 'words-10'], [], {
+      ...SNAPSHOT_ROW,
+      registered: 1,
+    });
+    const result = await service().evaluate(manager, 'user-1');
+    expect(result).toEqual([
+      {
+        code: 'account-created',
+        name: 'Cuenta creada',
+        description: 'Crea tu cuenta para guardar tu progreso.',
+        icon: '🔐',
+      },
+    ]);
   });
 
   it('no informa los que insertó otra petición al mismo tiempo', async () => {
@@ -121,6 +142,7 @@ describe('AchievementsService.snapshot', () => {
       pronunciationGoodSessions: 0,
       pronunciationExcellent: 4,
       pronunciationSessions: 2,
+      registered: 0,
     });
   });
 });

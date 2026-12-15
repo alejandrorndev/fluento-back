@@ -38,8 +38,11 @@ export interface SeedOptions {
    * historias.
    */
   storiesDir?: string;
-  /** Id del usuario fijo (`DEFAULT_USER_ID`). */
-  defaultUserId: string;
+  /**
+   * Id del usuario fijo (`DEFAULT_USER_ID`). Opcional desde la fase 5: sin
+   * él no se crea ningún usuario (los usuarios entran como invitados).
+   */
+  defaultUserId?: string;
 }
 
 export interface SeedSummary {
@@ -99,8 +102,12 @@ export async function runSeed(
     : [];
 
   return dataSource.transaction(async (manager) => {
-    const userCreated = await ensureDefaultUser(manager, defaultUserId);
-    const statsCreated = await ensureUserStats(manager, defaultUserId);
+    const userCreated = defaultUserId
+      ? await ensureDefaultUser(manager, defaultUserId)
+      : false;
+    const statsCreated = defaultUserId
+      ? await ensureUserStats(manager, defaultUserId)
+      : false;
     await upsertContent(manager, topics);
     await upsertGrammar(manager, lessons);
     await upsertDialogues(manager, dialogues);

@@ -19,7 +19,7 @@ class MeController {
 
 describe('@CurrentUser()', () => {
   let app: INestApplication<App>;
-  let current: () => Promise<User>;
+  let current: (request: unknown) => Promise<User>;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -28,7 +28,9 @@ describe('@CurrentUser()', () => {
         CurrentUserPipe,
         {
           provide: CurrentUserProvider,
-          useValue: { getCurrentUser: () => current() },
+          useValue: {
+            getCurrentUser: (request: unknown) => current(request),
+          },
         },
       ],
     }).compile();
@@ -43,12 +45,17 @@ describe('@CurrentUser()', () => {
     await app.close();
   });
 
-  it('inyecta el usuario de CurrentUserProvider', async () => {
-    current = () => Promise.resolve({ id: 'u-1', name: 'Estudiante' } as User);
+  it('inyecta el usuario de CurrentUserProvider, que recibe el request', async () => {
+    let received: unknown;
+    current = (req) => {
+      received = req;
+      return Promise.resolve({ id: 'u-1', name: 'Estudiante' } as User);
+    };
 
     const response = await request(app.getHttpServer()).get('/me').expect(200);
 
     expect(response.body).toEqual({ id: 'u-1', name: 'Estudiante' });
+    expect(received).toMatchObject({ method: 'GET' });
   });
 
   it('propaga el error del proveedor', async () => {

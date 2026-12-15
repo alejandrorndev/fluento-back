@@ -67,6 +67,8 @@ export interface AchievementsSnapshot {
   pronunciationExcellent: number;
   /** Sesiones de Pronunciar completadas. */
   pronunciationSessions: number;
+  /** 1 si el usuario creó su cuenta (`kind = 'registered'`), 0 si es invitado. */
+  registered: number;
 }
 
 export interface AchievementProgress {

@@ -1,6 +1,6 @@
 /**
  * Catálogo de logros (fase 2, corte 9; los de diálogos, fase 3, corte 10; los
- * de historias, corte 11). Vive en código: la base solo guarda
+ * de historias, corte 11; `account-created`, fase 5, corte 15). Vive en código: la base solo guarda
  * qué logros desbloqueó cada usuario (`user_achievements.code`). El orden de
  * esta lista es el orden en que la API los devuelve.
  */
@@ -25,7 +25,8 @@ export type AchievementMetric =
   | 'dictationsCorrect'
   | 'pronunciationGoodSessions'
   | 'pronunciationExcellent'
-  | 'pronunciationSessions';
+  | 'pronunciationSessions'
+  | 'registered';
 
 /** Par "logrado de un total" del snapshot que mide un logro de "todos". */
 export type AchievementCompletionMetric =
@@ -280,6 +281,13 @@ export const ACHIEVEMENTS = [
     description: 'Completa 10 sesiones de Pronunciar.',
     icon: '🔁',
     goal: threshold('pronunciationSessions', 10),
+  },
+  {
+    code: 'account-created',
+    name: 'Cuenta creada',
+    description: 'Crea tu cuenta para guardar tu progreso.',
+    icon: '🔐',
+    goal: { kind: 'binary', metric: 'registered' },
   },
 ] as const satisfies readonly AchievementDefinition[];
 

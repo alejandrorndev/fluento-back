@@ -17,12 +17,42 @@ describe('buildAppConfig', () => {
       databaseUrlTest: 'postgres://u:p@localhost:5440/fluento-db-test',
       corsOrigin: 'http://localhost:5173',
       defaultUserId: '029e5e6d-fc62-48d2-bacb-3856daf09a14',
+      cookieSecure: false,
+      trustProxyHops: null,
       migrationsRun: true,
+      rateLimitEnabled: true,
     });
   });
 
   it('usa el puerto 3000 si PORT no está definido', () => {
     expect(buildAppConfig({}).port).toBe(3000);
+  });
+
+  it('la cookie es Secure solo con NODE_ENV=production', () => {
+    expect(buildAppConfig({ NODE_ENV: 'production' }).cookieSecure).toBe(true);
+    expect(buildAppConfig({ NODE_ENV: 'development' }).cookieSecure).toBe(
+      false,
+    );
+    expect(buildAppConfig({}).cookieSecure).toBe(false);
+  });
+
+  it('los límites de intentos están activos salvo con AUTH_RATE_LIMIT_ENABLED=false', () => {
+    expect(buildAppConfig({}).rateLimitEnabled).toBe(true);
+    expect(
+      buildAppConfig({ AUTH_RATE_LIMIT_ENABLED: 'true' }).rateLimitEnabled,
+    ).toBe(true);
+    expect(
+      buildAppConfig({ AUTH_RATE_LIMIT_ENABLED: 'false' }).rateLimitEnabled,
+    ).toBe(false);
+  });
+
+  it('TRUST_PROXY_HOPS da el número de saltos de proxy', () => {
+    expect(buildAppConfig({ TRUST_PROXY_HOPS: '1' }).trustProxyHops).toBe(1);
+    expect(buildAppConfig({}).trustProxyHops).toBeNull();
+  });
+
+  it('DEFAULT_USER_ID es opcional', () => {
+    expect(buildAppConfig({}).defaultUserId).toBe('');
   });
 
   it('no migra al arrancar salvo que DB_MIGRATIONS_RUN sea true', () => {

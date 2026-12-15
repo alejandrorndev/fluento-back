@@ -44,6 +44,7 @@ interface SnapshotRow {
   pronunciationGoodSessions: number;
   pronunciationExcellent: number;
   pronunciationSessions: number;
+  registered: number;
 }
 
 export function toAchievementDto({
@@ -259,7 +260,9 @@ export class AchievementsService {
            AS "pronunciationExcellent",
          (SELECT COUNT(*)::int FROM pronunciation_sessions
            WHERE user_id = $1 AND status = 'completed')
-           AS "pronunciationSessions"`,
+           AS "pronunciationSessions",
+         COALESCE((SELECT (kind = 'registered')::int FROM users
+           WHERE id = $1), 0) AS "registered"`,
       [userId],
     );
     // El tema del seed más cerca de completarse: primero los completos,
@@ -301,6 +304,7 @@ export class AchievementsService {
       pronunciationGoodSessions: row.pronunciationGoodSessions,
       pronunciationExcellent: row.pronunciationExcellent,
       pronunciationSessions: row.pronunciationSessions,
+      registered: row.registered,
     };
   }
 }

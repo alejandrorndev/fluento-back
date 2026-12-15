@@ -27,11 +27,8 @@ const { values } = parseArgs({
 
 async function main(): Promise<number> {
   // `data-source.js` ya cargó el `.env`.
-  const { defaultUserId } = buildAppConfig(process.env);
-  if (!defaultUserId) {
-    console.error('Falta la variable de entorno DEFAULT_USER_ID');
-    return 1;
-  }
+  // `DEFAULT_USER_ID` es opcional: sin él no se crea el usuario fijo.
+  const defaultUserId = buildAppConfig(process.env).defaultUserId || undefined;
 
   await dataSource.initialize();
   try {
@@ -55,12 +52,16 @@ async function main(): Promise<number> {
         `Gramática desde ${values['grammar-dir']}: ${summary.grammarLessonsInFiles} lección(es); en la base: ${summary.grammarLessonsInDatabase}.`,
         `Diálogos desde ${values['dialogues-dir']}: ${summary.dialoguesInFiles} diálogo(s); en la base: ${summary.dialoguesInDatabase}.`,
         `Historias desde ${values['stories-dir']}: ${summary.storiesInFiles} historia(s); en la base: ${summary.storiesInDatabase}.`,
-        summary.userCreated
-          ? `Usuario ${defaultUserId} creado.`
-          : `El usuario ${defaultUserId} ya existía.`,
-        summary.statsCreated
-          ? 'Estadísticas de juego del usuario creadas.'
-          : 'Las estadísticas de juego del usuario ya existían.',
+        ...(defaultUserId
+          ? [
+              summary.userCreated
+                ? `Usuario ${defaultUserId} creado.`
+                : `El usuario ${defaultUserId} ya existía.`,
+              summary.statsCreated
+                ? 'Estadísticas de juego del usuario creadas.'
+                : 'Las estadísticas de juego del usuario ya existían.',
+            ]
+          : ['Sin DEFAULT_USER_ID: no se crea el usuario fijo.']),
       ].join('\n'),
     );
     return 0;

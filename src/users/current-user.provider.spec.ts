@@ -1,38 +1,28 @@
-import { jest } from '@jest/globals';
-import type { Repository } from 'typeorm';
-import type { AppConfigType } from '../common/config/app.config.js';
 import {
   CurrentUserProvider,
-  DEFAULT_USER_MISSING_MESSAGE,
+  UNAUTHENTICATED_MESSAGE,
 } from './current-user.provider.js';
+import type { AuthenticatedRequest } from './authenticated-request.js';
 import type { User } from './user.entity.js';
 
-const DEFAULT_USER_ID = '029e5e6d-fc62-48d2-bacb-3856daf09a14';
-
-function createProvider(found: User | null) {
-  const findOneBy = jest.fn(() => Promise.resolve(found));
-  const users = { findOneBy } as unknown as Repository<User>;
-  const config = { defaultUserId: DEFAULT_USER_ID } as AppConfigType;
-  return { provider: new CurrentUserProvider(users, config), findOneBy };
-}
-
 describe('CurrentUserProvider', () => {
-  it('devuelve el usuario de DEFAULT_USER_ID', async () => {
-    const user = { id: DEFAULT_USER_ID, name: 'Estudiante' } as User;
-    const { provider, findOneBy } = createProvider(user);
+  const provider = new CurrentUserProvider();
 
-    await expect(provider.getCurrentUser()).resolves.toBe(user);
-    expect(findOneBy).toHaveBeenCalledWith({ id: DEFAULT_USER_ID });
+  it('devuelve el usuario que el guard dejó en req.user', async () => {
+    const user = { id: 'u-1', name: 'Estudiante' } as User;
+
+    await expect(
+      provider.getCurrentUser({ user } as AuthenticatedRequest),
+    ).resolves.toBe(user);
   });
 
-  it('si el usuario no existe, responde 500 indicando correr el seed', async () => {
-    const { provider } = createProvider(null);
-
-    await expect(provider.getCurrentUser()).rejects.toMatchObject({
-      statusCode: 500,
-      code: 'INTERNAL_ERROR',
-      message: DEFAULT_USER_MISSING_MESSAGE,
+  it('sin req.user responde 401 UNAUTHENTICATED', async () => {
+    await expect(
+      provider.getCurrentUser({} as AuthenticatedRequest),
+    ).rejects.toMatchObject({
+      statusCode: 401,
+      code: 'UNAUTHENTICATED',
+      message: UNAUTHENTICATED_MESSAGE,
     });
-    expect(DEFAULT_USER_MISSING_MESSAGE).toContain('pnpm seed');
   });
 });

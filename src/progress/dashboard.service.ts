@@ -12,7 +12,7 @@ import { PronunciationService } from '../pronunciation/pronunciation.service.js'
 import { ReviewService } from '../review/review.service.js';
 import { StoriesService } from '../stories/stories.service.js';
 import { StudySessionsService } from '../study/study-sessions.service.js';
-import { toMeDto } from '../users/dto/me.dto.js';
+import { toMeSummary } from '../users/dto/me.dto.js';
 import type { User } from '../users/user.entity.js';
 import { buildDashboardProgress } from './dashboard.rules.js';
 import type { DashboardDto } from './dto/dashboard.dto.js';
@@ -61,7 +61,7 @@ export class DashboardService {
       this.pronunciation.summary(user.id),
     ]);
     return {
-      user: toMeDto(user),
+      user: toMeSummary(user),
       stats,
       ...buildDashboardProgress({
         counts,

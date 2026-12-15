@@ -6,6 +6,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { CEFR_LEVELS, type CefrLevel } from '../common/cefr-level.js';
+import { USER_KINDS, type UserKind } from './user-kind.js';
 
 @Entity('users')
 export class User {
@@ -32,6 +33,41 @@ export class User {
    */
   @Column({ type: 'timestamptz', nullable: true })
   levelChosenAt: Date | null;
+
+  /** Invitado o registrado (fase 5). Los usuarios nuevos empiezan como invitados. */
+  @Column({
+    type: 'enum',
+    enum: USER_KINDS,
+    enumName: 'user_kind',
+    default: 'guest',
+  })
+  kind: UserKind;
+
+  /**
+   * Correo del usuario registrado, ya normalizado (minúsculas). Índice único
+   * sobre `lower(email)` (`users_email_lower_key`).
+   */
+  @Column({ type: 'text', nullable: true })
+  email: string | null;
+
+  /** Hash argon2id de la contraseña (corte 15). Nunca sale de la API. */
+  @Column({ type: 'text', nullable: true })
+  passwordHash: string | null;
+
+  /**
+   * SHA-256 del código de recuperación normalizado del invitado. Nulo si no
+   * tiene o si ya se registró.
+   */
+  @Column({ type: 'text', nullable: true })
+  recoveryCodeHash: string | null;
+
+  /** Cuándo pasó de invitado a registrado. */
+  @Column({ type: 'timestamptz', nullable: true })
+  registeredAt: Date | null;
+
+  /** Último uso de una sesión (se actualiza como mucho una vez al día). */
+  @Column({ type: 'timestamptz', nullable: true })
+  lastSeenAt: Date | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
