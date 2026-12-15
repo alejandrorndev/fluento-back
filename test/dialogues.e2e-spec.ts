@@ -944,7 +944,7 @@ describe('Diálogos (e2e)', () => {
     expect(after.get('dialogues-all')).toMatchObject({
       progress: { current: 3, target: 3 },
     });
-    for (const code of ['dialogue-first', 'dialogue-perfect']) {
+    for (const code of ['dialogue-first', 'dialogue-perfect'] as const) {
       expect(after.get(code)).toMatchObject({ progress: null });
       expect(after.get(code)!.unlockedAt).not.toBeNull();
     }

@@ -9,6 +9,9 @@ import { GrammarAttempt } from '../grammar/grammar-attempt.entity.js';
 import { GrammarLesson } from '../grammar/grammar-lesson.entity.js';
 import { UserGrammarLesson } from '../grammar/user-grammar-lesson.entity.js';
 import { UserWord } from '../review/user-word.entity.js';
+import { StoryRun } from '../stories/story-run.entity.js';
+import { Story } from '../stories/story.entity.js';
+import { UserStoryEnding } from '../stories/user-story-ending.entity.js';
 import { Attempt } from '../study/attempt.entity.js';
 import { StudySession } from '../study/study-session.entity.js';
 import { SurvivalRun } from '../survival/survival-run.entity.js';
@@ -35,4 +38,7 @@ export const ENTITIES = [
   Dialogue,
   DialogueRun,
   UserDialogue,
+  Story,
+  StoryRun,
+  UserStoryEnding,
 ];

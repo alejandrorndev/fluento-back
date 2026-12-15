@@ -25,6 +25,7 @@ import { createTestApp } from './setup-e2e.js';
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'content');
 const GRAMMAR_FIXTURES = join(import.meta.dirname, 'fixtures', 'grammar');
 const DIALOGUE_FIXTURES = join(import.meta.dirname, 'fixtures', 'dialogues');
+const STORY_FIXTURES = join(import.meta.dirname, 'fixtures', 'stories');
 /** 2026-12-10 10:00 en Bogotá (UTC-5). */
 const START = new Date('2026-12-10T15:00:00Z');
 /** Con este azar, `shuffle` no cambia el orden: el plan es predecible. */
@@ -130,10 +131,12 @@ describe('Panel (e2e)', () => {
     await dataSource.query('TRUNCATE words, topics, users CASCADE');
     await dataSource.query('TRUNCATE grammar_lessons CASCADE');
     await dataSource.query('TRUNCATE dialogues CASCADE');
+    await dataSource.query('TRUNCATE stories CASCADE');
     await runSeed(dataSource, {
       contentDir: FIXTURES,
       grammarDir: GRAMMAR_FIXTURES,
       dialoguesDir: DIALOGUE_FIXTURES,
+      storiesDir: STORY_FIXTURES,
       defaultUserId: userId,
     });
     const rows = await dataSource.query<WordRow[]>(
@@ -146,7 +149,7 @@ describe('Panel (e2e)', () => {
   beforeEach(async () => {
     await dataSource.query(
       `TRUNCATE attempts, study_sessions, user_words, user_achievements,
-         dialogue_runs, user_dialogues`,
+         dialogue_runs, user_dialogues, story_runs, user_story_endings`,
     );
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1,
@@ -203,6 +206,12 @@ describe('Panel (e2e)', () => {
         },
         completed: 0,
         total: 3,
+      },
+      // La primera historia B1 sin finales; 3 + 2 + 2 finales en los fixtures.
+      stories: {
+        endingsFound: 0,
+        endingsTotal: 7,
+        next: { slug: 'team-meeting', title: 'La reunión del equipo (prueba)' },
       },
       achievements: { unlocked: 0, total: ACHIEVEMENTS.length },
     });
@@ -347,6 +356,7 @@ describe('Panel (e2e)', () => {
         'dialogues',
         'grammar',
         'stats',
+        'stories',
         'today',
         'user',
         'vocabulary',
@@ -358,6 +368,12 @@ describe('Panel (e2e)', () => {
     expect(schemas.DashboardDialoguesDto.required?.sort()).toEqual(
       ['completed', 'next', 'total'].sort(),
     );
+    expect(schemas.DashboardStoriesDto.required?.sort()).toEqual(
+      ['endingsFound', 'endingsTotal', 'next'].sort(),
+    );
+    expect(schemas.DashboardStoriesDto.properties.next).toMatchObject({
+      nullable: true,
+    });
     expect(schemas.DashboardDto.properties.stats).toMatchObject({
       allOf: [{ $ref: '#/components/schemas/MeStatsDto' }],
     });

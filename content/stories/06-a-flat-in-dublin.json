@@ -1,0 +1,230 @@
+{
+  "slug": "a-flat-in-dublin",
+  "order": 6,
+  "title": "Un piso en Dublín",
+  "cefrLevel": "B1",
+  "summaryEs": "Mateo se muda a Dublín por un trabajo nuevo de QA y necesita un piso ya. Una oferta parece demasiado buena para ser verdad… ¿lo será?",
+  "cover": "🔑",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "paragraphsEn": [
+        "Mateo has just moved from Medellín to Dublin. On Monday, he starts his new job as a QA analyst at a software company, and for now he's staying in a {{hostel|albergue|noun}}. He can only stay there for two more weeks, so he needs to find a place to live, fast.",
+        "Finding a {{flat|piso|noun}} in Dublin isn't easy: there are few places and a lot of people looking. After hours online, Mateo has three options: a room in a {{shared house|casa compartida|phrase}} near the city centre, with a group viewing this weekend; a studio in the centre for only €750 a month, which seems incredibly cheap; and a room with a family in a quiet {{suburb|barrio residencial|noun}}, fifty minutes from the office by bus."
+      ],
+      "question": {
+        "promptEn": "How long can Mateo stay at the hostel?",
+        "options": ["Two more weeks", "One more night", "A whole month", "Until Monday"],
+        "answer": "Two more weeks",
+        "explanationEs": "El texto dice: “He can only stay there for two more weeks”."
+      },
+      "decision": {
+        "promptEn": "Which option does Mateo try first?",
+        "options": [
+          { "textEn": "Go to the group viewing of the shared house.", "next": "s2-viewing" },
+          { "textEn": "Write to the owner of the cheap studio.", "next": "s2-studio" },
+          { "textEn": "Call the family in the suburbs.", "next": "s2-family" }
+        ]
+      }
+    },
+    "s2-studio": {
+      "paragraphsEn": [
+        "The owner of the studio, a Mr Kelly, replies in less than an hour. His email is very friendly. He explains that he's working in Spain for a year, so he can't show the flat {{in person|en persona|phrase}}. “But don't worry,” he writes. “I'll send you the keys by post.”",
+        "There's just one {{condition|condición|noun}}: Mateo has to pay a {{deposit|depósito|noun}} and the first month's rent, €1,500 in total, before he receives the keys. The photos of the studio are {{gorgeous|precioso|adjective}}: big windows, a modern kitchen and a view of the river."
+      ],
+      "question": {
+        "promptEn": "Why can't Mr Kelly show the flat in person?",
+        "options": ["He's working in Spain", "He's on holiday in Medellín", "The flat isn't finished yet", "He's too busy at work in Dublin"],
+        "answer": "He's working in Spain",
+        "explanationEs": "Mr Kelly explica que “he's working in Spain for a year”."
+      },
+      "decision": {
+        "promptEn": "What does Mateo do?",
+        "options": [
+          { "textEn": "Reply to Mr Kelly and ask for more details.", "next": "s3-pressure" },
+          { "textEn": "Ask Nora, his new team lead, what she thinks.", "next": "s3-colleague" }
+        ]
+      }
+    },
+    "s3-pressure": {
+      "paragraphsEn": [
+        "Mateo asks if a friend could see the flat for him. Mr Kelly answers quickly, and this time he isn't so friendly. “Sorry, that's not possible. Another person is very interested and wants to pay today. If you want the studio, you have to send the money in the next two hours.”",
+        "He {{insists|insiste|verb}} on a money transfer app, not a normal bank transfer, “because it's faster.” Mateo looks at the beautiful photos again. Two hours. His heart is beating fast. A studio in the centre for €750 is a {{dream|sueño|noun}}... or maybe it's {{too good to be true|demasiado bueno para ser verdad|phrase}}."
+      ],
+      "question": {
+        "promptEn": "How long does Mateo have to send the money?",
+        "options": ["Two hours", "Two days", "Until Monday", "A week"],
+        "answer": "Two hours",
+        "explanationEs": "Mr Kelly escribe: “you have to send the money in the next two hours.”"
+      },
+      "decision": {
+        "promptEn": "Mr Kelly wants the money now. What does Mateo do?",
+        "options": [
+          { "textEn": "Send the €1,500 before the other person does.", "next": "end-scam" },
+          { "textEn": "Wait, and search for the photos online first.", "next": "s4-check" }
+        ]
+      }
+    },
+    "s3-colleague": {
+      "paragraphsEn": [
+        "Mateo sends a message to Nora, the QA lead at his new company. She interviewed him last month and said, “Write to me if you need anything.” He sends her the ad and Mr Kelly's email.",
+        "Nora calls him five minutes later. “Mateo, this looks like a {{scam|estafa|noun}}. A {{landlord|casero|noun}} who lives {{abroad|en el extranjero|adverb}}, keys by post, money before you see the flat: it's the classic story. Do what a good tester does and {{look for|buscar|phrase}} evidence. Search for the photos online.” Then she adds, “By the way, my friend Aoife has a room in her shared house. They're doing a viewing this weekend.”"
+      ],
+      "question": {
+        "promptEn": "What does Nora think about the studio?",
+        "options": ["It looks like a scam", "It's a great opportunity", "It's too far from the office", "It's too small for Mateo"],
+        "answer": "It looks like a scam",
+        "explanationEs": "Nora dice: “this looks like a scam.”"
+      },
+      "decision": {
+        "promptEn": "What does Mateo do?",
+        "options": [
+          { "textEn": "Follow Nora's advice and search for the photos online.", "next": "s4-check" },
+          { "textEn": "Forget the studio and go to the viewing at Aoife's house.", "next": "s2-viewing" }
+        ]
+      }
+    },
+    "s4-check": {
+      "paragraphsEn": [
+        "Mateo does a {{reverse image search|búsqueda inversa de imágenes|phrase}} with the photos of the studio. In less than a minute, he finds them on the website of a hotel in Barcelona. The big windows, the modern kitchen, the river: they're all there. There's no studio, and probably no Mr Kelly either.",
+        "Mateo feels angry, but also {{relieved|aliviado|adjective}}. He almost sent €1,500 to a stranger. Then he thinks about all the other people who are looking for a flat, {{desperate|desesperado|adjective}} like him, who might see the same ad tomorrow."
+      ],
+      "question": {
+        "promptEn": "Where does Mateo find the photos of the studio?",
+        "options": ["On a hotel website", "On Nora's phone", "In another flat ad in Dublin", "On Mr Kelly's social media"],
+        "answer": "On a hotel website",
+        "explanationEs": "El texto dice que las encuentra “on the website of a hotel in Barcelona.”"
+      },
+      "decision": {
+        "promptEn": "Mateo has discovered the scam. What does he do?",
+        "options": [
+          { "textEn": "Report the ad to the website and to the police.", "next": "end-report" },
+          { "textEn": "Just block Mr Kelly and go to the shared-house viewing.", "next": "s2-viewing" }
+        ]
+      }
+    },
+    "s2-family": {
+      "paragraphsEn": [
+        "A woman with a warm voice answers the phone. She's Maureen Byrne, and she and her husband, Pat, are both {{retired|jubilado|adjective}}. Their children have moved out, so they rent one of the bedrooms. The room is €600 a month, and the price {{includes|incluye|verb}} dinner.",
+        "“We're quiet people,” Maureen says. “We have a few {{house rules|normas de la casa|phrase}}: no guests after ten, and no loud music. And the bus to the city takes about fifty minutes, so you'll have to {{get up|levantarse|phrase}} early.” She invites Mateo to come and see the room on Saturday."
+      ],
+      "question": {
+        "promptEn": "What is included in the price of the room?",
+        "options": ["Dinner", "Breakfast and lunch", "A bus pass", "Nothing extra"],
+        "answer": "Dinner",
+        "explanationEs": "Maureen explica que “the price includes dinner.”"
+      },
+      "decision": {
+        "promptEn": "What does Mateo do?",
+        "options": [
+          { "textEn": "Go and see the room on Saturday.", "next": "s3-visit" },
+          { "textEn": "Say thanks, but go to the shared-house viewing instead.", "next": "s2-viewing" }
+        ]
+      }
+    },
+    "s3-visit": {
+      "paragraphsEn": [
+        "On Saturday, Mateo takes the bus to the suburbs. The journey is long, but the Byrnes' house is lovely, with a small garden full of flowers. Pat shows him the room: it's small but very clean, with a desk by the window. Maureen has baked {{scones|bollos (scones)|noun}} for him.",
+        "Over tea, Pat tells funny stories about Dublin in the seventies, and Mateo {{realises|se da cuenta|verb}} he hasn't laughed so much since he arrived. Still, he does the maths: almost an hour each way means nearly two hours a day on the bus. Maureen smiles. “No {{pressure|presión|noun}}, love. Tell us by Monday.”"
+      ],
+      "question": {
+        "promptEn": "How much time would Mateo spend on the bus every day?",
+        "options": ["Nearly two hours", "Fifty minutes", "Half an hour", "Three hours"],
+        "answer": "Nearly two hours",
+        "explanationEs": "El texto dice: “almost an hour each way means nearly two hours a day on the bus.”"
+      },
+      "decision": {
+        "promptEn": "What does Mateo decide?",
+        "options": [
+          { "textEn": "Take the room with the Byrnes.", "next": "end-suburb" },
+          { "textEn": "Say no for now and try the shared-house viewing.", "next": "s2-viewing" }
+        ]
+      }
+    },
+    "s2-viewing": {
+      "paragraphsEn": [
+        "The shared house is a tall old building near the city centre. When Mateo arrives for the viewing, there are already twenty people on the stairs. The room is {{bright|luminoso|adjective}}, the kitchen is big, and the rent is €900 a month. Two of the {{housemates|compañeros de piso|noun}}, Aoife and Marco, {{show everyone around|le enseñan la casa a todos|phrase}}.",
+        "At the end, Aoife explains how they'll choose. “Send us a short message about yourself by tonight. We'll invite three people for a coffee, and we'll decide in a few days.” Mateo looks at the other people on the stairs. Some of them are already typing on their phones."
+      ],
+      "question": {
+        "promptEn": "What do the housemates ask people to do?",
+        "options": ["Send a short message about themselves", "Pay a deposit today", "Come back on Friday", "Call them in the evening"],
+        "answer": "Send a short message about themselves",
+        "explanationEs": "Aoife dice: “Send us a short message about yourself by tonight.”"
+      },
+      "decision": {
+        "promptEn": "How does Mateo try to get the room?",
+        "options": [
+          { "textEn": "Write a friendly, honest message about himself.", "next": "s3-message" },
+          { "textEn": "Offer to pay three months' rent in advance.", "next": "s3-offer" }
+        ]
+      }
+    },
+    "s3-message": {
+      "paragraphsEn": [
+        "Mateo writes about his new job, his love of cooking and his {{terrible|pésimo|adjective}} but {{enthusiastic|entusiasta|adjective}} guitar playing. The next day, Aoife invites him for a coffee in the kitchen with Marco and the third housemate, Sinéad.",
+        "The conversation is easy, and they laugh a lot. Then Marco gets serious. “Just so you know, we have a cleaning {{rota|turno rotativo|noun}}, and we're quiet on weeknights. Two of us start work at seven. Would that {{suit|convenir|verb}} you?”"
+      ],
+      "question": {
+        "promptEn": "Why do the housemates want quiet weeknights?",
+        "options": ["Two of them start work at seven", "Marco is studying for exams", "The neighbours complain a lot", "Sinéad has a baby"],
+        "answer": "Two of them start work at seven",
+        "explanationEs": "Marco dice: “Two of us start work at seven.”"
+      },
+      "decision": {
+        "promptEn": "How does Mateo answer Marco?",
+        "options": [
+          { "textEn": "“That's perfect. And I can cook for everyone on Sundays.”", "next": "end-housemates" },
+          { "textEn": "“Honestly, I often have friends over late, and I'm not a fan of rotas.”", "next": "end-suburb" }
+        ]
+      }
+    },
+    "s3-offer": {
+      "paragraphsEn": [
+        "Mateo thinks money will make the difference, so his message is short: “I can pay three months' rent {{in advance|por adelantado|phrase}}.” Aoife invites him for a coffee anyway, but when he arrives, she looks a bit {{uncomfortable|incómodo|adjective}}.",
+        "“Look, Mateo,” she says. “We're not choosing the person with the most money. We're choosing someone to live with, to share the kitchen, the bathroom and the bad days. Tell us about you. Who are you?” Marco and Sinéad are watching him {{curiously|con curiosidad|adverb}}."
+      ],
+      "question": {
+        "promptEn": "What do the housemates really want to know?",
+        "options": ["What kind of person Mateo is", "How much money Mateo earns", "When Mateo can pay", "Where Mateo works"],
+        "answer": "What kind of person Mateo is",
+        "explanationEs": "Aoife dice: “We're not choosing the person with the most money” y pregunta: “Who are you?”"
+      },
+      "decision": {
+        "promptEn": "How does Mateo react?",
+        "options": [
+          { "textEn": "Apologise, and tell them honestly about himself.", "next": "end-housemates" },
+          { "textEn": "Increase the offer to six months in advance.", "next": "end-suburb" }
+        ]
+      }
+    },
+    "end-housemates": {
+      "paragraphsEn": [
+        "On Friday evening, Mateo gets a message from Aoife: “The room is yours, if you still want it!” He moves in that Sunday with two suitcases and a guitar. That night, he cooks bandeja paisa for his new housemates, and they all {{agree|coinciden|verb}} it's the best dinner the house has seen in years.",
+        "A few weeks later, Mateo doesn't feel {{lonely|solo|adjective}} in Dublin anymore. He has a job he likes, a home with friends, and even a place on Marco's Thursday {{pub quiz|concurso de preguntas en el bar|phrase}} team."
+      ],
+      "ending": { "id": "new-home", "titleEs": "Un hogar nuevo", "type": "good" }
+    },
+    "end-report": {
+      "paragraphsEn": [
+        "Mateo takes {{screenshots|capturas de pantalla|noun}} of everything: the ad, the emails and the hotel photos. He reports the ad to the website and {{files a report|pone una denuncia|phrase}} with the Gardaí, the Irish police. The next day, the ad {{disappears|desaparece|verb}}, and the website thanks him: two other people were about to pay.",
+        "On his first day at work, Mateo tells the story at lunch. Nora laughs. “Well, you're a real tester, even outside the office.” And the story has a happy ending: Nora's friend Aoife needs a new housemate, and after one coffee, the room is his."
+      ],
+      "ending": { "id": "scam-buster", "titleEs": "Cazador de estafas", "type": "good" }
+    },
+    "end-suburb": {
+      "paragraphsEn": [
+        "In the end, Mateo takes the room with the family in the suburbs, Maureen and Pat Byrne. Every morning he gets up at six and spends almost an hour on the bus, so he listens to {{podcasts|pódcasts|noun}} to improve his English.",
+        "The Byrnes are kind, and Maureen's dinners are {{delicious|delicioso|adjective}}, but the house is very quiet, and Mateo can't invite friends after ten. It isn't the Dublin life he imagined, but it's {{comfortable|cómodo|adjective}} and cheap, and he's saving money. Maybe next year he'll try the city centre again."
+      ],
+      "ending": { "id": "quiet-suburb", "titleEs": "Vida en las afueras", "type": "neutral" }
+    },
+    "end-scam": {
+      "paragraphsEn": [
+        "Mateo's hands are shaking as he sends the €1,500. Mr Kelly replies with a thank-you and a {{tracking number|número de seguimiento|phrase}} for the keys. A week later, there are still no keys, and Mr Kelly's email address no longer exists.",
+        "Mateo goes to the address of the studio. A real family lives there, and they've never heard of Mr Kelly. He reports the {{fraud|fraude|noun}} to the police, but the money is gone. He ends up in a small, expensive room far from the office, and he learns {{the hard way|por las malas|phrase}}: if you can't see it, don't pay for it."
+      ],
+      "ending": { "id": "scammed", "titleEs": "Estafado", "type": "bad" }
+    }
+  }
+}

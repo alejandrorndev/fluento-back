@@ -1,0 +1,74 @@
+{
+  "slug": "rainy-day",
+  "order": 3,
+  "title": "Un día de lluvia (prueba)",
+  "cefrLevel": "B1",
+  "summaryEs": "Nina decide qué hacer en un día de lluvia.",
+  "cover": "🌧️",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "paragraphsEn": [
+        "It is Saturday and it is {{raining|lloviendo|verb}}. Nina wants to go out."
+      ],
+      "question": {
+        "promptEn": "What day is it?",
+        "options": ["Saturday", "Monday", "Friday", "Sunday"],
+        "answer": "Saturday",
+        "explanationEs": "El texto dice: It is Saturday."
+      },
+      "decision": {
+        "promptEn": "How does Nina go out?",
+        "options": [
+          { "textEn": "Take an umbrella.", "next": "s2" },
+          { "textEn": "Run to the bus.", "next": "s2" }
+        ]
+      }
+    },
+    "s2": {
+      "paragraphsEn": [
+        "Nina arrives at the {{library|biblioteca|noun}}. It is warm inside."
+      ],
+      "question": {
+        "promptEn": "Where does Nina arrive?",
+        "options": [
+          "At the library",
+          "At the beach",
+          "At school",
+          "At the airport"
+        ],
+        "answer": "At the library",
+        "explanationEs": "El texto dice: Nina arrives at the library."
+      },
+      "decision": {
+        "promptEn": "What does Nina do there?",
+        "options": [
+          { "textEn": "Read a book.", "next": "s3" },
+          { "textEn": "Watch a film.", "next": "s3" }
+        ]
+      }
+    },
+    "s3": {
+      "paragraphsEn": ["Later, the rain {{stops|para|verb}}."],
+      "decision": {
+        "promptEn": "What now?",
+        "options": [
+          { "textEn": "Go out.", "next": "end-sun" },
+          { "textEn": "Stay inside.", "next": "end-rain" }
+        ]
+      }
+    },
+    "end-sun": {
+      "paragraphsEn": ["Nina walks in the {{sunshine|sol|noun}}."],
+      "ending": { "id": "sun", "titleEs": "Sol al final", "type": "good" }
+    },
+    "end-rain": {
+      "paragraphsEn": ["Nina reads all {{afternoon|tarde|noun}}."],
+      "ending": {
+        "id": "books",
+        "titleEs": "Tarde de libros",
+        "type": "neutral"
+      }
+    }
+  }
+}

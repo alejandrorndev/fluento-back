@@ -37,6 +37,7 @@ import { createTestApp } from './setup-e2e.js';
 const CONTENT = join(import.meta.dirname, 'fixtures', 'content');
 const GRAMMAR = join(import.meta.dirname, 'fixtures', 'grammar');
 const DIALOGUES = join(import.meta.dirname, 'fixtures', 'dialogues');
+const STORIES = join(import.meta.dirname, 'fixtures', 'stories');
 /** 2026-12-10 10:00 en Bogotá (UTC-5). */
 const START = new Date('2026-12-10T15:00:00Z');
 /** Con este azar, `shuffle` no cambia el orden: todo es predecible. */
@@ -72,6 +73,9 @@ const CATALOG = [
   'dialogue-first',
   'dialogue-perfect',
   'dialogues-all',
+  'story-first',
+  'story-all-endings',
+  'stories-all',
 ];
 
 interface WordRow {
@@ -327,10 +331,12 @@ describe('Logros (e2e)', () => {
     await dataSource.query('TRUNCATE words, topics, users CASCADE');
     await dataSource.query('TRUNCATE grammar_lessons CASCADE');
     await dataSource.query('TRUNCATE dialogues CASCADE');
+    await dataSource.query('TRUNCATE stories CASCADE');
     await runSeed(dataSource, {
       contentDir: CONTENT,
       grammarDir: GRAMMAR,
       dialoguesDir: DIALOGUES,
+      storiesDir: STORIES,
       defaultUserId: userId,
     });
     const [{ id: topicId }] = await dataSource.query<{ id: string }[]>(
@@ -367,7 +373,7 @@ describe('Logros (e2e)', () => {
     await dataSource.query(
       `TRUNCATE user_achievements, survival_runs, attempts, study_sessions,
          user_words, grammar_attempts, user_grammar_lessons, dialogue_runs,
-         user_dialogues`,
+         user_dialogues, story_runs, user_story_endings`,
     );
     await dataSource.query(`DELETE FROM words WHERE source = 'user'`);
     await dataSource.query(
@@ -405,7 +411,7 @@ describe('Logros (e2e)', () => {
       const body = await achievements();
 
       expect(body.unlocked).toBe(0);
-      expect(CATALOG).toHaveLength(23);
+      expect(CATALOG).toHaveLength(26);
       expect(body.total).toBe(CATALOG.length);
       expect(body.items.map((item) => item.code)).toEqual(CATALOG);
       for (const item of body.items) {
@@ -468,6 +474,10 @@ describe('Logros (e2e)', () => {
         'dialogue-perfect': null,
         // Tres diálogos en los fixtures.
         'dialogues-all': { current: 0, target: 3 },
+        'story-first': null,
+        'story-all-endings': null,
+        // Tres historias en los fixtures.
+        'stories-all': { current: 0, target: 3 },
       });
       await expect(achievementRows()).resolves.toEqual([]);
     });

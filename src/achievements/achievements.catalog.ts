@@ -1,5 +1,6 @@
 /**
- * Catálogo de logros (fase 2, corte 9; los de diálogos, fase 3, corte 10). Vive en código: la base solo guarda
+ * Catálogo de logros (fase 2, corte 9; los de diálogos, fase 3, corte 10; los
+ * de historias, corte 11). Vive en código: la base solo guarda
  * qué logros desbloqueó cada usuario (`user_achievements.code`). El orden de
  * esta lista es el orden en que la API los devuelve.
  */
@@ -16,11 +17,13 @@ export type AchievementMetric =
   | 'ownWords'
   | 'grammarPassed'
   | 'dialoguesCompleted'
-  | 'dialoguesPerfect';
+  | 'dialoguesPerfect'
+  | 'storiesFinished'
+  | 'storiesAllEndings';
 
 /** Par "logrado de un total" del snapshot que mide un logro de "todos". */
 export type AchievementCompletionMetric =
-  'grammarA1' | 'grammarAll' | 'topic' | 'dialoguesAll';
+  'grammarA1' | 'grammarAll' | 'topic' | 'dialoguesAll' | 'storiesAll';
 
 /**
  * Condición de un logro:
@@ -207,6 +210,27 @@ export const ACHIEVEMENTS = [
     description: 'Completa todos los diálogos.',
     icon: '🗣️',
     goal: { kind: 'completion', metric: 'dialoguesAll' },
+  },
+  {
+    code: 'story-first',
+    name: 'Lector',
+    description: 'Llega a un final de una historia.',
+    icon: '📜',
+    goal: { kind: 'binary', metric: 'storiesFinished' },
+  },
+  {
+    code: 'story-all-endings',
+    name: 'Explorador',
+    description: 'Descubre todos los finales de una historia.',
+    icon: '🗝️',
+    goal: { kind: 'binary', metric: 'storiesAllEndings' },
+  },
+  {
+    code: 'stories-all',
+    name: 'Cuentacuentos',
+    description: 'Llega al menos a un final en todas las historias.',
+    icon: '📚',
+    goal: { kind: 'completion', metric: 'storiesAll' },
   },
 ] as const satisfies readonly AchievementDefinition[];
 

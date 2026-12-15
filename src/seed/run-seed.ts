@@ -14,6 +14,10 @@ import { GrammarLesson } from '../grammar/grammar-lesson.entity.js';
 import type { SeedGrammarLesson } from '../grammar/grammar.types.js';
 import { upsertGrammar } from '../grammar/seed/grammar-seeder.js';
 import { validateGrammarContent } from '../grammar/seed/grammar-validation.js';
+import type { SeedStory } from '../stories/stories.types.js';
+import { upsertStories } from '../stories/seed/story-seeder.js';
+import { validateStoryContent } from '../stories/seed/story-validation.js';
+import { Story } from '../stories/story.entity.js';
 import { ensureDefaultUser } from '../users/default-user.js';
 
 export interface SeedOptions {
@@ -29,6 +33,11 @@ export interface SeedOptions {
    * diálogos.
    */
   dialoguesDir?: string;
+  /**
+   * Carpeta con las historias (`NN-slug.json`). Sin ella no se cargan
+   * historias.
+   */
+  storiesDir?: string;
   /** Id del usuario fijo (`DEFAULT_USER_ID`). */
   defaultUserId: string;
 }
@@ -52,20 +61,30 @@ export interface SeedSummary {
   dialoguesInFiles: number;
   /** Diálogos en la base después del seed. */
   dialoguesInDatabase: number;
+  /** Historias en los archivos (0 sin `storiesDir`). */
+  storiesInFiles: number;
+  /** Historias en la base después del seed. */
+  storiesInDatabase: number;
   userCreated: boolean;
   /** Se creó la fila de `user_stats` del usuario fijo. */
   statsCreated: boolean;
 }
 
 /**
- * Carga el contenido de `contentDir` (y la gramática de `grammarDir` y los
- * diálogos de `dialoguesDir`, si se dan) y lo escribe en la base. Valida todos
+ * Carga el contenido de `contentDir` (y la gramática de `grammarDir`, los
+ * diálogos de `dialoguesDir` y las historias de `storiesDir`, si se dan) y lo escribe en la base. Valida todos
  * los archivos antes de escribir; la escritura va en una sola transacción.
  * Es idempotente.
  */
 export async function runSeed(
   dataSource: DataSource,
-  { contentDir, grammarDir, dialoguesDir, defaultUserId }: SeedOptions,
+  {
+    contentDir,
+    grammarDir,
+    dialoguesDir,
+    storiesDir,
+    defaultUserId,
+  }: SeedOptions,
 ): Promise<SeedSummary> {
   const files = await loadContentFiles(contentDir);
   const topics = validateContent(files);
@@ -75,6 +94,9 @@ export async function runSeed(
   const dialogues: SeedDialogue[] = dialoguesDir
     ? validateDialogueContent(await loadContentFiles(dialoguesDir))
     : [];
+  const stories: SeedStory[] = storiesDir
+    ? validateStoryContent(await loadContentFiles(storiesDir))
+    : [];
 
   return dataSource.transaction(async (manager) => {
     const userCreated = await ensureDefaultUser(manager, defaultUserId);
@@ -82,6 +104,7 @@ export async function runSeed(
     await upsertContent(manager, topics);
     await upsertGrammar(manager, lessons);
     await upsertDialogues(manager, dialogues);
+    await upsertStories(manager, stories);
     return {
       files: files.length,
       topicsInFiles: topics.length,
@@ -94,6 +117,8 @@ export async function runSeed(
       grammarLessonsInDatabase: await manager.count(GrammarLesson),
       dialoguesInFiles: dialogues.length,
       dialoguesInDatabase: await manager.count(Dialogue),
+      storiesInFiles: stories.length,
+      storiesInDatabase: await manager.count(Story),
       userCreated,
       statsCreated,
     };

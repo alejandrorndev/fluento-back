@@ -1,0 +1,172 @@
+{
+  "slug": "the-mountain-trip",
+  "order": 4,
+  "title": "Excursión a la montaña",
+  "cefrLevel": "A2",
+  "summaryEs": "Diego y Paula quieren caminar hasta el Lago Azul, pero viene una tormenta. Cada decisión cuenta en la montaña.",
+  "cover": "⛰️",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "paragraphsEn": [
+        "It's Saturday morning. Diego and his friend Paula take the bus to Pinewood, a small {{village|pueblo|noun}} at the bottom of a mountain. They want to {{hike|caminar (por la montaña)|verb}} to the Blue Lake.",
+        "Diego checks the {{weather forecast|pronóstico del tiempo|phrase}} on his phone: sunny in the morning, but a {{storm|tormenta|noun}} after two o'clock."
+      ],
+      "question": {
+        "promptEn": "What is the weather going to be like in the afternoon?",
+        "options": ["There is going to be a storm", "It is going to be sunny", "It is going to snow", "It is going to be windy but dry"],
+        "answer": "There is going to be a storm",
+        "explanationEs": "El pronóstico dice: “sunny in the morning, but a storm after two o'clock.”"
+      },
+      "decision": {
+        "promptEn": "It's 7:30. What do Diego and Paula do first?",
+        "options": [
+          { "textEn": "Start walking right now.", "next": "s2-early" },
+          { "textEn": "Have breakfast in the village and ask about the paths.", "next": "s2-breakfast" }
+        ]
+      }
+    },
+    "s2-early": {
+      "paragraphsEn": [
+        "They start walking at eight. The air is fresh and the sky is blue. After thirty minutes, they see a small dog alone on the {{path|sendero|noun}}. It looks scared and hungry.",
+        "The dog has a {{collar|collar|noun}} with a name and a phone number: “Max. Please call 555-0192.” Paula {{feeds|le da de comer a|verb}} the dog half of her sandwich."
+      ],
+      "question": {
+        "promptEn": "What is on the dog's collar?",
+        "options": ["Its name and a phone number", "A map of the mountain", "A note about the storm", "Nothing"],
+        "answer": "Its name and a phone number",
+        "explanationEs": "El texto dice: “The dog has a collar with a name and a phone number”."
+      },
+      "decision": {
+        "promptEn": "What do they do about the dog?",
+        "options": [
+          { "textEn": "Call the number on the collar and wait.", "next": "s3-dog" },
+          { "textEn": "Leave the dog and take the short path to save time.", "next": "s3-short" }
+        ]
+      }
+    },
+    "s2-breakfast": {
+      "paragraphsEn": [
+        "In a little café, an old man sits next to them. His name is Mr. Jones, and he was a mountain {{guide|guía|noun}} for forty years.",
+        "“There are two paths to the lake,” he says. “The short path takes three hours, but it's {{steep|empinado|adjective}} and {{dangerous|peligroso|adjective}} in the rain. The long path goes through the forest. It takes four hours, but it's safe, and there's an old {{hut|refugio|noun}} halfway.”"
+      ],
+      "question": {
+        "promptEn": "Which path has a hut?",
+        "options": ["The long path", "The short path", "Both paths", "Neither path"],
+        "answer": "The long path",
+        "explanationEs": "Mr. Jones dice que el camino largo pasa por el bosque y que “there's an old hut halfway.”"
+      },
+      "decision": {
+        "promptEn": "Which path do they choose?",
+        "options": [
+          { "textEn": "The short path. It's faster.", "next": "s3-short" },
+          { "textEn": "The long path. It's safer.", "next": "s3-long" }
+        ]
+      }
+    },
+    "s3-dog": {
+      "paragraphsEn": [
+        "Fifteen minutes later, a woman arrives in an old {{jeep|jeep|noun}}. “Max! Thank you so much! I was so worried.” Her name is Mrs. Lee, and she lives on the mountain.",
+        "“Get in,” she says. “I can drive you up the forest road. From there, the lake is only one hour {{on foot|a pie|phrase}}.” At ten o'clock, Diego and Paula are at the Blue Lake. The water is {{incredibly|increíblemente|adverb}} blue."
+      ],
+      "question": {
+        "promptEn": "How does Mrs. Lee help them?",
+        "options": ["She drives them up the mountain", "She gives them a map", "She cooks them lunch", "She lends them umbrellas"],
+        "answer": "She drives them up the mountain",
+        "explanationEs": "Mrs. Lee dice: “I can drive you up the forest road.”"
+      },
+      "decision": {
+        "promptEn": "They are at the lake early. What do they do?",
+        "options": [
+          { "textEn": "Take photos and walk down before two o'clock.", "next": "end-lake" },
+          { "textEn": "Have a long picnic and swim in the lake.", "next": "s4-storm" }
+        ]
+      }
+    },
+    "s3-short": {
+      "paragraphsEn": [
+        "The short path is steep and full of {{rocks|rocas|noun}}. They walk slowly, and Paula's legs {{hurt|duelen|verb}}.",
+        "At 12:30, big gray {{clouds|nubes|noun}} appear. A hiker comes down the path. “The lake is forty-five minutes from here,” he says, “but the storm is coming early today.”"
+      ],
+      "question": {
+        "promptEn": "What does the hiker say about the storm?",
+        "options": ["It is coming early", "It is not coming today", "It is already over", "It is coming tomorrow"],
+        "answer": "It is coming early",
+        "explanationEs": "El caminante dice: “the storm is coming early today.”"
+      },
+      "decision": {
+        "promptEn": "The lake is close, but the storm is coming. What do they do?",
+        "options": [
+          { "textEn": "Continue. The lake is very close!", "next": "s4-storm" },
+          { "textEn": "Turn around and go back to the village.", "next": "end-village" }
+        ]
+      }
+    },
+    "s3-long": {
+      "paragraphsEn": [
+        "The long path goes through a beautiful forest. They hear birds and see a {{deer|venado|noun}} near a river. It's {{peaceful|tranquilo|adjective}}, but it's slow.",
+        "At one o'clock, they arrive at the old hut. They are only halfway. The sky is dark now, and they hear {{thunder|truenos|noun}} far away."
+      ],
+      "question": {
+        "promptEn": "Where are they at one o'clock?",
+        "options": ["At the old hut, halfway to the lake", "At the Blue Lake", "Back in the village", "On the bus"],
+        "answer": "At the old hut, halfway to the lake",
+        "explanationEs": "El texto dice: “At one o'clock, they arrive at the old hut. They are only halfway.”"
+      },
+      "decision": {
+        "promptEn": "The storm is coming. What do they do?",
+        "options": [
+          { "textEn": "Go back to the village now.", "next": "end-village" },
+          { "textEn": "Stay in the hut until the storm passes.", "next": "end-hut" }
+        ]
+      }
+    },
+    "s4-storm": {
+      "paragraphsEn": [
+        "At two o'clock, the storm arrives. It rains very hard and there is thunder everywhere. A thick {{fog|niebla|noun}} covers the mountain, and they can't see the path.",
+        "Paula is cold and scared. Diego looks at his phone: only 20% {{battery|batería|noun}}. On the map, there is a small hut fifteen minutes away."
+      ],
+      "question": {
+        "promptEn": "Why can't they see the path?",
+        "options": ["Because of the thick fog", "Because it's night", "Because Diego lost his glasses", "Because there are too many trees"],
+        "answer": "Because of the thick fog",
+        "explanationEs": "El texto dice: “A thick fog covers the mountain, and they can't see the path.”"
+      },
+      "decision": {
+        "promptEn": "They are in the storm. What do they do?",
+        "options": [
+          { "textEn": "Stay calm and walk carefully to the hut on the map.", "next": "end-hut" },
+          { "textEn": "Run down the mountain as fast as possible.", "next": "end-rescue" }
+        ]
+      }
+    },
+    "end-lake": {
+      "paragraphsEn": [
+        "They take a hundred photos of the lake and walk down {{quickly|rápidamente|adverb}}. At 1:45, they are back in Pinewood. Mrs. Lee and Max are waiting for them with hot soup.",
+        "At two o'clock, the storm starts, but they are warm and dry. Diego shows the photos to Paula. “A perfect day,” she says. Max {{barks|ladra|verb}}. He agrees."
+      ],
+      "ending": { "id": "perfect-day", "titleEs": "Un día perfecto", "type": "good" }
+    },
+    "end-hut": {
+      "paragraphsEn": [
+        "They get to a small wooden hut. Inside, there are two {{blankets|cobijas|noun}} and an old stove. The storm is very strong, so they decide to stay the night. Diego sends a message to their families: “We're safe.”",
+        "At {{sunrise|el amanecer|noun}}, the sky is clear. They walk a little higher, and there it is: the Blue Lake, shining like a mirror. “The best view of my life,” says Paula."
+      ],
+      "ending": { "id": "sunrise", "titleEs": "Amanecer en el lago", "type": "good" }
+    },
+    "end-village": {
+      "paragraphsEn": [
+        "They turn around and walk back to Pinewood. Ten minutes after they arrive, the storm starts. They sit in a café and drink hot chocolate.",
+        "They didn't see the lake, but they are dry and safe. “Next time, we {{leave|salimos|verb}} at six,” says Paula. Diego laughs. “Deal!” It's a {{wise|sabia|adjective}} decision."
+      ],
+      "ending": { "id": "hot-chocolate", "titleEs": "Chocolate caliente en el pueblo", "type": "neutral" }
+    },
+    "end-rescue": {
+      "paragraphsEn": [
+        "They run down the mountain, but in the fog they lose the path. Paula {{slips|se resbala|verb}} on a wet rock and hurts her {{ankle|tobillo|noun}}.",
+        "Diego calls the mountain {{rescue|rescate|noun}} team with his last 5% of battery. Two hours later, the rescuers find them. They are safe, but cold, wet and very tired. Next time, they're going to listen to the weather forecast."
+      ],
+      "ending": { "id": "rescue", "titleEs": "Rescate en la niebla", "type": "bad" }
+    }
+  }
+}

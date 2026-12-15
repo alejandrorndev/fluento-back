@@ -1,0 +1,119 @@
+{
+  "slug": "lost-keys",
+  "order": 1,
+  "title": "Las llaves perdidas (prueba)",
+  "cefrLevel": "A1",
+  "summaryEs": "Leo no encuentra sus llaves al volver a casa.",
+  "cover": "🔑",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "paragraphsEn": [
+        "Leo comes home at 6 p.m. He is {{tired|cansado|adjective}}.",
+        "He cannot find his {{keys|llaves|noun}}."
+      ],
+      "question": {
+        "promptEn": "What can Leo not find?",
+        "options": ["His keys", "His phone", "His dog", "His car"],
+        "answer": "His keys",
+        "explanationEs": "El texto dice: He cannot find his keys."
+      },
+      "decision": {
+        "promptEn": "What does Leo do?",
+        "options": [
+          { "textEn": "Look in his bag.", "next": "s2-bag" },
+          { "textEn": "Call his sister.", "next": "s2-call" }
+        ]
+      }
+    },
+    "s2-bag": {
+      "paragraphsEn": [
+        "The bag is {{empty|vacía|adjective}}. Leo remembers the {{café|café|noun}}."
+      ],
+      "question": {
+        "promptEn": "What is in the bag?",
+        "options": ["Nothing", "The keys", "A book", "An apple"],
+        "answer": "Nothing",
+        "explanationEs": "El texto dice: The bag is empty."
+      },
+      "decision": {
+        "promptEn": "Where does Leo go now?",
+        "options": [
+          { "textEn": "Go to the café.", "next": "s3" },
+          { "textEn": "Call his sister.", "next": "s2-call" }
+        ]
+      }
+    },
+    "s2-call": {
+      "paragraphsEn": [
+        "His sister has a {{spare key|llave de repuesto|phrase}}. She can come {{later|más tarde|adverb}}."
+      ],
+      "decision": {
+        "promptEn": "Where does Leo wait?",
+        "options": [
+          { "textEn": "Wait at the door.", "next": "s3" },
+          { "textEn": "Wait in the park.", "next": "s3-park" }
+        ]
+      }
+    },
+    "s3": {
+      "paragraphsEn": [
+        "A woman {{gives|da|verb}} Leo his keys. They were on the {{table|mesa|noun}}."
+      ],
+      "question": {
+        "promptEn": "Where were the keys?",
+        "options": [
+          "On the table",
+          "In the car",
+          "Under the bed",
+          "In the park"
+        ],
+        "answer": "On the table",
+        "explanationEs": "El texto dice: They were on the table."
+      },
+      "decision": {
+        "promptEn": "What does Leo say?",
+        "options": [
+          { "textEn": "Say thank you.", "next": "end-good" },
+          { "textEn": "Say nothing.", "next": "end-neutral" }
+        ]
+      }
+    },
+    "s3-park": {
+      "paragraphsEn": [
+        "The park is {{quiet|tranquilo|adjective}}. It starts to {{rain|llover|verb}}."
+      ],
+      "question": {
+        "promptEn": "What is the weather like?",
+        "options": ["It rains", "It is sunny", "It snows", "It is hot"],
+        "answer": "It rains",
+        "explanationEs": "El texto dice: It starts to rain."
+      },
+      "decision": {
+        "promptEn": "What does Leo do in the rain?",
+        "options": [
+          { "textEn": "Go back home.", "next": "end-neutral" },
+          { "textEn": "Stay in the park.", "next": "end-bad" }
+        ]
+      }
+    },
+    "end-good": {
+      "paragraphsEn": ["Leo is home and {{happy|feliz|adjective}}."],
+      "ending": { "id": "home", "titleEs": "En casa", "type": "good" }
+    },
+    "end-neutral": {
+      "paragraphsEn": [
+        "Leo gets in, but the day was {{long|largo|adjective}}."
+      ],
+      "ending": {
+        "id": "long-day",
+        "titleEs": "Un día largo",
+        "type": "neutral"
+      }
+    },
+    "end-bad": {
+      "paragraphsEn": ["Leo is {{wet|mojado|adjective}} and he has a cold."],
+      "ending": { "id": "cold", "titleEs": "Un resfriado", "type": "bad" }
+    }
+  }
+}

@@ -49,6 +49,12 @@ export interface AchievementsSnapshot {
   dialoguesPerfect: number;
   /** Diálogos completados de los que hay cargados. */
   dialoguesAll: Completion;
+  /** Historias en las que llegó al menos a un final. */
+  storiesFinished: number;
+  /** Historias con todos sus finales descubiertos. */
+  storiesAllEndings: number;
+  /** Historias con al menos un final, de las que hay cargadas. */
+  storiesAll: Completion;
 }
 
 export interface AchievementProgress {

@@ -1,0 +1,179 @@
+{
+  "slug": "the-birthday-cake",
+  "order": 2,
+  "title": "La torta de cumpleaños",
+  "cefrLevel": "A1",
+  "summaryEs": "Es el cumpleaños de Laura y su hermano Daniel quiere darle una torta. ¿La compra o la hace él mismo?",
+  "cover": "🎂",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "paragraphsEn": [
+        "Today is Saturday. It is Laura's {{birthday|cumpleaños|noun}}. She is 30 today. Her brother Daniel wants to give her a {{cake|torta|noun}}.",
+        "The {{party|fiesta|noun}} is at six o'clock at Daniel's {{apartment|apartamento|noun}}. Laura's favorite cake is chocolate cake."
+      ],
+      "question": {
+        "promptEn": "What time is the party?",
+        "options": ["At six o'clock", "At twelve o'clock", "At eight o'clock", "At ten o'clock"],
+        "answer": "At six o'clock",
+        "explanationEs": "El texto dice: “The party is at six o'clock at Daniel's apartment.”"
+      },
+      "decision": {
+        "promptEn": "Where does Daniel get the cake?",
+        "options": [
+          { "textEn": "He makes a chocolate cake at home.", "next": "s2-bake" },
+          { "textEn": "He buys a cake at the bakery.", "next": "s2-bakery" }
+        ]
+      }
+    },
+    "s2-bake": {
+      "paragraphsEn": [
+        "Daniel is in his kitchen. He reads the {{recipe|receta|noun}}: flour, sugar, milk, three {{eggs|huevos|noun}} and chocolate.",
+        "He has {{flour|harina|noun}}, sugar and milk. But he doesn't have eggs, and he doesn't have chocolate!"
+      ],
+      "question": {
+        "promptEn": "What does Daniel need to buy?",
+        "options": ["Eggs and chocolate", "Milk and sugar", "Flour and milk", "Bread and apples"],
+        "answer": "Eggs and chocolate",
+        "explanationEs": "El texto dice: “he doesn't have eggs, and he doesn't have chocolate!”"
+      },
+      "decision": {
+        "promptEn": "Where does Daniel get the eggs and the chocolate?",
+        "options": [
+          { "textEn": "At the supermarket.", "next": "s3-super" },
+          { "textEn": "He asks his neighbor, Mrs. Rose.", "next": "s3-neighbor" }
+        ]
+      }
+    },
+    "s2-bakery": {
+      "paragraphsEn": [
+        "The {{bakery|panadería|noun}} is on Green Street. There are many people in the {{line|fila|noun}}. Daniel waits for twenty minutes.",
+        "The {{baker|panadero|noun}} says, “Sorry, we don't have chocolate cake today. We only have one strawberry cake.”"
+      ],
+      "question": {
+        "promptEn": "What cake does the bakery have?",
+        "options": ["A strawberry cake", "A chocolate cake", "A lemon cake", "No cakes"],
+        "answer": "A strawberry cake",
+        "explanationEs": "El panadero dice: “We only have one strawberry cake.”"
+      },
+      "decision": {
+        "promptEn": "There is no chocolate cake. What does Daniel do?",
+        "options": [
+          { "textEn": "Buy the strawberry cake.", "next": "s3-strawberry" },
+          { "textEn": "Go home and make a chocolate cake.", "next": "s2-bake" }
+        ]
+      }
+    },
+    "s3-strawberry": {
+      "paragraphsEn": [
+        "Daniel takes the bus home with the cake {{box|caja|noun}} {{on his lap|en las piernas|phrase}}. Suddenly, the bus {{stops|frena|verb}}. The box falls on the floor!",
+        "Daniel opens the box. The cake is {{broken|roto|adjective}} on one side. Some of the cream is on the box. Oh no!"
+      ],
+      "question": {
+        "promptEn": "What happens to the cake?",
+        "options": ["It falls and breaks on one side", "A dog eats it", "Daniel forgets it on the bus", "It is perfect"],
+        "answer": "It falls and breaks on one side",
+        "explanationEs": "El texto dice: “The box falls on the floor!” y luego: “The cake is broken on one side.”"
+      },
+      "decision": {
+        "promptEn": "The cake is broken. What does Daniel do?",
+        "options": [
+          { "textEn": "Fix it with fresh strawberries and cream.", "next": "end-bought" },
+          { "textEn": "Forget it and bake a chocolate cake at home.", "next": "s2-bake" }
+        ]
+      }
+    },
+    "s3-super": {
+      "paragraphsEn": [
+        "Daniel walks to the supermarket. He {{buys|compra|verb}} eggs and a big bar of chocolate.",
+        "At the {{checkout|caja (del supermercado)|noun}}, he sees his old friend Marco. Marco is very happy to see him. He loves to talk!"
+      ],
+      "decision": {
+        "promptEn": "Marco wants to talk. What does Daniel do?",
+        "options": [
+          { "textEn": "Talk with Marco for a long time.", "next": "s4-late" },
+          { "textEn": "Say, “Sorry, Marco, I'm in a hurry!”", "next": "s4-oven" }
+        ]
+      }
+    },
+    "s3-neighbor": {
+      "paragraphsEn": [
+        "Mrs. Rose lives next door. She is 80 years old and very {{kind|amable|adjective}}. She gives Daniel three eggs and some chocolate.",
+        "Then she says, “A birthday cake? I love {{baking|hornear|verb}}! Do you want some help?”"
+      ],
+      "decision": {
+        "promptEn": "Mrs. Rose wants to help. What does Daniel say?",
+        "options": [
+          { "textEn": "“Yes, please! Let's bake together.”", "next": "end-rose" },
+          { "textEn": "“No, thank you. I can do it.”", "next": "s4-oven" }
+        ]
+      }
+    },
+    "s4-oven": {
+      "paragraphsEn": [
+        "At 3:00, the cake is in the {{oven|horno|noun}}. It needs forty minutes. The kitchen {{smells|huele|verb}} great.",
+        "Then Laura calls. “Daniel, I'm at the {{train station|estación de tren|phrase}}. Can you {{pick me up|recogerme|phrase}}?”"
+      ],
+      "question": {
+        "promptEn": "Where is Laura?",
+        "options": ["At the train station", "At the bakery", "At the supermarket", "In Daniel's kitchen"],
+        "answer": "At the train station",
+        "explanationEs": "Laura dice: “I'm at the train station.”"
+      },
+      "decision": {
+        "promptEn": "The cake is in the oven. What does Daniel do?",
+        "options": [
+          { "textEn": "Go to the station now.", "next": "end-burned" },
+          { "textEn": "Ask Laura to take a taxi and wait for the cake.", "next": "end-homemade" }
+        ]
+      }
+    },
+    "s4-late": {
+      "paragraphsEn": [
+        "Daniel and Marco talk for one hour. Daniel {{gets home|llega a casa|phrase}} at five o'clock. The party is at six!",
+        "A chocolate cake needs forty minutes in the oven, and then it needs to {{cool down|enfriarse|phrase}}. There isn't much time."
+      ],
+      "question": {
+        "promptEn": "What time does Daniel get home?",
+        "options": ["At five o'clock", "At six o'clock", "At three o'clock", "At one o'clock"],
+        "answer": "At five o'clock",
+        "explanationEs": "El texto dice: “Daniel gets home at five o'clock.”"
+      },
+      "decision": {
+        "promptEn": "There isn't much time. What does Daniel do?",
+        "options": [
+          { "textEn": "Bake the cake very fast in a very hot oven.", "next": "end-burned" },
+          { "textEn": "Run to the bakery and buy a cake.", "next": "end-bought" }
+        ]
+      }
+    },
+    "end-homemade": {
+      "paragraphsEn": [
+        "Laura takes a taxi. Daniel takes the cake out of the oven. It is perfect! He writes “Happy Birthday, Laura” on it.",
+        "At six o'clock, Laura sees the cake and {{cries|llora|verb}}. “You made it? For me?” Everyone sings. It is the best {{gift|regalo|noun}} of the day."
+      ],
+      "ending": { "id": "homemade", "titleEs": "Hecha con amor", "type": "good" }
+    },
+    "end-rose": {
+      "paragraphsEn": [
+        "Daniel and Mrs. Rose bake together. She has a {{secret|secreto|noun}}: a little coffee in the chocolate. The cake is {{delicious|deliciosa|adjective}}!",
+        "Daniel invites Mrs. Rose to the party. Laura loves the cake, and she loves Mrs. Rose too. Now they have a new friend."
+      ],
+      "ending": { "id": "new-friend", "titleEs": "Una nueva amiga", "type": "good" }
+    },
+    "end-bought": {
+      "paragraphsEn": [
+        "At six o'clock, Daniel puts a strawberry cake on the table. It isn't perfect, and it isn't chocolate.",
+        "But Laura smiles. “Strawberry? I love it!” It is a nice party. Daniel thinks, “{{Next year|El próximo año|phrase}}, I want to bake a cake {{myself|yo mismo|phrase}}.”"
+      ],
+      "ending": { "id": "strawberry", "titleEs": "Torta de fresa", "type": "neutral" }
+    },
+    "end-burned": {
+      "paragraphsEn": [
+        "Oh no! The cake is black and hard. The kitchen is full of {{smoke|humo|noun}}. It is {{burned|quemada|adjective}}.",
+        "Laura arrives at the party and laughs. “A black cake? No problem. Let's {{order|pedir|verb}} pizza!” They eat pizza with a candle on top. It's a funny party, but Daniel is sad about his cake."
+      ],
+      "ending": { "id": "burned", "titleEs": "La torta quemada", "type": "bad" }
+    }
+  }
+}

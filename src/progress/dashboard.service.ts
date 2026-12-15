@@ -8,6 +8,7 @@ import { DialoguesService } from '../dialogues/dialogues.service.js';
 import { GamificationService } from '../gamification/gamification.service.js';
 import { GrammarService } from '../grammar/grammar.service.js';
 import { ReviewService } from '../review/review.service.js';
+import { StoriesService } from '../stories/stories.service.js';
 import { StudySessionsService } from '../study/study-sessions.service.js';
 import { toMeDto } from '../users/dto/me.dto.js';
 import type { User } from '../users/user.entity.js';
@@ -26,6 +27,7 @@ export class DashboardService {
     private readonly grammar: GrammarService,
     private readonly achievements: AchievementsService,
     private readonly dialogues: DialoguesService,
+    private readonly stories: StoriesService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -38,6 +40,7 @@ export class DashboardService {
       openSessionId,
       grammar,
       dialogues,
+      stories,
       achievements,
     ] = await Promise.all([
       this.gamification.getStats(user),
@@ -46,6 +49,7 @@ export class DashboardService {
       this.studySessions.openSessionId(user.id),
       this.grammar.summary(user.id),
       this.dialogues.summary(user),
+      this.stories.summary(user),
       this.achievements.summary(user.id),
     ]);
     return {
@@ -59,6 +63,7 @@ export class DashboardService {
       }),
       grammar,
       dialogues,
+      stories,
       achievements,
     };
   }

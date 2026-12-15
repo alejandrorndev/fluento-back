@@ -56,6 +56,13 @@ export const gameConfig = {
     /** Proporción mínima de puntos para 2 estrellas. */
     twoStars: 0.6,
   },
+  /** Historias con decisiones (fase 3, corte 11). */
+  stories: {
+    /** Puntos por pregunta de comprensión acertada. */
+    pointsPerCorrect: 5,
+    /** Bono por cada final que el usuario descubre por primera vez. */
+    newEndingBonus: 10,
+  },
 } as const;
 
 /** Tipo de ejercicio de la sesión de estudio. */

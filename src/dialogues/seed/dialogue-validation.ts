@@ -5,6 +5,13 @@ import {
   ContentValidationError,
 } from '../../content/seed/content-validation.js';
 import {
+  checkGraph,
+  findGraphCycle,
+  pathRange,
+  reachableNodes,
+  type Successors,
+} from '../../content/graph-validation.js';
+import {
   DIALOGUE_CATEGORIES,
   DIALOGUE_CHOICE_QUALITIES,
   type DialogueCategory,
@@ -202,17 +209,8 @@ function validateGraph(
   }
   if (!valid) return null;
 
-  const cycle = findCycle(start, nodes);
-  if (cycle) {
-    report('next', `hay un ciclo: ${cycle.join(' → ')}`, cycle[0]);
+  if (!checkGraph(start, Object.keys(nodes), successorsIn(nodes), report)) {
     return null;
-  }
-
-  const reachable = reachableFrom(start, nodes);
-  for (const id of Object.keys(nodes)) {
-    if (!reachable.has(id)) {
-      report('(nodo)', 'no se alcanza desde start', id);
-    }
   }
 
   const { min, max } = DIALOGUE_CONTENT_RULES.turns;
@@ -339,41 +337,16 @@ function successors(node: DialogueNodeContent): string[] {
   return node.end ? [] : [...new Set(node.choices.map((c) => c.next))];
 }
 
-/**
- * Un ciclo del grafo, como lista de nodos que vuelve al primero, o `null`.
- * Recorre desde `start` y luego desde los nodos que no alcanzó.
- */
+function successorsIn(nodes: DialogueNodes): Successors {
+  return (id) => successors(nodes[id]);
+}
+
+/** Un ciclo del grafo, como lista de nodos que vuelve al primero, o `null`. */
 export function findCycle(
   start: string,
   nodes: DialogueNodes,
 ): string[] | null {
-  const state = new Map<string, 'visiting' | 'done'>();
-  const stack: string[] = [];
-
-  const visit = (id: string): string[] | null => {
-    state.set(id, 'visiting');
-    stack.push(id);
-    for (const next of successors(nodes[id])) {
-      if (state.get(next) === 'visiting') {
-        return [...stack.slice(stack.indexOf(next)), next];
-      }
-      if (!state.has(next)) {
-        const cycle = visit(next);
-        if (cycle) return cycle;
-      }
-    }
-    stack.pop();
-    state.set(id, 'done');
-    return null;
-  };
-
-  for (const id of [start, ...Object.keys(nodes)]) {
-    if (!state.has(id)) {
-      const cycle = visit(id);
-      if (cycle) return cycle;
-    }
-  }
-  return null;
+  return findGraphCycle(start, Object.keys(nodes), successorsIn(nodes));
 }
 
 /** Nodos alcanzables desde `start`, incluido él. */
@@ -381,17 +354,7 @@ export function reachableFrom(
   start: string,
   nodes: DialogueNodes,
 ): Set<string> {
-  const seen = new Set([start]);
-  const queue = [start];
-  while (queue.length > 0) {
-    for (const next of successors(nodes[queue.shift()!])) {
-      if (!seen.has(next)) {
-        seen.add(next);
-        queue.push(next);
-      }
-    }
-  }
-  return seen;
+  return reachableNodes(start, successorsIn(nodes));
 }
 
 /**
@@ -402,21 +365,5 @@ export function turnRange(
   start: string,
   nodes: DialogueNodes,
 ): { min: number; max: number } {
-  const memo = new Map<string, { min: number; max: number }>();
-  const range = (id: string): { min: number; max: number } => {
-    const known = memo.get(id);
-    if (known) return known;
-    const node = nodes[id];
-    let result = { min: 0, max: 0 };
-    if (!node.end) {
-      const below = successors(node).map(range);
-      result = {
-        min: 1 + Math.min(...below.map((r) => r.min)),
-        max: 1 + Math.max(...below.map((r) => r.max)),
-      };
-    }
-    memo.set(id, result);
-    return result;
-  };
-  return range(start);
+  return pathRange(start, successorsIn(nodes), (id) => (nodes[id].end ? 0 : 1));
 }

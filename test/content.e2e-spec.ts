@@ -17,6 +17,7 @@ import { createTestApp } from './setup-e2e.js';
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'content');
 const GRAMMAR_FIXTURES = join(import.meta.dirname, 'fixtures', 'grammar');
 const DIALOGUE_FIXTURES = join(import.meta.dirname, 'fixtures', 'dialogues');
+const STORY_FIXTURES = join(import.meta.dirname, 'fixtures', 'stories');
 const INVALID_FIXTURES = join(
   import.meta.dirname,
   'fixtures',
@@ -35,11 +36,13 @@ describe('Contenido (e2e)', () => {
     contentDir = FIXTURES,
     grammarDir = GRAMMAR_FIXTURES,
     dialoguesDir = DIALOGUE_FIXTURES,
+    storiesDir = STORY_FIXTURES,
   ) =>
     runSeed(dataSource, {
       contentDir,
       grammarDir,
       dialoguesDir,
+      storiesDir,
       defaultUserId,
     });
 
@@ -50,6 +53,7 @@ describe('Contenido (e2e)', () => {
     await dataSource.query('TRUNCATE words, topics, users CASCADE');
     await dataSource.query('TRUNCATE grammar_lessons CASCADE');
     await dataSource.query('TRUNCATE dialogues CASCADE');
+    await dataSource.query('TRUNCATE stories CASCADE');
   });
 
   afterAll(async () => {
@@ -80,6 +84,8 @@ describe('Contenido (e2e)', () => {
         grammarLessonsInDatabase: 3,
         dialoguesInFiles: 3,
         dialoguesInDatabase: 3,
+        storiesInFiles: 3,
+        storiesInDatabase: 3,
         userCreated: true,
         statsCreated: true,
       });
@@ -122,6 +128,9 @@ describe('Contenido (e2e)', () => {
       const dialoguesBefore = await dataSource.query<unknown[]>(
         'SELECT id, updated_at FROM dialogues ORDER BY id',
       );
+      const storiesBefore = await dataSource.query<unknown[]>(
+        'SELECT id, updated_at FROM stories ORDER BY id',
+      );
 
       const summary = await seed();
 
@@ -129,6 +138,7 @@ describe('Contenido (e2e)', () => {
         topicsInDatabase: 2,
         wordsInDatabase: 7,
         dialoguesInDatabase: 3,
+        storiesInDatabase: 3,
         userCreated: false,
         statsCreated: false,
       });
@@ -143,6 +153,9 @@ describe('Contenido (e2e)', () => {
       await expect(
         dataSource.query('SELECT id, updated_at FROM dialogues ORDER BY id'),
       ).resolves.toEqual(dialoguesBefore);
+      await expect(
+        dataSource.query('SELECT id, updated_at FROM stories ORDER BY id'),
+      ).resolves.toEqual(storiesBefore);
     });
 
     it('actualiza una lección existente por slug sin cambiar su id', async () => {

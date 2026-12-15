@@ -12,8 +12,8 @@ import {
 } from './achievements.rules.js';
 
 /**
- * Un usuario nuevo: nada logrado; 3 lecciones A1 de 5, un tema de 7 y 12
- * diálogos.
+ * Un usuario nuevo: nada logrado; 3 lecciones A1 de 5, un tema de 7, 12
+ * diálogos y 6 historias.
  */
 const EMPTY: AchievementsSnapshot = {
   completedSessions: 0,
@@ -31,6 +31,9 @@ const EMPTY: AchievementsSnapshot = {
   dialoguesCompleted: 0,
   dialoguesPerfect: 0,
   dialoguesAll: { done: 0, total: 12 },
+  storiesFinished: 0,
+  storiesAllEndings: 0,
+  storiesAll: { done: 0, total: 6 },
 };
 
 const evaluationOf = (snapshot: AchievementsSnapshot, code: AchievementCode) =>
@@ -42,7 +45,7 @@ const unlocked = (
 ): boolean => evaluationOf({ ...EMPTY, ...overrides }, code).unlocked;
 
 describe('catálogo de logros', () => {
-  it('tiene los 23 códigos de las specs, sin repetir, en orden', () => {
+  it('tiene los 26 códigos de las specs, sin repetir, en orden', () => {
     expect(ACHIEVEMENT_CODES).toEqual([
       'first-session',
       'words-10',
@@ -67,7 +70,11 @@ describe('catálogo de logros', () => {
       'dialogue-first',
       'dialogue-perfect',
       'dialogues-all',
+      'story-first',
+      'story-all-endings',
+      'stories-all',
     ]);
+    expect(ACHIEVEMENTS).toHaveLength(26);
     expect(new Set(ACHIEVEMENT_CODES).size).toBe(ACHIEVEMENTS.length);
   });
 
@@ -91,6 +98,18 @@ describe('catálogo de logros', () => {
     expect(findAchievement('dialogues-all')).toMatchObject({
       name: 'Conversador',
       icon: '🗣️',
+    });
+    expect(findAchievement('story-first')).toMatchObject({
+      name: 'Lector',
+      icon: '📜',
+    });
+    expect(findAchievement('story-all-endings')).toMatchObject({
+      name: 'Explorador',
+      icon: '🗝️',
+    });
+    expect(findAchievement('stories-all')).toMatchObject({
+      name: 'Cuentacuentos',
+      icon: '📚',
     });
     expect(isAchievementCode('nope')).toBe(false);
   });
@@ -143,6 +162,8 @@ describe('evaluateAchievements: binarios', () => {
     ['grammar-first', 'grammarPassed'],
     ['dialogue-first', 'dialoguesCompleted'],
     ['dialogue-perfect', 'dialoguesPerfect'],
+    ['story-first', 'storiesFinished'],
+    ['story-all-endings', 'storiesAllEndings'],
   ] as [AchievementCode, keyof AchievementsSnapshot][])(
     '%s: con %s = 0 no, con 1 sí; sin progreso',
     (code, metric) => {
@@ -159,9 +180,10 @@ describe('evaluateAchievements: completar todo', () => {
     ['grammar-all', 'grammarAll'],
     ['topic-complete', 'topic'],
     ['dialogues-all', 'dialoguesAll'],
+    ['stories-all', 'storiesAll'],
   ] as [
     AchievementCode,
-    'grammarA1' | 'grammarAll' | 'topic' | 'dialoguesAll',
+    'grammarA1' | 'grammarAll' | 'topic' | 'dialoguesAll' | 'storiesAll',
   ][])('%s: con uno menos que el total no, con el total sí', (code, metric) => {
     expect(unlocked({ [metric]: { done: 3, total: 4 } }, code)).toBe(false);
     expect(unlocked({ [metric]: { done: 4, total: 4 } }, code)).toBe(true);
@@ -178,12 +200,14 @@ describe('evaluateAchievements: completar todo', () => {
       grammarAll: { done: 0, total: 0 },
       topic: null,
       dialoguesAll: { done: 0, total: 0 },
+      storiesAll: { done: 0, total: 0 },
     };
     for (const code of [
       'grammar-a1',
       'grammar-all',
       'topic-complete',
       'dialogues-all',
+      'stories-all',
     ] as const) {
       expect(evaluationOf(snapshot, code)).toEqual({
         code,
@@ -215,6 +239,60 @@ describe('deservedAchievements', () => {
         dialoguesAll: { done: 12, total: 12 },
       }),
     ).toEqual(['dialogue-first', 'dialogue-perfect', 'dialogues-all']);
+  });
+
+  it('historias: llegar a un final, todos los de una y alguno en todas', () => {
+    expect(
+      deservedAchievements({
+        ...EMPTY,
+        storiesFinished: 1,
+        storiesAll: { done: 1, total: 6 },
+      }),
+    ).toEqual(['story-first']);
+    expect(
+      deservedAchievements({
+        ...EMPTY,
+        storiesFinished: 1,
+        storiesAllEndings: 1,
+        storiesAll: { done: 1, total: 6 },
+      }),
+    ).toEqual(['story-first', 'story-all-endings']);
+    expect(
+      deservedAchievements({
+        ...EMPTY,
+        storiesFinished: 6,
+        storiesAll: { done: 6, total: 6 },
+      }),
+    ).toEqual(['story-first', 'stories-all']);
+  });
+
+  it('historias: sin historias cargadas, nada se desbloquea y no hay progreso', () => {
+    const snapshot: AchievementsSnapshot = {
+      ...EMPTY,
+      storiesFinished: 0,
+      storiesAllEndings: 0,
+      storiesAll: { done: 0, total: 0 },
+    };
+    for (const code of [
+      'story-first',
+      'story-all-endings',
+      'stories-all',
+    ] as const) {
+      expect(evaluationOf(snapshot, code)).toEqual({
+        code,
+        unlocked: false,
+        progress: null,
+      });
+    }
+    // Con historias, stories-all lleva { current, target = historias }.
+    expect(evaluationOf(EMPTY, 'stories-all').progress).toEqual({
+      current: 0,
+      target: 6,
+    });
+    // story-all-endings es binario: nunca lleva progreso.
+    expect(
+      evaluationOf({ ...EMPTY, storiesAllEndings: 2 }, 'story-all-endings'),
+    ).toEqual({ code: 'story-all-endings', unlocked: true, progress: null });
   });
 
   it('devuelve los merecidos en el orden del catálogo', () => {
