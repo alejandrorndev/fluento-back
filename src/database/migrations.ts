@@ -6,6 +6,7 @@ import { SurvivalRuns1796930000000 } from '../migrations/1796930000000-SurvivalR
 import { MyWords1796940000000 } from '../migrations/1796940000000-MyWords.js';
 import { Grammar1796950000000 } from '../migrations/1796950000000-Grammar.js';
 import { Achievements1796960000000 } from '../migrations/1796960000000-Achievements.js';
+import { Dialogues1796970000000 } from '../migrations/1796970000000-Dialogues.js';
 
 /**
  * Migraciones de la app, en orden. Se listan por clase, igual que las
@@ -23,4 +24,5 @@ export const MIGRATIONS = [
   MyWords1796940000000,
   Grammar1796950000000,
   Achievements1796960000000,
+  Dialogues1796970000000,
 ];

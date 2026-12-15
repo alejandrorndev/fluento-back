@@ -1,0 +1,147 @@
+{
+  "slug": "coffee-order",
+  "order": 1,
+  "title": "Pide un café (prueba)",
+  "cefrLevel": "A1",
+  "category": "daily",
+  "summaryEs": "Pides un café en una cafetería.",
+  "goalEs": "Pide un café con amabilidad.",
+  "character": {
+    "name": "Emma",
+    "roleEs": "Barista",
+    "avatar": "☕"
+  },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "Hi! What can I get you?",
+      "textEs": "¡Hola! ¿Qué te sirvo?",
+      "choices": [
+        {
+          "textEn": "A coffee, please.",
+          "quality": "best",
+          "feedbackEs": "Claro y amable.",
+          "next": "n2"
+        },
+        {
+          "textEn": "Coffee.",
+          "quality": "ok",
+          "feedbackEs": "Se entiende, pero suena cortante.",
+          "next": "n2"
+        },
+        {
+          "textEn": "I am fine, thanks.",
+          "quality": "wrong",
+          "feedbackEs": "Respondes a otra pregunta.",
+          "next": "n1b"
+        }
+      ]
+    },
+    "n1b": {
+      "textEn": "Sorry? What would you like to drink?",
+      "textEs": "¿Perdón? ¿Qué quieres tomar?",
+      "choices": [
+        {
+          "textEn": "Sorry! A coffee, please.",
+          "quality": "best",
+          "feedbackEs": "Te disculpas y pides bien.",
+          "next": "n2"
+        },
+        {
+          "textEn": "Coffee, yes.",
+          "quality": "ok",
+          "feedbackEs": "Se entiende, pero falta cortesía.",
+          "next": "n2"
+        },
+        {
+          "textEn": "Yes.",
+          "quality": "wrong",
+          "feedbackEs": "No dices qué quieres.",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "textEn": "Small or large?",
+      "textEs": "¿Pequeño o grande?",
+      "choices": [
+        {
+          "textEn": "Large, please.",
+          "quality": "best",
+          "feedbackEs": "Respuesta directa y amable.",
+          "next": "n3"
+        },
+        {
+          "textEn": "Large.",
+          "quality": "ok",
+          "feedbackEs": "Correcto, pero sin please.",
+          "next": "n3"
+        },
+        {
+          "textEn": "Blue, please.",
+          "quality": "wrong",
+          "feedbackEs": "Blue es un color, no un tamaño.",
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "textEn": "For here or to go?",
+      "textEs": "¿Para tomar aquí o para llevar?",
+      "choices": [
+        {
+          "textEn": "To go, please.",
+          "quality": "best",
+          "feedbackEs": "Natural y claro.",
+          "next": "n4"
+        },
+        {
+          "textEn": "Go.",
+          "quality": "ok",
+          "feedbackEs": "Se entiende, pero incompleto.",
+          "next": "n4"
+        },
+        {
+          "textEn": "Tomorrow.",
+          "quality": "wrong",
+          "feedbackEs": "No responde la pregunta.",
+          "next": "n4"
+        }
+      ]
+    },
+    "n4": {
+      "textEn": "That is three dollars.",
+      "textEs": "Son tres dólares.",
+      "choices": [
+        {
+          "textEn": "Here you go. Thank you!",
+          "quality": "best",
+          "feedbackEs": "Pagas y agradeces.",
+          "next": "end-good"
+        },
+        {
+          "textEn": "Here.",
+          "quality": "ok",
+          "feedbackEs": "Correcto, pero seco.",
+          "next": "end-good"
+        },
+        {
+          "textEn": "No, thank you.",
+          "quality": "wrong",
+          "feedbackEs": "Suena a que no quieres pagar.",
+          "next": "end-bad"
+        }
+      ]
+    },
+    "end-good": {
+      "textEn": "Thanks! Have a nice day!",
+      "textEs": "¡Gracias! ¡Que tengas un buen día!",
+      "end": true
+    },
+    "end-bad": {
+      "textEn": "Um... you need to pay for the coffee.",
+      "textEs": "Eh... tienes que pagar el café.",
+      "end": true
+    }
+  }
+}

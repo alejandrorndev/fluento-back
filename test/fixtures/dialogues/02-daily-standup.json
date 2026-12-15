@@ -1,0 +1,118 @@
+{
+  "slug": "daily-standup",
+  "order": 2,
+  "title": "La reunión diaria (prueba)",
+  "cefrLevel": "B1",
+  "category": "work",
+  "summaryEs": "Cuentas en qué trabajaste ayer.",
+  "goalEs": "Da tu reporte de forma clara.",
+  "character": {
+    "name": "Tom",
+    "roleEs": "Líder técnico",
+    "avatar": "🧑‍💻"
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "textEn": "Question 1?",
+      "textEs": "¿Pregunta 1?",
+      "choices": [
+        {
+          "textEn": "Best answer 1.",
+          "quality": "best",
+          "feedbackEs": "La mejor respuesta 1.",
+          "next": "s2"
+        },
+        {
+          "textEn": "Okay answer 1.",
+          "quality": "ok",
+          "feedbackEs": "Aceptable 1.",
+          "next": "s2"
+        },
+        {
+          "textEn": "Wrong answer 1.",
+          "quality": "wrong",
+          "feedbackEs": "No adecuada 1.",
+          "next": "s2"
+        }
+      ]
+    },
+    "s2": {
+      "textEn": "Question 2?",
+      "textEs": "¿Pregunta 2?",
+      "choices": [
+        {
+          "textEn": "Best answer 2.",
+          "quality": "best",
+          "feedbackEs": "La mejor respuesta 2.",
+          "next": "s3"
+        },
+        {
+          "textEn": "Okay answer 2.",
+          "quality": "ok",
+          "feedbackEs": "Aceptable 2.",
+          "next": "s3"
+        },
+        {
+          "textEn": "Wrong answer 2.",
+          "quality": "wrong",
+          "feedbackEs": "No adecuada 2.",
+          "next": "s3"
+        }
+      ]
+    },
+    "s3": {
+      "textEn": "Question 3?",
+      "textEs": "¿Pregunta 3?",
+      "choices": [
+        {
+          "textEn": "Best answer 3.",
+          "quality": "best",
+          "feedbackEs": "La mejor respuesta 3.",
+          "next": "s4"
+        },
+        {
+          "textEn": "Okay answer 3.",
+          "quality": "ok",
+          "feedbackEs": "Aceptable 3.",
+          "next": "s4"
+        },
+        {
+          "textEn": "Wrong answer 3.",
+          "quality": "wrong",
+          "feedbackEs": "No adecuada 3.",
+          "next": "s4"
+        }
+      ]
+    },
+    "s4": {
+      "textEn": "Question 4?",
+      "textEs": "¿Pregunta 4?",
+      "choices": [
+        {
+          "textEn": "Best answer 4.",
+          "quality": "best",
+          "feedbackEs": "La mejor respuesta 4.",
+          "next": "done"
+        },
+        {
+          "textEn": "Okay answer 4.",
+          "quality": "ok",
+          "feedbackEs": "Aceptable 4.",
+          "next": "done"
+        },
+        {
+          "textEn": "Wrong answer 4.",
+          "quality": "wrong",
+          "feedbackEs": "No adecuada 4.",
+          "next": "done"
+        }
+      ]
+    },
+    "done": {
+      "textEn": "Thanks, everyone!",
+      "textEs": "¡Gracias a todos!",
+      "end": true
+    }
+  }
+}

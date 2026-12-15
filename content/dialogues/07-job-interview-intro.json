@@ -1,0 +1,100 @@
+{
+  "slug": "job-interview-intro",
+  "order": 7,
+  "title": "Entrevista: preséntate",
+  "cefrLevel": "B1",
+  "category": "work",
+  "summaryEs": "Una reclutadora te pide que hables de ti y de tu experiencia.",
+  "goalEs": "Preséntate y explica tu experiencia con seguridad.",
+  "character": { "name": "Sarah", "roleEs": "Reclutadora", "avatar": "👩‍💼" },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "Hi! Thanks for coming in. Could you tell me a bit about yourself?",
+      "textEs": "¡Hola! Gracias por venir. ¿Podrías contarme un poco sobre ti?",
+      "choices": [
+        { "textEn": "Sure! I'm a QA engineer with five years of experience in web and mobile testing.", "quality": "best", "feedbackEs": "Natural y claro: dices tu rol, tus años de experiencia y tu especialidad.", "next": "n2" },
+        { "textEn": "Yes. I am engineer, five years.", "quality": "ok", "feedbackEs": "Se entiende, pero falta el artículo (I'm an engineer) y suena cortante. Usa una frase completa: I'm a QA engineer with five years of experience.", "next": "n2" },
+        { "textEn": "No, thank you.", "quality": "wrong", "feedbackEs": "Suena a que rechazas la pregunta. En una entrevista siempre respondes, por ejemplo con tu rol y tu experiencia.", "next": "n1b" }
+      ]
+    },
+    "n1b": {
+      "textEn": "Oh... sorry, I just meant: what do you do, and what's your background?",
+      "textEs": "Ah... perdón, solo quería decir: ¿a qué te dedicas y cuál es tu experiencia?",
+      "choices": [
+        { "textEn": "Sorry, I misunderstood! I work as a QA engineer, mostly testing web apps.", "quality": "best", "feedbackEs": "Bien: reconoces el malentendido con naturalidad y respondes la pregunta.", "next": "n2" },
+        { "textEn": "Ah, yes. I work in QA since 2020.", "quality": "ok", "feedbackEs": "Con since se usa el present perfect, no el presente simple. Di: I've worked in QA since 2020.", "next": "n2" },
+        { "textEn": "I don't understand the question.", "quality": "wrong", "feedbackEs": "La reclutadora ya la aclaró: quiere saber a qué te dedicas. Responde con tu rol, por ejemplo: I work as a QA engineer.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "textEn": "Great. So what does a typical day look like in your current job?",
+      "textEs": "Genial. Entonces, ¿cómo es un día normal en tu trabajo actual?",
+      "choices": [
+        { "textEn": "I usually review new tickets in the morning, then I write and run test cases and report bugs in Jira.", "quality": "best", "feedbackEs": "Muy bien: usas usually y then para ordenar tu rutina, y el vocabulario es preciso (write and run test cases).", "next": "n3" },
+        { "textEn": "Normally I make the tests and I report the bugs.", "quality": "ok", "feedbackEs": "En inglés los tests no se make: se write (escriben) o se run (ejecutan). Di: I write and run tests.", "next": "n3" },
+        { "textEn": "Honestly, my typical day is pretty boring.", "quality": "wrong", "feedbackEs": "Quejarte de tu trabajo en una entrevista da mala impresión. Describe tus tareas de forma positiva.", "next": "n2b" }
+      ]
+    },
+    "n2b": {
+      "textEn": "Hmm, I see. Is there any part of your job that you actually enjoy?",
+      "textEs": "Mmm, ya veo. ¿Hay alguna parte de tu trabajo que realmente disfrutes?",
+      "choices": [
+        { "textEn": "Sorry, that came out wrong. I really enjoy finding tricky bugs before our users do.", "quality": "best", "feedbackEs": "Excelente: that came out wrong corrige el tono, y muestras entusiasmo por tu trabajo.", "next": "n3" },
+        { "textEn": "Yes, I enjoy to find bugs.", "quality": "ok", "feedbackEs": "Después de enjoy va el verbo con -ing, no con to. Di: I enjoy finding bugs.", "next": "n3" },
+        { "textEn": "Not really. That's why I'm here.", "quality": "wrong", "feedbackEs": "Sigues sonando negativo. Habla de lo que te gusta, por ejemplo: I enjoy finding tricky bugs.", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "textEn": "Can you tell me about a challenge you faced at work and how you handled it?",
+      "textEs": "¿Puedes contarme sobre un reto que enfrentaste en el trabajo y cómo lo manejaste?",
+      "choices": [
+        { "textEn": "Sure. Last year we had a critical bug in production, so I wrote automated regression tests to make sure it didn't happen again.", "quality": "best", "feedbackEs": "Perfecto: cuentas el problema en pasado, explicas qué hiciste y el resultado.", "next": "n4" },
+        { "textEn": "One time there was a big problem in production and I resolved it with automatic tests.", "quality": "ok", "feedbackEs": "Se entiende, pero las pruebas automatizadas son automated tests, no automatic tests. También suena más natural solved o fixed que resolved.", "next": "n4" },
+        { "textEn": "I don't really have problems at work. I'm very good at my job.", "quality": "wrong", "feedbackEs": "Decir que nunca tienes problemas suena arrogante y poco creíble. Cuenta un reto real y cómo lo resolviste.", "next": "n3b" }
+      ]
+    },
+    "n3b": {
+      "textEn": "Everyone faces challenges! Even a small one is fine.",
+      "textEs": "¡Todos enfrentamos retos! Incluso uno pequeño está bien.",
+      "choices": [
+        { "textEn": "You're right. Once a release was delayed because of a flaky test, and I helped the team fix it.", "quality": "best", "feedbackEs": "Muy bien: aceptas el comentario y das un ejemplo concreto y real.", "next": "n4" },
+        { "textEn": "OK. Once I lost a deadline, but I recovered the time.", "quality": "ok", "feedbackEs": "Es una traducción literal de perdí una fecha límite. En inglés se dice I missed a deadline, and I caught up.", "next": "n4" },
+        { "textEn": "No, really, nothing. Next question?", "quality": "wrong", "feedbackEs": "Negarte a responder corta la entrevista. Siempre ten preparado un ejemplo de un reto y cómo lo resolviste.", "next": "end-cut" }
+      ]
+    },
+    "n4": {
+      "textEn": "Thanks for sharing that. Why are you interested in this position?",
+      "textEs": "Gracias por contarlo. ¿Por qué te interesa este puesto?",
+      "choices": [
+        { "textEn": "I'd love to work on a bigger product, and I know your team is investing a lot in test automation.", "quality": "best", "feedbackEs": "Excelente: I'd love to suena entusiasta, y muestras que investigaste sobre la empresa.", "next": "n5" },
+        { "textEn": "Because your company is very actual and modern.", "quality": "ok", "feedbackEs": "Actual es un falso amigo: en inglés significa real, no actual. Di: your company is very modern and up to date.", "next": "n5" },
+        { "textEn": "Honestly, just for the money.", "quality": "wrong", "feedbackEs": "Es demasiado directo para una entrevista y no muestra interés por el puesto. Habla del producto, el equipo o lo que quieres aprender.", "next": "n5" }
+      ]
+    },
+    "n5": {
+      "textEn": "Okay, great. Do you have any questions for me?",
+      "textEs": "Muy bien. ¿Tienes alguna pregunta para mí?",
+      "choices": [
+        { "textEn": "Yes, actually. What would success look like in the first three months?", "quality": "best", "feedbackEs": "Gran pregunta: muestra interés real por hacer bien el trabajo.", "next": "end-good" },
+        { "textEn": "Yes. How much is the salary?", "quality": "ok", "feedbackEs": "Es válido preguntarlo, pero en una primera entrevista suena muy directo. Mejor: Could you tell me about the salary range?", "next": "end-good" },
+        { "textEn": "No.", "quality": "wrong", "feedbackEs": "Responder solo No suena desinteresado. Prepara al menos una pregunta sobre el equipo o el puesto.", "next": "end-flat" }
+      ]
+    },
+    "end-good": {
+      "textEn": "Thanks for asking. I'll send you all the details by email. It was great talking to you, and we'll be in touch soon.",
+      "textEs": "Gracias por preguntar. Te enviaré todos los detalles por correo. Fue un gusto hablar contigo y te contactaremos pronto.",
+      "end": true
+    },
+    "end-flat": {
+      "textEn": "Oh... okay. Well, thanks for coming in. We'll let you know.",
+      "textEs": "Ah... está bien. Bueno, gracias por venir. Te avisaremos.",
+      "end": true
+    },
+    "end-cut": {
+      "textEn": "Okay... I think we have what we need for now. Thanks for your time.",
+      "textEs": "Bueno... creo que por ahora tenemos lo que necesitamos. Gracias por tu tiempo.",
+      "end": true
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "slug": "meet-a-coworker",
+  "order": 2,
+  "title": "Conoce a un compañero",
+  "cefrLevel": "A1",
+  "category": "work",
+  "summaryEs": "Es tu primer día en el trabajo y un desarrollador del equipo se presenta.",
+  "goalEs": "Preséntate, di de dónde eres y qué haces, y acepta la invitación a almorzar.",
+  "character": { "name": "Kenji", "roleEs": "Desarrollador backend", "avatar": "👨🏻‍💻" },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "Hi! You're new on the QA team, right? I'm Kenji.",
+      "textEs": "¡Hola! Acabas de entrar al equipo de QA, ¿verdad? Soy Kenji.",
+      "choices": [
+        { "textEn": "Yes, that's me! Nice to meet you, Kenji.", "quality": "best", "feedbackEs": "Perfecto: confirmas y saludas con Nice to meet you.", "next": "n2" },
+        { "textEn": "Yes. I am the new.", "quality": "ok", "feedbackEs": "En inglés new necesita un sustantivo o va solo: I'm new here o I'm the new QA.", "next": "n2" },
+        { "textEn": "No, I'm fine.", "quality": "wrong", "feedbackEs": "Respondiste como si te preguntara How are you? Te pregunta si eres nuevo: Yes, that's me!", "next": "n1r" }
+      ]
+    },
+    "n1r": {
+      "textEn": "Oh, sorry! So... did you start today?",
+      "textEs": "¡Ay, perdón! Entonces... ¿empezaste hoy?",
+      "choices": [
+        { "textEn": "Yes, I did! I started today.", "quality": "best", "feedbackEs": "Muy bien: respondes con el auxiliar did y el pasado started.", "next": "n2" },
+        { "textEn": "Yes, I start today.", "quality": "ok", "feedbackEs": "Para algo que ya pasó usa el pasado: I started today.", "next": "n2" },
+        { "textEn": "Yes, I am started today.", "quality": "wrong", "feedbackEs": "No se mezcla am con el pasado. Di I started today.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "textEn": "Welcome to the team! Where are you from?",
+      "textEs": "¡Te damos la bienvenida al equipo! ¿De dónde eres?",
+      "choices": [
+        { "textEn": "Thanks! I'm from Colombia.", "quality": "best", "feedbackEs": "Natural: agradeces y usas I'm from para tu país.", "next": "n3" },
+        { "textEn": "I am of Colombia.", "quality": "ok", "feedbackEs": "Es un calco de «soy de». En inglés se dice I'm from Colombia.", "next": "n3" },
+        { "textEn": "Yes, I am.", "quality": "wrong", "feedbackEs": "La pregunta empieza con Where y pide un lugar, no un sí. Di I'm from Colombia.", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "textEn": "Cool! So what do you do? Manual testing?",
+      "textEs": "¡Genial! ¿Y qué haces? ¿Pruebas manuales?",
+      "choices": [
+        { "textEn": "Yes, I do manual and automated testing.", "quality": "best", "feedbackEs": "Perfecto: con testing se usa do, y los adjetivos van antes.", "next": "n4" },
+        { "textEn": "Yes, I make tests manuals and automatics.", "quality": "ok", "feedbackEs": "Los adjetivos no llevan plural y van antes del sustantivo: manual and automated tests.", "next": "n4" },
+        { "textEn": "Yes, I test the manuals.", "quality": "wrong", "feedbackEs": "Dijiste que pruebas los manuales, es decir, documentos. Di I do manual testing.", "next": "n3r" }
+      ]
+    },
+    "n3r": {
+      "textEn": "The manuals? Like the documentation?",
+      "textEs": "¿Los manuales? ¿Como la documentación?",
+      "choices": [
+        { "textEn": "No, sorry! I mean I test the app by hand.", "quality": "best", "feedbackEs": "Bien: aclaras con I mean y by hand (a mano).", "next": "n4" },
+        { "textEn": "No, no. The tests manual.", "quality": "ok", "feedbackEs": "El adjetivo va antes del sustantivo: manual tests. Mejor: I mean manual testing.", "next": "n4" },
+        { "textEn": "Yes, the documentation.", "quality": "wrong", "feedbackEs": "Confirmaste algo que no querías decir. Aclara: No, I mean manual testing.", "next": "n4" }
+      ]
+    },
+    "n4": {
+      "textEn": "Nice, we really need that. Hey, do you want to have lunch with the team today?",
+      "textEs": "Genial, nos hace mucha falta. Oye, ¿quieres almorzar hoy con el equipo?",
+      "choices": [
+        { "textEn": "Sure, I'd love to! What time?", "quality": "best", "feedbackEs": "Muy natural: I'd love to acepta con entusiasmo y preguntas la hora.", "next": "n5" },
+        { "textEn": "Yes, I want.", "quality": "ok", "feedbackEs": "Want necesita complemento (I want to) y suena seco. Mejor: Sure, I'd love to!", "next": "n5" },
+        { "textEn": "No.", "quality": "wrong", "feedbackEs": "Un No seco suena grosero ante una invitación. Si no puedes, di Sorry, I can't today, maybe next time!", "next": "end-soso" }
+      ]
+    },
+    "n5": {
+      "textEn": "Great! We usually go at twelve thirty. Do you like Thai food?",
+      "textEs": "¡Genial! Normalmente vamos a las doce y media. ¿Te gusta la comida tailandesa?",
+      "choices": [
+        { "textEn": "Yes, I love it!", "quality": "best", "feedbackEs": "Perfecto: love necesita el objeto it.", "next": "n6" },
+        { "textEn": "Yes, I like very much.", "quality": "ok", "feedbackEs": "Falta el objeto: I like it very much.", "next": "n6" },
+        { "textEn": "Yes, I'm Thai.", "quality": "wrong", "feedbackEs": "Dijiste que eres tailandés. Para decir que te gusta: Yes, I love it!", "next": "n6" }
+      ]
+    },
+    "n6": {
+      "textEn": "Awesome. I'll come get you at twelve thirty, then.",
+      "textEs": "Genial. Paso por ti a las doce y media, entonces.",
+      "choices": [
+        { "textEn": "Perfect. Thanks, Kenji! See you later.", "quality": "best", "feedbackEs": "Cierre amable y natural: agradeces y te despides.", "next": "end-good" },
+        { "textEn": "Thank you for invite me.", "quality": "ok", "feedbackEs": "Después de for el verbo va con -ing: Thanks for inviting me.", "next": "end-good" },
+        { "textEn": "Okay, you come for me.", "quality": "wrong", "feedbackEs": "Suena a una orden y es un calco del español. Di Perfect, see you then!", "next": "end-good" }
+      ]
+    },
+    "end-good": {
+      "textEn": "See you at lunch! Welcome aboard.",
+      "textEs": "¡Nos vemos en el almuerzo! Qué bueno tenerte en el equipo.",
+      "end": true
+    },
+    "end-soso": {
+      "textEn": "Oh... okay. Well, see you around, I guess.",
+      "textEs": "Ah... bueno. Nos vemos por ahí, supongo.",
+      "end": true
+    }
+  }
+}

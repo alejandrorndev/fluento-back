@@ -43,6 +43,19 @@ export const gameConfig = {
     /** Bono la primera vez que se aprueba una lección. */
     firstPassBonus: 20,
   },
+  /** Diálogos (fase 3, corte 10). */
+  dialogues: {
+    /** Puntos por elegir la mejor respuesta. */
+    pointsBest: 5,
+    /** Puntos por una respuesta aceptable. */
+    pointsOk: 2,
+    /** Bono la primera vez que se completa un diálogo. */
+    firstCompletionBonus: 10,
+    /** Proporción mínima de puntos para 3 estrellas. */
+    threeStars: 0.9,
+    /** Proporción mínima de puntos para 2 estrellas. */
+    twoStars: 0.6,
+  },
 } as const;
 
 /** Tipo de ejercicio de la sesión de estudio. */

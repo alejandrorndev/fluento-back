@@ -43,6 +43,12 @@ export interface AchievementsSnapshot {
    * las que tiene. `null` si no hay temas con palabras del seed.
    */
   topic: Completion | null;
+  /** Diálogos completados al menos una vez. */
+  dialoguesCompleted: number;
+  /** Diálogos con 3 estrellas en alguna partida. */
+  dialoguesPerfect: number;
+  /** Diálogos completados de los que hay cargados. */
+  dialoguesAll: Completion;
 }
 
 export interface AchievementProgress {

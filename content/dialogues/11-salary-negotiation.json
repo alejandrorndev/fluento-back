@@ -1,0 +1,105 @@
+{
+  "slug": "salary-negotiation",
+  "order": 11,
+  "title": "Negocia tu salario",
+  "cefrLevel": "B2",
+  "category": "work",
+  "summaryEs": "Te ofrecen un puesto de QA Senior y la responsable de recursos humanos te presenta la oferta salarial.",
+  "goalEs": "Negocia una mejor oferta con argumentos y cortesía, sin romper la relación.",
+  "character": { "name": "Priya Raman", "roleEs": "Responsable de recursos humanos", "avatar": "👩🏽‍💼" },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "We're really excited to have you join the team. We'd like to offer you a base salary of 62,000 dollars a year. How does that sound?",
+      "textEs": "Estamos muy contentos de que te unas al equipo. Queremos ofrecerte un salario base de 62.000 dólares al año. ¿Qué te parece?",
+      "choices": [
+        { "textEn": "Thank you, I'm really excited about the role. Based on my experience and the market rate, though, I was hoping for something closer to 72,000.", "quality": "best", "feedbackEs": "Excelente: agradeces primero y das una cifra concreta con un argumento. I was hoping for suena firme pero cortés.", "next": "n2" },
+        { "textEn": "Thank you, but it's very little. I want 72,000.", "quality": "ok", "feedbackEs": "Se entiende, pero I want suena exigente y it's very little puede ofender. Suaviza: I was hoping for something closer to 72,000.", "next": "n2" },
+        { "textEn": "62,000? Is this a joke?", "quality": "wrong", "feedbackEs": "El sarcasmo daña la relación desde el principio. Muestra agradecimiento y luego propón tu cifra.", "next": "n1b" }
+      ]
+    },
+    "n1b": {
+      "textEn": "I'm sorry you feel that way. Could you tell me what number you had in mind?",
+      "textEs": "Lamento que lo veas así. ¿Podrías decirme qué cifra tenías en mente?",
+      "choices": [
+        { "textEn": "I apologize, that came out wrong. I was expecting something closer to 72,000.", "quality": "best", "feedbackEs": "Muy bien: te disculpas con naturalidad y vuelves a una negociación profesional.", "next": "n2" },
+        { "textEn": "Sorry. I was waiting for 72,000.", "quality": "ok", "feedbackEs": "Esperar en el sentido de tener una expectativa es expect, no wait for. Di: I was expecting around 72,000.", "next": "n2" },
+        { "textEn": "Much more. You tell me.", "quality": "wrong", "feedbackEs": "Sin una cifra concreta no hay negociación, y suena desafiante. Di un número y justifícalo.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "textEn": "I appreciate you being upfront. To be honest, our budget for this level is fairly tight. Can you walk me through why you think a higher salary is justified?",
+      "textEs": "Te agradezco la franqueza. Para ser sincera, nuestro presupuesto para este nivel es bastante ajustado. ¿Puedes explicarme por qué crees que se justifica un salario más alto?",
+      "choices": [
+        { "textEn": "Sure. I've led test automation on two products, and I'd bring performance testing experience, which the team doesn't have yet.", "quality": "best", "feedbackEs": "Perfecto: argumentas con logros concretos y con el valor que aportarías al equipo.", "next": "n3" },
+        { "textEn": "Because I have experience in automation since five years.", "quality": "ok", "feedbackEs": "Para una duración se usa for con present perfect. Di: I've worked in automation for five years.", "next": "n3" },
+        { "textEn": "Because I have bills to pay, and my rent just went up.", "quality": "wrong", "feedbackEs": "Tus gastos personales no son un argumento para la empresa. Habla de tu experiencia y del valor que aportas.", "next": "n2b" }
+      ]
+    },
+    "n2b": {
+      "textEn": "I understand, but we base salaries on the role and the skills you bring. What would you add to the team?",
+      "textEs": "Lo entiendo, pero fijamos los salarios según el puesto y las habilidades que aportas. ¿Qué le aportarías al equipo?",
+      "choices": [
+        { "textEn": "That's fair. I'd bring five years of automation experience, and I could mentor the junior testers.", "quality": "best", "feedbackEs": "Muy bien: That's fair reconoce su punto, y pasas a argumentos profesionales.", "next": "n3" },
+        { "textEn": "OK. I can bring my experience and help the juniors with their formation.", "quality": "ok", "feedbackEs": "Formation es un falso amigo: formación profesional se dice training. Di: help the juniors with their training.", "next": "n3" },
+        { "textEn": "I'm not sure. I just do my job.", "quality": "wrong", "feedbackEs": "Si no sabes explicar tu valor, no hay razón para pagarte más. Prepara dos o tres logros concretos.", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "textEn": "Okay, let me see what I can do. I could go up to 66,000, but that's really the top of the range for this role.",
+      "textEs": "Bien, déjame ver qué puedo hacer. Podría subir a 66.000, pero ese es realmente el tope del rango para este puesto.",
+      "choices": [
+        { "textEn": "I appreciate that. If the base salary is fixed, is there any flexibility on other things, like a signing bonus or extra vacation days?", "quality": "best", "feedbackEs": "Excelente: agradeces el esfuerzo y abres la negociación a otros beneficios.", "next": "n4" },
+        { "textEn": "Thanks. Is there possibility of a bonus or more days of vacations?", "quality": "ok", "feedbackEs": "Falta el artículo: Is there a possibility...? Y en vez de more days of vacations, lo natural es extra vacation days.", "next": "n4" },
+        { "textEn": "Fine, whatever. I'll take it.", "quality": "wrong", "feedbackEs": "Fine, whatever suena resentido y poco profesional. Si aceptas, hazlo con buena actitud, o sigue negociando con cortesía.", "next": "n3b" }
+      ]
+    },
+    "n3b": {
+      "textEn": "Hmm, you don't sound very convinced, and I'd rather you start on a happy note. Is there anything else that would make this work for you?",
+      "textEs": "Mmm, no te noto con mucha convicción, y prefiero que empieces con buen pie. ¿Hay algo más que haría que esto funcione para ti?",
+      "choices": [
+        { "textEn": "Sorry, that sounded negative. Maybe we could look at a signing bonus or a few extra vacation days?", "quality": "best", "feedbackEs": "Muy bien: corriges el tono y propones alternativas concretas.", "next": "n4" },
+        { "textEn": "Sorry, I'm a bit deceived. Maybe a bonus?", "quality": "ok", "feedbackEs": "Deceived es un falso amigo: significa engañado. Decepcionado se dice disappointed.", "next": "n4" },
+        { "textEn": "No, it's fine. Let's just sign.", "quality": "wrong", "feedbackEs": "Ella te dio una oportunidad de negociar y la dejaste pasar. Aprovecha para pedir otros beneficios.", "next": "end-settled" }
+      ]
+    },
+    "n4": {
+      "textEn": "We can't add vacation days, but I could offer a 5,000-dollar signing bonus and a salary review after six months.",
+      "textEs": "No podemos añadir días de vacaciones, pero podría ofrecerte un bono de firma de 5.000 dólares y una revisión salarial a los seis meses.",
+      "choices": [
+        { "textEn": "That sounds fair. Could we put the six-month review in writing, in the offer letter?", "quality": "best", "feedbackEs": "Perfecto: aceptas y pides que quede por escrito, algo muy profesional.", "next": "n5" },
+        { "textEn": "OK, it's fair. But I need that you put the review in the contract.", "quality": "ok", "feedbackEs": "Es una estructura del español (necesito que...). En inglés se dice I need you to put the review in the contract.", "next": "n5" },
+        { "textEn": "That's still not enough. It's 72,000 or nothing.", "quality": "wrong", "feedbackEs": "Un ultimátum cuando ya cedieron bastante suele cerrar la puerta. Valora la oferta completa, no solo el salario base.", "next": "end-walkaway" }
+      ]
+    },
+    "n5": {
+      "textEn": "Absolutely, I'll add it to the letter. So, do we have a deal?",
+      "textEs": "Por supuesto, lo añadiré a la carta. Entonces, ¿tenemos un trato?",
+      "choices": [
+        { "textEn": "We do. Thank you for working with me on this. I'm really looking forward to starting.", "quality": "best", "feedbackEs": "Excelente: cierras con agradecimiento y entusiasmo.", "next": "end-deal" },
+        { "textEn": "Yes, we have a deal. I'm looking forward to start.", "quality": "ok", "feedbackEs": "En look forward to, el to es preposición y va seguido de -ing. Di: I'm looking forward to starting.", "next": "end-deal" },
+        { "textEn": "Maybe. Let me think about it for a month or two.", "quality": "wrong", "feedbackEs": "Pedir meses después de negociar todo suena a falta de interés. Si necesitas tiempo, pide uno o dos días.", "next": "end-pending" }
+      ]
+    },
+    "end-deal": {
+      "textEn": "Wonderful! I'll send you the updated offer letter this afternoon. Welcome aboard!",
+      "textEs": "¡Estupendo! Te enviaré la carta de oferta actualizada esta tarde. ¡Te damos la bienvenida al equipo!",
+      "end": true
+    },
+    "end-settled": {
+      "textEn": "All right, then. I'll send you the offer at 66,000 today. Welcome aboard.",
+      "textEs": "Muy bien, entonces. Hoy te envío la oferta por 66.000. Te damos la bienvenida al equipo.",
+      "end": true
+    },
+    "end-walkaway": {
+      "textEn": "I'm sorry, but we just can't get there. I'll let the hiring manager know. Thank you for your time.",
+      "textEs": "Lo siento, pero simplemente no podemos llegar a esa cifra. Se lo comunicaré al responsable de contratación. Gracias por tu tiempo.",
+      "end": true
+    },
+    "end-pending": {
+      "textEn": "Oh... we really need an answer by Friday. I'll send you the letter, and I hope to hear from you soon.",
+      "textEs": "Ah... de verdad necesitamos una respuesta antes del viernes. Te enviaré la carta y espero tener noticias tuyas pronto.",
+      "end": true
+    }
+  }
+}

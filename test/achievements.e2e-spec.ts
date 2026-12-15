@@ -36,6 +36,7 @@ import { createTestApp } from './setup-e2e.js';
 
 const CONTENT = join(import.meta.dirname, 'fixtures', 'content');
 const GRAMMAR = join(import.meta.dirname, 'fixtures', 'grammar');
+const DIALOGUES = join(import.meta.dirname, 'fixtures', 'dialogues');
 /** 2026-12-10 10:00 en Bogotá (UTC-5). */
 const START = new Date('2026-12-10T15:00:00Z');
 /** Con este azar, `shuffle` no cambia el orden: todo es predecible. */
@@ -46,7 +47,7 @@ const IDENTITY: Random = () => 0.999999;
  */
 const EXTRA_WORDS = 25;
 
-/** El catálogo, en su orden (contrato del corte 9: 20 logros). */
+/** El catálogo, en su orden (corte 9: 20 logros; corte 10: 3 de diálogos). */
 const CATALOG = [
   'first-session',
   'words-10',
@@ -68,6 +69,9 @@ const CATALOG = [
   'grammar-a1',
   'grammar-all',
   'topic-complete',
+  'dialogue-first',
+  'dialogue-perfect',
+  'dialogues-all',
 ];
 
 interface WordRow {
@@ -322,9 +326,11 @@ describe('Logros (e2e)', () => {
     userId = app.get<AppConfigType>(appConfig.KEY).defaultUserId;
     await dataSource.query('TRUNCATE words, topics, users CASCADE');
     await dataSource.query('TRUNCATE grammar_lessons CASCADE');
+    await dataSource.query('TRUNCATE dialogues CASCADE');
     await runSeed(dataSource, {
       contentDir: CONTENT,
       grammarDir: GRAMMAR,
+      dialoguesDir: DIALOGUES,
       defaultUserId: userId,
     });
     const [{ id: topicId }] = await dataSource.query<{ id: string }[]>(
@@ -360,7 +366,8 @@ describe('Logros (e2e)', () => {
   beforeEach(async () => {
     await dataSource.query(
       `TRUNCATE user_achievements, survival_runs, attempts, study_sessions,
-         user_words, grammar_attempts, user_grammar_lessons`,
+         user_words, grammar_attempts, user_grammar_lessons, dialogue_runs,
+         user_dialogues`,
     );
     await dataSource.query(`DELETE FROM words WHERE source = 'user'`);
     await dataSource.query(
@@ -398,6 +405,7 @@ describe('Logros (e2e)', () => {
       const body = await achievements();
 
       expect(body.unlocked).toBe(0);
+      expect(CATALOG).toHaveLength(23);
       expect(body.total).toBe(CATALOG.length);
       expect(body.items.map((item) => item.code)).toEqual(CATALOG);
       for (const item of body.items) {
@@ -456,6 +464,10 @@ describe('Logros (e2e)', () => {
         'grammar-all': { current: 0, target: 3 },
         // Sin nada empezado, el tema más cercano es el más chico (travel, 3).
         'topic-complete': { current: 0, target: 3 },
+        'dialogue-first': null,
+        'dialogue-perfect': null,
+        // Tres diálogos en los fixtures.
+        'dialogues-all': { current: 0, target: 3 },
       });
       await expect(achievementRows()).resolves.toEqual([]);
     });
@@ -892,6 +904,7 @@ describe('Logros (e2e)', () => {
       'SurvivalAbandonResultDto',
       'GrammarAttemptResultDto',
       'CreatedMyWordDto',
+      'DialogueTurnResultDto',
     ]) {
       expect(schemas[name].required).toContain('newAchievements');
     }

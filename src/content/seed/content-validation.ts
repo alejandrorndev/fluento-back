@@ -38,6 +38,8 @@ export interface ContentIssue {
   word?: string;
   /** Ejercicio de una lección de gramática, `#n` (desde 1). */
   exercise?: string;
+  /** Nodo de un diálogo, por su id. */
+  node?: string;
   field: string;
   message: string;
 }
@@ -45,7 +47,8 @@ export interface ContentIssue {
 export function formatIssue(issue: ContentIssue): string {
   const word = issue.word ? `, palabra ${issue.word}` : '';
   const exercise = issue.exercise ? `, ejercicio ${issue.exercise}` : '';
-  return `${issue.file}${word}${exercise}, campo ${issue.field}: ${issue.message}`;
+  const node = issue.node ? `, nodo ${issue.node}` : '';
+  return `${issue.file}${word}${exercise}${node}, campo ${issue.field}: ${issue.message}`;
 }
 
 /** El contenido no es válido; `issues` trae todos los problemas encontrados. */

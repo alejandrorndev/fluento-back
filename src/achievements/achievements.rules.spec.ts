@@ -11,7 +11,10 @@ import {
   evaluateAchievements,
 } from './achievements.rules.js';
 
-/** Un usuario nuevo: nada logrado; 3 lecciones A1 de 5 y un tema de 7. */
+/**
+ * Un usuario nuevo: nada logrado; 3 lecciones A1 de 5, un tema de 7 y 12
+ * diálogos.
+ */
 const EMPTY: AchievementsSnapshot = {
   completedSessions: 0,
   perfectSessions: 0,
@@ -25,6 +28,9 @@ const EMPTY: AchievementsSnapshot = {
   grammarA1: { done: 0, total: 3 },
   grammarAll: { done: 0, total: 5 },
   topic: { done: 0, total: 7 },
+  dialoguesCompleted: 0,
+  dialoguesPerfect: 0,
+  dialoguesAll: { done: 0, total: 12 },
 };
 
 const evaluationOf = (snapshot: AchievementsSnapshot, code: AchievementCode) =>
@@ -36,7 +42,7 @@ const unlocked = (
 ): boolean => evaluationOf({ ...EMPTY, ...overrides }, code).unlocked;
 
 describe('catálogo de logros', () => {
-  it('tiene los 20 códigos de la spec, sin repetir, en orden', () => {
+  it('tiene los 23 códigos de las specs, sin repetir, en orden', () => {
     expect(ACHIEVEMENT_CODES).toEqual([
       'first-session',
       'words-10',
@@ -58,6 +64,9 @@ describe('catálogo de logros', () => {
       'grammar-a1',
       'grammar-all',
       'topic-complete',
+      'dialogue-first',
+      'dialogue-perfect',
+      'dialogues-all',
     ]);
     expect(new Set(ACHIEVEMENT_CODES).size).toBe(ACHIEVEMENTS.length);
   });
@@ -71,6 +80,18 @@ describe('catálogo de logros', () => {
     expect(findAchievement('first-session')?.name).toBe('Primer paso');
     expect(findAchievement('nope')).toBeUndefined();
     expect(isAchievementCode('topic-complete')).toBe(true);
+    expect(findAchievement('dialogue-first')).toMatchObject({
+      name: 'Rompehielos',
+      icon: '💬',
+    });
+    expect(findAchievement('dialogue-perfect')).toMatchObject({
+      name: 'Pico de oro',
+      icon: '🎭',
+    });
+    expect(findAchievement('dialogues-all')).toMatchObject({
+      name: 'Conversador',
+      icon: '🗣️',
+    });
     expect(isAchievementCode('nope')).toBe(false);
   });
 });
@@ -120,6 +141,8 @@ describe('evaluateAchievements: binarios', () => {
     ['first-session', 'completedSessions'],
     ['perfect-session', 'perfectSessions'],
     ['grammar-first', 'grammarPassed'],
+    ['dialogue-first', 'dialoguesCompleted'],
+    ['dialogue-perfect', 'dialoguesPerfect'],
   ] as [AchievementCode, keyof AchievementsSnapshot][])(
     '%s: con %s = 0 no, con 1 sí; sin progreso',
     (code, metric) => {
@@ -135,17 +158,18 @@ describe('evaluateAchievements: completar todo', () => {
     ['grammar-a1', 'grammarA1'],
     ['grammar-all', 'grammarAll'],
     ['topic-complete', 'topic'],
-  ] as [AchievementCode, 'grammarA1' | 'grammarAll' | 'topic'][])(
-    '%s: con uno menos que el total no, con el total sí',
-    (code, metric) => {
-      expect(unlocked({ [metric]: { done: 3, total: 4 } }, code)).toBe(false);
-      expect(unlocked({ [metric]: { done: 4, total: 4 } }, code)).toBe(true);
-      expect(
-        evaluationOf({ ...EMPTY, [metric]: { done: 3, total: 4 } }, code)
-          .progress,
-      ).toEqual({ current: 3, target: 4 });
-    },
-  );
+    ['dialogues-all', 'dialoguesAll'],
+  ] as [
+    AchievementCode,
+    'grammarA1' | 'grammarAll' | 'topic' | 'dialoguesAll',
+  ][])('%s: con uno menos que el total no, con el total sí', (code, metric) => {
+    expect(unlocked({ [metric]: { done: 3, total: 4 } }, code)).toBe(false);
+    expect(unlocked({ [metric]: { done: 4, total: 4 } }, code)).toBe(true);
+    expect(
+      evaluationOf({ ...EMPTY, [metric]: { done: 3, total: 4 } }, code)
+        .progress,
+    ).toEqual({ current: 3, target: 4 });
+  });
 
   it('sin nada que completar no se desbloquea y no tiene progreso', () => {
     const snapshot: AchievementsSnapshot = {
@@ -153,11 +177,13 @@ describe('evaluateAchievements: completar todo', () => {
       grammarA1: { done: 0, total: 0 },
       grammarAll: { done: 0, total: 0 },
       topic: null,
+      dialoguesAll: { done: 0, total: 0 },
     };
     for (const code of [
       'grammar-a1',
       'grammar-all',
       'topic-complete',
+      'dialogues-all',
     ] as const) {
       expect(evaluationOf(snapshot, code)).toEqual({
         code,
@@ -171,6 +197,24 @@ describe('evaluateAchievements: completar todo', () => {
 describe('deservedAchievements', () => {
   it('un usuario nuevo no merece ninguno', () => {
     expect(deservedAchievements(EMPTY)).toEqual([]);
+  });
+
+  it('diálogos: completar uno, 3 estrellas y completarlos todos', () => {
+    expect(
+      deservedAchievements({
+        ...EMPTY,
+        dialoguesCompleted: 1,
+        dialoguesAll: { done: 1, total: 12 },
+      }),
+    ).toEqual(['dialogue-first']);
+    expect(
+      deservedAchievements({
+        ...EMPTY,
+        dialoguesCompleted: 12,
+        dialoguesPerfect: 1,
+        dialoguesAll: { done: 12, total: 12 },
+      }),
+    ).toEqual(['dialogue-first', 'dialogue-perfect', 'dialogues-all']);
   });
 
   it('devuelve los merecidos en el orden del catálogo', () => {

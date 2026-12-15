@@ -32,6 +32,9 @@ interface SnapshotRow {
   grammarTotal: number;
   grammarA1Passed: number;
   grammarA1Total: number;
+  dialoguesCompleted: number;
+  dialoguesPerfect: number;
+  dialoguesTotal: number;
 }
 
 export function toAchievementDto({
@@ -201,7 +204,13 @@ export class AchievementsService {
            WHERE ugl.user_id = $1 AND ugl.passed_at IS NOT NULL
              AND gl.cefr_level = 'A1') AS "grammarA1Passed",
          (SELECT COUNT(*)::int FROM grammar_lessons
-           WHERE cefr_level = 'A1') AS "grammarA1Total"`,
+           WHERE cefr_level = 'A1') AS "grammarA1Total",
+         (SELECT COUNT(*)::int FROM user_dialogues
+           WHERE user_id = $1 AND first_completed_at IS NOT NULL)
+           AS "dialoguesCompleted",
+         (SELECT COUNT(*)::int FROM user_dialogues
+           WHERE user_id = $1 AND best_stars = 3) AS "dialoguesPerfect",
+         (SELECT COUNT(*)::int FROM dialogues) AS "dialoguesTotal"`,
       [userId],
     );
     // El tema del seed más cerca de completarse: primero los completos,
@@ -231,6 +240,9 @@ export class AchievementsService {
       grammarA1: { done: row.grammarA1Passed, total: row.grammarA1Total },
       grammarAll: { done: row.grammarPassed, total: row.grammarTotal },
       topic: topic ?? null,
+      dialoguesCompleted: row.dialoguesCompleted,
+      dialoguesPerfect: row.dialoguesPerfect,
+      dialoguesAll: { done: row.dialoguesCompleted, total: row.dialoguesTotal },
     };
   }
 }

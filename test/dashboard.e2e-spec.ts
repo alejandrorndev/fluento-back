@@ -3,6 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
+import { ACHIEVEMENTS } from '../src/achievements/achievements.catalog.js';
 import { CLOCK } from '../src/common/clock/clock.js';
 import { FakeClock } from '../src/common/clock/testing/fake-clock.js';
 import {
@@ -23,6 +24,7 @@ import { createTestApp } from './setup-e2e.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'content');
 const GRAMMAR_FIXTURES = join(import.meta.dirname, 'fixtures', 'grammar');
+const DIALOGUE_FIXTURES = join(import.meta.dirname, 'fixtures', 'dialogues');
 /** 2026-12-10 10:00 en Bogotá (UTC-5). */
 const START = new Date('2026-12-10T15:00:00Z');
 /** Con este azar, `shuffle` no cambia el orden: el plan es predecible. */
@@ -127,9 +129,11 @@ describe('Panel (e2e)', () => {
     userId = app.get<AppConfigType>(appConfig.KEY).defaultUserId;
     await dataSource.query('TRUNCATE words, topics, users CASCADE');
     await dataSource.query('TRUNCATE grammar_lessons CASCADE');
+    await dataSource.query('TRUNCATE dialogues CASCADE');
     await runSeed(dataSource, {
       contentDir: FIXTURES,
       grammarDir: GRAMMAR_FIXTURES,
+      dialoguesDir: DIALOGUE_FIXTURES,
       defaultUserId: userId,
     });
     const rows = await dataSource.query<WordRow[]>(
@@ -141,7 +145,8 @@ describe('Panel (e2e)', () => {
 
   beforeEach(async () => {
     await dataSource.query(
-      'TRUNCATE attempts, study_sessions, user_words, user_achievements',
+      `TRUNCATE attempts, study_sessions, user_words, user_achievements,
+         dialogue_runs, user_dialogues`,
     );
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1,
@@ -189,7 +194,17 @@ describe('Panel (e2e)', () => {
         passed: 0,
         total: 3,
       },
-      achievements: { unlocked: 0, total: 20 },
+      // El usuario es B1: el primer diálogo B1 de los fixtures.
+      dialogues: {
+        next: {
+          slug: 'daily-standup',
+          title: 'La reunión diaria (prueba)',
+          cefrLevel: 'B1',
+        },
+        completed: 0,
+        total: 3,
+      },
+      achievements: { unlocked: 0, total: ACHIEVEMENTS.length },
     });
 
     // Con un cupo mayor que el contenido, el límite son las nunca vistas.
@@ -329,6 +344,7 @@ describe('Panel (e2e)', () => {
     expect(schemas.DashboardDto.required?.sort()).toEqual(
       [
         'achievements',
+        'dialogues',
         'grammar',
         'stats',
         'today',
@@ -338,6 +354,9 @@ describe('Panel (e2e)', () => {
     );
     expect(schemas.DashboardGrammarDto.required?.sort()).toEqual(
       ['nextLesson', 'passed', 'total'].sort(),
+    );
+    expect(schemas.DashboardDialoguesDto.required?.sort()).toEqual(
+      ['completed', 'next', 'total'].sort(),
     );
     expect(schemas.DashboardDto.properties.stats).toMatchObject({
       allOf: [{ $ref: '#/components/schemas/MeStatsDto' }],

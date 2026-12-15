@@ -1,0 +1,86 @@
+{
+  "slug": "daily-standup",
+  "order": 5,
+  "title": "La reunión diaria (daily stand-up)",
+  "cefrLevel": "A2",
+  "category": "work",
+  "summaryEs": "Es tu turno en la daily del equipo y la scrum master te hace las preguntas de siempre.",
+  "goalEs": "Cuenta qué hiciste ayer, qué harás hoy y si tienes algún impedimento, de forma breve.",
+  "character": { "name": "Priya", "roleEs": "Scrum master", "avatar": "👩🏾‍💼" },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "Good morning, everyone! Your turn. What did you do yesterday?",
+      "textEs": "¡Buenos días a todos! Te toca. ¿Qué hiciste ayer?",
+      "choices": [
+        { "textEn": "Yesterday I tested the new login page.", "quality": "best", "feedbackEs": "Perfecto: yesterday va con pasado simple, tested.", "next": "n2" },
+        { "textEn": "Yesterday I test the new login page.", "quality": "ok", "feedbackEs": "Para hablar de ayer usa el pasado: I tested.", "next": "n2" },
+        { "textEn": "Tomorrow I test the new login page.", "quality": "wrong", "feedbackEs": "Te preguntaron por ayer y hablaste de mañana. Di Yesterday I tested the login page.", "next": "n1r" }
+      ]
+    },
+    "n1r": {
+      "textEn": "Um, I mean yesterday. What did you work on?",
+      "textEs": "Eh, me refiero a ayer. ¿En qué trabajaste?",
+      "choices": [
+        { "textEn": "Oh, sorry! Yesterday I tested the login page.", "quality": "best", "feedbackEs": "Bien: te disculpas y respondes con el pasado.", "next": "n2" },
+        { "textEn": "Sorry. I have tested the login page yesterday.", "quality": "ok", "feedbackEs": "Con yesterday no se usa el present perfect. Di I tested the login page yesterday.", "next": "n2" },
+        { "textEn": "Yes, I worked.", "quality": "wrong", "feedbackEs": "Te preguntan en qué trabajaste, no si trabajaste. Di I tested the login page.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "textEn": "Nice. Did you find any bugs?",
+      "textEs": "Bien. ¿Encontraste algún bug?",
+      "choices": [
+        { "textEn": "Yes, I found two bugs. I reported them in Jira.", "quality": "best", "feedbackEs": "Claro y completo: found es el pasado de find y dices dónde los reportaste.", "next": "n3" },
+        { "textEn": "No, I didn't find nothing.", "quality": "ok", "feedbackEs": "En inglés no se usa la doble negación. Di I didn't find anything.", "next": "n4" },
+        { "textEn": "Yes, I find a lot of bags.", "quality": "wrong", "feedbackEs": "Bag es bolsa, y para ayer se usa el pasado. Di I found some bugs, con la u corta de bug.", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "textEn": "Are any of them blockers?",
+      "textEs": "¿Alguno es bloqueante?",
+      "choices": [
+        { "textEn": "One is. Users can't log in with Google.", "quality": "best", "feedbackEs": "Perfecto: One is responde la pregunta y explicas el impacto.", "next": "n4" },
+        { "textEn": "One yes. The users can't login with Google.", "quality": "ok", "feedbackEs": "En inglés se dice One is, no One yes. Y como verbo se escribe log in, separado.", "next": "n4" },
+        { "textEn": "Yes, I blocked them.", "quality": "wrong", "feedbackEs": "Dijiste que tú los bloqueaste. Explica cuál bloquea, por ejemplo: One is, users can't log in.", "next": "n4" }
+      ]
+    },
+    "n4": {
+      "textEn": "Got it. What are you working on today?",
+      "textEs": "Entendido. ¿En qué vas a trabajar hoy?",
+      "choices": [
+        { "textEn": "Today I'm going to test the payment flow.", "quality": "best", "feedbackEs": "Muy bien: going to para un plan del día.", "next": "n5" },
+        { "textEn": "Today I will to test the payments.", "quality": "ok", "feedbackEs": "Después de will no va to. Di I'll test the payment flow.", "next": "n5" },
+        { "textEn": "Today I worked on the payments.", "quality": "wrong", "feedbackEs": "Usaste pasado para hablar de un plan. Di I'm going to work on the payments.", "next": "n5" }
+      ]
+    },
+    "n5": {
+      "textEn": "Great. Any blockers?",
+      "textEs": "Genial. ¿Algún impedimento?",
+      "choices": [
+        { "textEn": "Yes, I need access to the staging server. Can someone help me?", "quality": "best", "feedbackEs": "Perfecto: dices el impedimento en una frase y pides ayuda.", "next": "n6" },
+        { "textEn": "No, any blockers.", "quality": "ok", "feedbackEs": "En respuestas negativas se usa no, no any. Di No blockers o I don't have any blockers.", "next": "end-good" },
+        { "textEn": "Yes. Let me explain all the problem in detail, it's a long story...", "quality": "wrong", "feedbackEs": "La daily debe ser corta; los detalles se hablan después. Di I need access to staging, can we talk after the meeting?", "next": "end-soso" }
+      ]
+    },
+    "n6": {
+      "textEn": "Sure, I'll give you access after the meeting.",
+      "textEs": "Claro, te doy acceso después de la reunión.",
+      "choices": [
+        { "textEn": "Perfect, thanks! That's all from me.", "quality": "best", "feedbackEs": "That's all from me es la forma típica de cerrar tu turno.", "next": "end-good" },
+        { "textEn": "Thanks. That's all for my part.", "quality": "ok", "feedbackEs": "Suena a traducción de «es todo de mi parte». Se dice That's all from me.", "next": "end-good" },
+        { "textEn": "Thanks. I finish.", "quality": "wrong", "feedbackEs": "I finish no se usa para cerrar tu turno. Di That's all from me.", "next": "end-good" }
+      ]
+    },
+    "end-good": {
+      "textEn": "Thanks! Okay, who's next?",
+      "textEs": "¡Gracias! Bueno, ¿quién sigue?",
+      "end": true
+    },
+    "end-soso": {
+      "textEn": "Let's take that offline, please. We're running out of time. Who's next?",
+      "textEs": "Hablemos de eso aparte, por favor. Se nos acaba el tiempo. ¿Quién sigue?",
+      "end": true
+    }
+  }
+}

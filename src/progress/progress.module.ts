@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AchievementsModule } from '../achievements/achievements.module.js';
 import { ContentModule } from '../content/content.module.js';
+import { DialoguesModule } from '../dialogues/dialogues.module.js';
 import { GamificationModule } from '../gamification/gamification.module.js';
 import { GrammarModule } from '../grammar/grammar.module.js';
 import { ReviewModule } from '../review/review.module.js';
@@ -19,6 +20,7 @@ import { DashboardService } from './dashboard.service.js';
     StudyModule,
     GrammarModule,
     AchievementsModule,
+    DialoguesModule,
   ],
   controllers: [DashboardController],
   providers: [DashboardService],
