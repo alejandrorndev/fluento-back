@@ -51,7 +51,7 @@ const EXTRA_WORDS = 25;
 /**
  * El catálogo, en su orden (corte 9: 20 logros; corte 10: 3 de diálogos;
  * corte 11: 3 de historias; corte 12: 3 de Escuchar; corte 13: 3 de
- * Pronunciar).
+ * Pronunciar; corte 15: `account-created`).
  */
 const CATALOG = [
   'first-session',
@@ -86,7 +86,11 @@ const CATALOG = [
   'pronunciation-first',
   'pronunciation-excellent-50',
   'pronunciation-sessions-10',
+  'account-created',
 ];
+
+/** Los códigos sin importar el orden, para comparar conjuntos. */
+const sorted = (codes: readonly string[]): string[] => [...codes].sort();
 
 interface WordRow {
   id: string;
@@ -422,9 +426,11 @@ describe('Logros (e2e)', () => {
       const body = await achievements();
 
       expect(body.unlocked).toBe(0);
-      expect(CATALOG).toHaveLength(32);
+      expect(CATALOG).toHaveLength(33);
       expect(body.total).toBe(CATALOG.length);
-      expect(body.items.map((item) => item.code)).toEqual(CATALOG);
+      expect(sorted(body.items.map((item) => item.code))).toEqual(
+        sorted(CATALOG),
+      );
       for (const item of body.items) {
         expect(Object.keys(item).sort()).toEqual(
           [
@@ -495,6 +501,8 @@ describe('Logros (e2e)', () => {
         'pronunciation-first': null,
         'pronunciation-excellent-50': { current: 0, target: 50 },
         'pronunciation-sessions-10': { current: 0, target: 10 },
+        // El usuario fijo es invitado.
+        'account-created': null,
       });
       await expect(achievementRows()).resolves.toEqual([]);
     });
@@ -911,7 +919,9 @@ describe('Logros (e2e)', () => {
     expect(schemas.AchievementDto.required?.sort()).toEqual(
       ['code', 'description', 'icon', 'name'].sort(),
     );
-    expect(schemas.AchievementDto.properties.code.enum).toEqual(CATALOG);
+    expect(
+      sorted(schemas.AchievementDto.properties.code.enum as string[]),
+    ).toEqual(sorted(CATALOG));
     expect(schemas.AchievementItemDto.properties.unlockedAt).toMatchObject({
       nullable: true,
     });

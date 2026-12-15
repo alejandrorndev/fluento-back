@@ -1001,7 +1001,7 @@ describe('Escuchar (e2e)', () => {
 
   it('newAchievements: listening-first, listening-perfect y dictation-50', async () => {
     const before = await achievements();
-    for (const code of ['listening-first', 'listening-perfect']) {
+    for (const code of ['listening-first', 'listening-perfect'] as const) {
       expect(before.get(code)).toMatchObject({
         unlockedAt: null,
         progress: null,
@@ -1079,7 +1079,7 @@ describe('Escuchar (e2e)', () => {
       'listening-first',
       'listening-perfect',
       'dictation-50',
-    ]) {
+    ] as const) {
       expect(after.get(code)!.unlockedAt).not.toBeNull();
     }
     expect(after.get('dictation-50')!.progress).toMatchObject({ target: 50 });

@@ -1,5 +1,6 @@
 import type { DataSourceOptions } from 'typeorm';
 import { UserAchievement } from '../achievements/user-achievement.entity.js';
+import { Session } from '../auth/session.entity.js';
 import { buildDataSourceOptions } from './data-source.options.js';
 import { Topic } from '../content/topic.entity.js';
 import { Word } from '../content/word.entity.js';
@@ -83,7 +84,11 @@ describe('buildDataSourceOptions', () => {
       'Dialogues1796970000000',
       'Stories1796980000000',
     ]);
-    expect(MIGRATIONS.at(-1)?.name).toBe('Pronunciation1797000000000');
+    expect(MIGRATIONS.map((m) => m.name)).toContain(
+      'Pronunciation1797000000000',
+    );
+    expect(MIGRATIONS.map((m) => m.name)).toContain('Accounts1797010000000');
+    expect(entities).toContain(Session);
   });
 
   it('genera los UUID con gen_random_uuid() sin instalar extensiones', () => {

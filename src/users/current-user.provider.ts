@@ -1,34 +1,30 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import type { Repository } from 'typeorm';
-import { appConfig, type AppConfigType } from '../common/config/app.config.js';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { AppError, ErrorCode } from '../common/errors/app-error.js';
-import { User } from './user.entity.js';
+import type { AuthenticatedRequest } from './authenticated-request.js';
+import type { User } from './user.entity.js';
 
-export const DEFAULT_USER_MISSING_MESSAGE =
-  'No existe el usuario predeterminado. Ejecuta `pnpm seed` para crearlo.';
+export const UNAUTHENTICATED_MESSAGE =
+  'Necesitas iniciar sesión para continuar.';
 
 /**
- * Único punto que resuelve el usuario actual. En las fases 0 y 1 es el
- * usuario cuyo id está en `DEFAULT_USER_ID`; en la fase 6 lo reemplaza uno que
- * lee el token, sin cambiar los controladores.
+ * Único punto que resuelve el usuario actual: el que el `SessionGuard` dejó
+ * en `req.user` a partir de la cookie de sesión. Los controladores no cambian.
  */
 @Injectable()
 export class CurrentUserProvider {
-  constructor(
-    @InjectRepository(User) private readonly users: Repository<User>,
-    @Inject(appConfig.KEY) private readonly config: AppConfigType,
-  ) {}
-
-  async getCurrentUser(): Promise<User> {
-    const user = await this.users.findOneBy({ id: this.config.defaultUserId });
-    if (!user) {
-      throw new AppError(
-        HttpStatus.INTERNAL_SERVER_ERROR,
-        ErrorCode.INTERNAL_ERROR,
-        DEFAULT_USER_MISSING_MESSAGE,
-      );
+  getCurrentUser(request: AuthenticatedRequest): Promise<User> {
+    if (!request.user) {
+      return Promise.reject(unauthenticated());
     }
-    return user;
+    return Promise.resolve(request.user);
   }
+}
+
+/** 401 UNAUTHENTICATED: no hay una sesión vigente. */
+export function unauthenticated(): AppError {
+  return new AppError(
+    HttpStatus.UNAUTHORIZED,
+    ErrorCode.UNAUTHENTICATED,
+    UNAUTHENTICATED_MESSAGE,
+  );
 }

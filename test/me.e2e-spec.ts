@@ -20,6 +20,15 @@ const FIXTURES = join(import.meta.dirname, 'fixtures', 'content');
 /** 2026-12-10 10:00 en Bogotá (UTC-5). */
 const START = new Date('2026-12-10T15:00:00Z');
 const IDENTITY: Random = () => 0.999999;
+/** El usuario fijo de las e2e: invitado, sin correo ni código. */
+const ME = {
+  name: 'Estudiante',
+  cefrLevel: 'B1',
+  levelChosen: false,
+  kind: 'guest',
+  email: null,
+  hasRecoveryCode: false,
+};
 
 interface OpenApiSchema {
   type?: string;
@@ -89,8 +98,8 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
       'TRUNCATE attempts, study_sessions, user_words, user_achievements',
     );
     await dataSource.query(
-      `UPDATE users SET cefr_level = 'B1', level_chosen_at = NULL,
-         new_words_per_day = 10
+      `UPDATE users SET name = 'Estudiante', cefr_level = 'B1',
+         level_chosen_at = NULL, new_words_per_day = 10
        WHERE id = $1`,
       [userId],
     );
@@ -113,7 +122,7 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
       .expect(200);
 
     expect(response.body).toEqual({
-      name: 'Estudiante',
+      ...ME,
       cefrLevel: 'A1',
       levelChosen: true,
     });
@@ -136,7 +145,7 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
       .expect(200);
 
     expect(response.body).toEqual({
-      name: 'Estudiante',
+      ...ME,
       cefrLevel: 'B2',
       levelChosen: true,
     });
@@ -151,7 +160,9 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
     ['minúsculas', { cefrLevel: 'a1' }],
     ['un número', { cefrLevel: 1 }],
     ['sin nivel', {}],
-    ['una propiedad no admitida', { cefrLevel: 'A1', name: 'Otro' }],
+    ['una propiedad no admitida', { cefrLevel: 'A1', kind: 'registered' }],
+    ['un nombre de una letra', { name: 'A' }],
+    ['un nombre nulo', { name: null }],
   ])(
     'rechaza %s con 400 VALIDATION_ERROR sin cambiar nada',
     async (_, body) => {
@@ -167,6 +178,77 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
       });
     },
   );
+
+  it('PATCH /me con name cambia solo el nombre (recortado), sin elegir nivel', async () => {
+    const response = await http()
+      .patch('/api/v1/me')
+      .send({ name: '  Ana  ' })
+      .expect(200);
+
+    expect(response.body).toEqual({ ...ME, name: 'Ana' });
+    await expect(userRow()).resolves.toEqual({
+      cefr_level: 'B1',
+      level_chosen_at: null,
+    });
+    const [{ name }] = await dataSource.query<{ name: string }[]>(
+      'SELECT name FROM users WHERE id = $1',
+      [userId],
+    );
+    expect(name).toBe('Ana');
+  });
+
+  it('GET /me devuelve el usuario con kind, email y hasRecoveryCode', async () => {
+    const response = await http().get('/api/v1/me').expect(200);
+
+    expect(response.body).toEqual(ME);
+  });
+
+  it('PATCH /me cambia el nombre (recortado) sin tocar el nivel', async () => {
+    const response = await http()
+      .patch('/api/v1/me')
+      .send({ name: '  Ana María  ' })
+      .expect(200);
+
+    expect(response.body).toEqual({ ...ME, name: 'Ana María' });
+    await expect(dashboard()).resolves.toMatchObject({
+      user: { name: 'Ana María', cefrLevel: 'B1', levelChosen: false },
+    });
+    await expect(userRow()).resolves.toEqual({
+      cefr_level: 'B1',
+      level_chosen_at: null,
+    });
+  });
+
+  it('PATCH /me acepta nombre y nivel a la vez', async () => {
+    const response = await http()
+      .patch('/api/v1/me')
+      .send({ name: 'Al', cefrLevel: 'A2' })
+      .expect(200);
+
+    expect(response.body).toEqual({
+      ...ME,
+      name: 'Al',
+      cefrLevel: 'A2',
+      levelChosen: true,
+    });
+  });
+
+  it.each([
+    ['vacío', ''],
+    ['de un carácter tras recortar', '  a  '],
+    ['de 31 caracteres', 'a'.repeat(31)],
+    ['que no es texto', 7],
+  ])('rechaza un nombre %s con 400 VALIDATION_ERROR', async (_, name) => {
+    const response = await http()
+      .patch('/api/v1/me')
+      .send({ name })
+      .expect(400);
+
+    expect(response.body).toMatchObject({ code: 'VALIDATION_ERROR' });
+    await expect(http().get('/api/v1/me').expect(200)).resolves.toMatchObject({
+      body: { name: 'Estudiante' },
+    });
+  });
 
   it('un usuario A1 empieza con palabras A1 y, agotadas, sigue con A2', async () => {
     await http().patch('/api/v1/me').send({ cefrLevel: 'A1' }).expect(200);
@@ -233,14 +315,41 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
     });
     expect(Object.keys(patch.responses).sort()).toEqual(['200', '400', '500']);
 
-    expect(schemas.UpdateMeDto.required).toEqual(['cefrLevel']);
+    // Corte 15: `name` y `cefrLevel` son opcionales; al menos uno.
+    expect(schemas.UpdateMeDto.required ?? []).toEqual([]);
+    expect(schemas.UpdateMeDto.properties.name).toMatchObject({
+      type: 'string',
+      minLength: 2,
+      maxLength: 30,
+    });
     expect(schemas.UpdateMeDto.properties.cefrLevel).toMatchObject({
       type: 'string',
       enum: ['A1', 'A2', 'B1', 'B2'],
     });
     expect(schemas.MeDto.required?.sort()).toEqual(
-      ['cefrLevel', 'levelChosen', 'name'].sort(),
+      [
+        'cefrLevel',
+        'email',
+        'hasRecoveryCode',
+        'kind',
+        'levelChosen',
+        'name',
+      ].sort(),
     );
+    expect(schemas.MeDto.properties.kind).toMatchObject({
+      allOf: [{ $ref: '#/components/schemas/UserKind' }],
+    });
+    expect(schemas.UserKind).toMatchObject({
+      type: 'string',
+      enum: ['guest', 'registered'],
+    });
+    expect(schemas.MeDto.properties.email).toMatchObject({
+      type: 'string',
+      nullable: true,
+    });
+    expect(schemas.MeDto.properties.hasRecoveryCode).toMatchObject({
+      type: 'boolean',
+    });
     expect(schemas.MeDto.properties.levelChosen).toMatchObject({
       type: 'boolean',
     });

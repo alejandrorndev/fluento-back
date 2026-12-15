@@ -15,6 +15,7 @@ describe('envValidationSchema', () => {
       ...validEnv,
       PORT: 3000,
       DB_MIGRATIONS_RUN: false,
+      AUTH_RATE_LIMIT_ENABLED: true,
     });
   });
 
@@ -33,6 +34,24 @@ describe('envValidationSchema', () => {
     expect(error).toBeDefined();
   });
 
+  it('AUTH_RATE_LIMIT_ENABLED es booleano y por defecto true', () => {
+    expect(envValidationSchema.validate(validEnv).value).toMatchObject({
+      AUTH_RATE_LIMIT_ENABLED: true,
+    });
+    const off = envValidationSchema.validate({
+      ...validEnv,
+      AUTH_RATE_LIMIT_ENABLED: 'false',
+    });
+    expect(off.error).toBeUndefined();
+    expect(off.value).toMatchObject({ AUTH_RATE_LIMIT_ENABLED: false });
+    expect(
+      envValidationSchema.validate({
+        ...validEnv,
+        AUTH_RATE_LIMIT_ENABLED: 'quizas',
+      }).error,
+    ).toBeDefined();
+  });
+
   it('convierte PORT a número', () => {
     const result = envValidationSchema.validate({
       ...validEnv,
@@ -49,6 +68,64 @@ describe('envValidationSchema', () => {
     const { error } = envValidationSchema.validate(env);
 
     expect(error?.message).toContain('"DATABASE_URL" is required');
+  });
+
+  it('NODE_ENV solo acepta development, test o production', () => {
+    for (const NODE_ENV of ['development', 'test', 'production']) {
+      const { DEFAULT_USER_ID: _omitted, ...env } = validEnv;
+      expect(
+        envValidationSchema.validate({ ...env, NODE_ENV }).error,
+      ).toBeUndefined();
+    }
+    expect(
+      envValidationSchema.validate({ ...validEnv, NODE_ENV: 'prod' }).error,
+    ).toBeDefined();
+  });
+
+  it('en producción prohíbe DEFAULT_USER_ID', () => {
+    const { error } = envValidationSchema.validate({
+      ...validEnv,
+      NODE_ENV: 'production',
+    });
+
+    expect(error?.message).toContain('"DEFAULT_USER_ID" is not allowed');
+  });
+
+  it('en producción no se pueden apagar los límites de intentos', () => {
+    const { DEFAULT_USER_ID: _omitted, ...env } = validEnv;
+
+    expect(
+      envValidationSchema.validate({
+        ...env,
+        NODE_ENV: 'production',
+        AUTH_RATE_LIMIT_ENABLED: 'false',
+      }).error,
+    ).toBeDefined();
+    expect(
+      envValidationSchema.validate({
+        ...env,
+        NODE_ENV: 'development',
+        AUTH_RATE_LIMIT_ENABLED: 'false',
+      }).error,
+    ).toBeUndefined();
+  });
+
+  it('TRUST_PROXY_HOPS es un entero (nunca true)', () => {
+    expect(
+      envValidationSchema.validate({ ...validEnv, TRUST_PROXY_HOPS: '1' })
+        .value,
+    ).toMatchObject({ TRUST_PROXY_HOPS: 1 });
+    for (const TRUST_PROXY_HOPS of ['true', '1.5', '-1']) {
+      expect(
+        envValidationSchema.validate({ ...validEnv, TRUST_PROXY_HOPS }).error,
+      ).toBeDefined();
+    }
+  });
+
+  it('DEFAULT_USER_ID es opcional', () => {
+    const { DEFAULT_USER_ID: _omitted, ...env } = validEnv;
+
+    expect(envValidationSchema.validate(env).error).toBeUndefined();
   });
 
   it('rechaza un DEFAULT_USER_ID que no es UUID', () => {

@@ -1,6 +1,9 @@
 import type { EntityManager } from 'typeorm';
 import { User } from './user.entity.js';
 
+export const DEFAULT_USER_MISSING_MESSAGE =
+  'No existe el usuario predeterminado. Ejecuta `pnpm seed` para crearlo.';
+
 /** Datos iniciales del usuario fijo (`DEFAULT_USER_ID`) que crea el seed. */
 export const DEFAULT_USER_PROFILE = {
   name: 'Estudiante',

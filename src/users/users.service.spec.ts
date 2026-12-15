@@ -18,6 +18,9 @@ describe('UsersService.chooseLevel', () => {
     name: 'Estudiante',
     cefrLevel: 'B1',
     levelChosenAt: null,
+    kind: 'guest',
+    email: null,
+    recoveryCodeHash: 'hash',
   } as User;
 
   it('guarda el nivel con la hora del reloj y lo devuelve como elegido', async () => {
@@ -27,6 +30,9 @@ describe('UsersService.chooseLevel', () => {
       name: 'Estudiante',
       cefrLevel: 'A1',
       levelChosen: true,
+      kind: 'guest',
+      email: null,
+      hasRecoveryCode: true,
     });
     expect(update).toHaveBeenCalledWith(
       { id: 'u-1' },
@@ -40,5 +46,68 @@ describe('UsersService.chooseLevel', () => {
     await service.chooseLevel(user, 'B2');
 
     expect(user).toMatchObject({ cefrLevel: 'B1', levelChosenAt: null });
+  });
+});
+
+describe('UsersService.updateProfile', () => {
+  const user = {
+    id: 'u-1',
+    name: 'Estudiante',
+    cefrLevel: 'B1',
+    levelChosenAt: null,
+    kind: 'registered',
+    email: 'ana@example.com',
+    recoveryCodeHash: null,
+  } as User;
+
+  it('solo el nombre: no toca el nivel ni lo marca como elegido', async () => {
+    const { service, update } = createService();
+
+    await expect(service.updateProfile(user, { name: 'Ana' })).resolves.toEqual(
+      {
+        name: 'Ana',
+        cefrLevel: 'B1',
+        levelChosen: false,
+        kind: 'registered',
+        email: 'ana@example.com',
+        hasRecoveryCode: false,
+      },
+    );
+    expect(update).toHaveBeenCalledWith({ id: 'u-1' }, { name: 'Ana' });
+  });
+
+  it('nombre y nivel en un solo update, con la hora del reloj', async () => {
+    const { service, update } = createService();
+
+    await expect(
+      service.updateProfile(user, { name: 'Ana', cefrLevel: 'A2' }),
+    ).resolves.toMatchObject({
+      name: 'Ana',
+      cefrLevel: 'A2',
+      levelChosen: true,
+    });
+    expect(update).toHaveBeenCalledWith(
+      { id: 'u-1' },
+      { name: 'Ana', cefrLevel: 'A2', levelChosenAt: NOW },
+    );
+  });
+
+  it('solo el nivel: igual que chooseLevel', async () => {
+    const { service, update } = createService();
+
+    await service.updateProfile(user, { cefrLevel: 'A1' });
+
+    expect(update).toHaveBeenCalledWith(
+      { id: 'u-1' },
+      { cefrLevel: 'A1', levelChosenAt: NOW },
+    );
+  });
+
+  it('sin cambios no escribe', async () => {
+    const { service, update } = createService();
+
+    await service.updateProfile(user, {});
+
+    expect(update).not.toHaveBeenCalled();
   });
 });

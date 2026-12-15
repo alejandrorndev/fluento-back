@@ -1,4 +1,5 @@
 import { UserAchievement } from '../achievements/user-achievement.entity.js';
+import { Session } from '../auth/session.entity.js';
 import { Topic } from '../content/topic.entity.js';
 import { Word } from '../content/word.entity.js';
 import { DialogueRun } from '../dialogues/dialogue-run.entity.js';
@@ -45,4 +46,5 @@ export const ENTITIES = [
   UserStoryEnding,
   ListeningSession,
   PronunciationSession,
+  Session,
 ];

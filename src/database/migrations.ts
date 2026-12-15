@@ -10,6 +10,7 @@ import { Dialogues1796970000000 } from '../migrations/1796970000000-Dialogues.js
 import { Stories1796980000000 } from '../migrations/1796980000000-Stories.js';
 import { Listening1796990000000 } from '../migrations/1796990000000-Listening.js';
 import { Pronunciation1797000000000 } from '../migrations/1797000000000-Pronunciation.js';
+import { Accounts1797010000000 } from '../migrations/1797010000000-Accounts.js';
 
 /**
  * Migraciones de la app, en orden. Se listan por clase, igual que las
@@ -31,4 +32,5 @@ export const MIGRATIONS = [
   Stories1796980000000,
   Listening1796990000000,
   Pronunciation1797000000000,
+  Accounts1797010000000,
 ];

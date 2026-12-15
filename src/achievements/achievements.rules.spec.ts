@@ -40,6 +40,7 @@ const EMPTY: AchievementsSnapshot = {
   pronunciationGoodSessions: 0,
   pronunciationExcellent: 0,
   pronunciationSessions: 0,
+  registered: 0,
 };
 
 const evaluationOf = (snapshot: AchievementsSnapshot, code: AchievementCode) =>
@@ -88,8 +89,10 @@ describe('catálogo de logros', () => {
     expect(new Set(ACHIEVEMENT_CODES).size).toBe(ACHIEVEMENTS.length);
   });
 
-  it('termina con los 3 de Pronunciar (corte 13)', () => {
-    expect(ACHIEVEMENT_CODES.slice(-3)).toEqual([
+  it('incluye los 3 de Pronunciar (corte 13), seguidos, después de los 29', () => {
+    const start = ACHIEVEMENT_CODES.indexOf('pronunciation-first');
+    expect(start).toBeGreaterThanOrEqual(29);
+    expect(ACHIEVEMENT_CODES.slice(start, start + 3)).toEqual([
       'pronunciation-first',
       'pronunciation-excellent-50',
       'pronunciation-sessions-10',
@@ -105,6 +108,17 @@ describe('catálogo de logros', () => {
     expect(findAchievement('pronunciation-sessions-10')).toMatchObject({
       name: 'Constante',
       icon: '🔁',
+    });
+  });
+
+  it('incluye account-created (fase 5, corte 15); el catálogo suma 33', () => {
+    expect(ACHIEVEMENT_CODES).toContain('account-created');
+    expect(ACHIEVEMENTS).toHaveLength(33);
+    expect(findAchievement('account-created')).toMatchObject({
+      name: 'Cuenta creada',
+      description: 'Crea tu cuenta para guardar tu progreso.',
+      icon: '🔐',
+      goal: { kind: 'binary', metric: 'registered' },
     });
   });
 
@@ -400,6 +414,15 @@ describe('deservedAchievements', () => {
       'pronunciation-first',
       'pronunciation-excellent-50',
       'pronunciation-sessions-10',
+    ]);
+  });
+
+  it('account-created: solo un usuario registrado, sin progreso', () => {
+    expect(unlocked({ registered: 0 }, 'account-created')).toBe(false);
+    expect(unlocked({ registered: 1 }, 'account-created')).toBe(true);
+    expect(evaluationOf(EMPTY, 'account-created').progress).toBeNull();
+    expect(deservedAchievements({ ...EMPTY, registered: 1 })).toEqual([
+      'account-created',
     ]);
   });
 

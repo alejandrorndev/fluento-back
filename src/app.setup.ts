@@ -26,8 +26,15 @@ function readPackageVersion(): string {
 export function setupApp(app: INestApplication): void {
   const config = app.get<AppConfigType>(appConfig.KEY);
 
+  if (config.trustProxyHops !== null) {
+    // `req.ip` sale de X-Forwarded-For solo a través de N proxies de confianza.
+    (
+      app.getHttpAdapter().getInstance() as { set(k: string, v: unknown): void }
+    ).set('trust proxy', config.trustProxyHops);
+  }
   app.setGlobalPrefix(API_PREFIX);
-  app.enableCors({ origin: config.corsOrigin });
+  // La cookie de sesión exige `credentials` y un origen exacto (no `*`).
+  app.enableCors({ origin: config.corsOrigin, credentials: true });
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new AllExceptionsFilter());
 

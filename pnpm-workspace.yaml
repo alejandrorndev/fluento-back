@@ -3,4 +3,6 @@ allowBuilds:
   # Telemetría de swagger-ui-dist: el proyecto no usa telemetría externa.
   '@scarf/scarf': false
   '@swc/core': true
+  # argon2 trae binarios precompilados (prebuilds); no hace falta compilar.
+  argon2: false
   esbuild: true

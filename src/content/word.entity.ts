@@ -77,7 +77,7 @@ export class Word {
   @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdById: string | null;
 
-  @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
+  @ManyToOne(() => User, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn({
     name: 'created_by',
     foreignKeyConstraintName: 'words_created_by_fkey',

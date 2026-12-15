@@ -4,16 +4,20 @@ import {
   Injectable,
   type PipeTransform,
 } from '@nestjs/common';
+import type { AuthenticatedRequest } from './authenticated-request.js';
 import { CurrentUserProvider } from './current-user.provider.js';
 import type { User } from './user.entity.js';
 
-/** Resuelve el usuario actual con `CurrentUserProvider`. */
+/** Resuelve el usuario actual del request con `CurrentUserProvider`. */
 @Injectable()
-export class CurrentUserPipe implements PipeTransform<unknown, Promise<User>> {
+export class CurrentUserPipe implements PipeTransform<
+  AuthenticatedRequest,
+  Promise<User>
+> {
   constructor(private readonly currentUser: CurrentUserProvider) {}
 
-  transform(): Promise<User> {
-    return this.currentUser.getCurrentUser();
+  transform(request: AuthenticatedRequest): Promise<User> {
+    return this.currentUser.getCurrentUser(request);
   }
 }
 
