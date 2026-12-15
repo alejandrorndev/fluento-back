@@ -9,6 +9,7 @@ import {
   type PartOfSpeech,
 } from '../../content/content.enums.js';
 import { AnswerStatsDto } from '../../gamification/dto/stats.dto.js';
+import { ProgressUpdateDto } from '../../progress-award/dto/progress-update.dto.js';
 import { SESSION_STATUSES, type SessionStatus } from '../study.enums.js';
 
 // ---------------------------------------------------------------------------
@@ -375,6 +376,13 @@ export class AnswerResultDto extends ExerciseResultDto {
     description: 'Puntos totales y nivel del usuario tras esta respuesta.',
   })
   stats: AnswerStatsDto;
+
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description:
+      'Progreso otorgado por esta respuesta: puntos, bono diario y racha si es la primera actividad del día, y logros nuevos.',
+  })
+  progress: ProgressUpdateDto;
 }
 
 export class MissedWordDto {
@@ -389,14 +397,16 @@ export class MissedWordDto {
 export class SessionSummaryDto {
   @ApiProperty({
     type: 'integer',
-    description: 'Puntos de la sesión, incluido `dailyBonus`.',
+    description:
+      'Puntos de la sesión (sumados al responder). Desde el corte 5.1 no incluye bono diario.',
     example: 215,
   })
   pointsEarned: number;
 
   @ApiProperty({
     type: 'integer',
-    description: 'Bono de primera sesión del día: 30, o 0 si no lo hubo.',
+    description:
+      'Bono de primera sesión del día. Desde el corte 5.1 siempre 0: el bono diario lo da la primera respuesta del día (ver `progress` de la respuesta).',
     example: 30,
   })
   dailyBonus: number;
@@ -412,7 +422,7 @@ export class SessionSummaryDto {
   @ApiProperty({
     type: 'integer',
     minimum: 1,
-    description: 'Nivel de juego tras la sesión, con el bono.',
+    description: 'Nivel de juego al completar la sesión.',
     example: 3,
   })
   levelAfter: number;
@@ -421,7 +431,7 @@ export class SessionSummaryDto {
     type: 'integer',
     minimum: 0,
     description:
-      'Racha mostrada antes de completar (0 si no había estudiado ni ese día ni el anterior).',
+      'Racha mostrada al completar. Desde el corte 5.1 completar no mueve la racha (la mueve la primera respuesta del día): igual a `streakAfter`.',
     example: 3,
   })
   streakBefore: number;
@@ -429,14 +439,14 @@ export class SessionSummaryDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: 'Racha tras completar.',
+    description: 'Racha mostrada al completar.',
     example: 4,
   })
   streakAfter: number;
 
   @ApiProperty({
     description:
-      'La racha tras completar supera el récord que había antes de completar (empatarlo no cuenta).',
+      'Desde el corte 5.1 siempre `false`: completar no mueve la racha.',
     example: false,
   })
   isNewStreakRecord: boolean;
@@ -444,7 +454,7 @@ export class SessionSummaryDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: 'Puntos totales del usuario al completar, con el bono.',
+    description: 'Puntos totales del usuario al completar.',
     example: 615,
   })
   totalPoints: number;
@@ -473,9 +483,16 @@ export class CompleteSessionResponseDto {
   @ApiProperty({
     ...NEW_ACHIEVEMENTS_PROPERTY,
     description:
-      'Logros que desbloqueó completar la sesión, en el orden del catálogo. Vacío si ninguno, y siempre vacío si la sesión ya estaba completada.',
+      'Logros que desbloqueó completar la sesión, en el orden del catálogo. Vacío si ninguno, y siempre vacío si la sesión ya estaba completada. Igual a `progress.newAchievements`.',
   })
   newAchievements: AchievementDto[];
+
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description:
+      'Progreso al completar: sin puntos, sin bono diario y sin mover la racha (`pointsAwarded` 0, `dailyBonus` 0, `streakExtended` false); solo logros.',
+  })
+  progress: ProgressUpdateDto;
 }
 
 /** Una sesión de estudio con sus ejercicios. */

@@ -214,8 +214,16 @@ describe('Panel (e2e)', () => {
         endingsTotal: 7,
         next: { slug: 'team-meeting', title: 'La reunión del equipo (prueba)' },
       },
-      listening: { sessionsCompleted: 0, bestScore: null },
-      pronunciation: { sessionsCompleted: 0, excellentTotal: 0 },
+      listening: {
+        sessionsCompleted: 0,
+        bestScore: null,
+        activeSessionId: null,
+      },
+      pronunciation: {
+        sessionsCompleted: 0,
+        excellentTotal: 0,
+        activeSessionId: null,
+      },
       achievements: { unlocked: 0, total: ACHIEVEMENTS.length },
     });
 
@@ -251,6 +259,23 @@ describe('Panel (e2e)', () => {
         openSessionId: session.id,
         nextReviewOn: null,
       },
+    });
+  });
+
+  it('una sola respuesta ya cuenta como estudio del día (corte 5.1)', async () => {
+    const session = await start();
+    const [first] = session.exercises;
+    // Una respuesta fallada: 0 puntos, pero cuenta (bono diario de 30).
+    await http()
+      .post(`/api/v1/study-sessions/${session.id}/answers`)
+      .send({
+        exerciseId: first.exerciseId,
+        answer: await answerValue(session.id, first, true),
+      })
+      .expect(201);
+    await expect(dashboard()).resolves.toMatchObject({
+      stats: { studiedToday: true, currentStreak: 1, totalPoints: 30 },
+      today: { openSessionId: session.id },
     });
   });
 
@@ -377,13 +402,13 @@ describe('Panel (e2e)', () => {
       ['endingsFound', 'endingsTotal', 'next'].sort(),
     );
     expect(schemas.DashboardListeningDto.required?.sort()).toEqual(
-      ['bestScore', 'sessionsCompleted'].sort(),
+      ['activeSessionId', 'bestScore', 'sessionsCompleted'].sort(),
     );
     expect(schemas.DashboardListeningDto.properties.bestScore).toMatchObject({
       nullable: true,
     });
     expect(schemas.DashboardPronunciationDto.required?.sort()).toEqual(
-      ['excellentTotal', 'sessionsCompleted'].sort(),
+      ['activeSessionId', 'excellentTotal', 'sessionsCompleted'].sort(),
     );
     expect(schemas.DashboardStoriesDto.properties.next).toMatchObject({
       nullable: true,

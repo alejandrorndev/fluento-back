@@ -234,10 +234,12 @@ describe('Pronunciar (e2e)', () => {
     await setLevel('C1');
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1,
-         current_streak = 2, longest_streak = 2, last_study_on = '2026-12-09'
+         current_streak = 2, longest_streak = 2, last_study_on = '2026-12-10'
        WHERE user_id = $1`,
       [userId],
     );
+    // Ya estudió hoy: los intentos no dan bono diario ni mueven la racha,
+    // salvo en la prueba de actividad y al pasar de día.
     clock.set(START);
   });
 
@@ -355,7 +357,7 @@ describe('Pronunciar (e2e)', () => {
       );
     });
 
-    it('crear una nueva abandona la activa, sin puntos', async () => {
+    it('crear una nueva abandona la activa; lo ganado se conserva', async () => {
       const first = await createSession();
       await say(first, first.items[0], [first.items[0].textEn]);
       const second = await createSession();
@@ -368,7 +370,8 @@ describe('Pronunciar (e2e)', () => {
          WHERE status = 'active'`,
       );
       expect(count).toBe(1);
-      expect((await statsRow()).total_points).toBe(0);
+      // El excellent del primer ítem se acreditó al intentarlo.
+      expect((await statsRow()).total_points).toBe(5);
 
       for (const response of [
         await attempt(first.id, {
@@ -411,6 +414,16 @@ describe('Pronunciar (e2e)', () => {
         attemptsLeft: 2,
         bestScore: 1,
         bestQuality: 'excellent',
+        pointsAwarded: 5,
+        progress: {
+          pointsAwarded: 5,
+          dailyBonus: 0,
+          totalPoints: 5,
+          gameLevel: 1,
+          currentStreak: 2,
+          streakExtended: false,
+          newAchievements: [],
+        },
       });
 
       const numbers = await say(session, byText(session, NUMBERS), [
@@ -448,6 +461,7 @@ describe('Pronunciar (e2e)', () => {
       expect(good).toMatchObject({
         score: 0.86,
         quality: 'good',
+        pointsAwarded: 2,
         words: [
           { word: "I'm", matched: true },
           { word: 'sure', matched: true },
@@ -480,6 +494,8 @@ describe('Pronunciar (e2e)', () => {
         quality: 'retry',
         bestQuality: 'retry',
         attemptsLeft: 2,
+        pointsAwarded: 0,
+        progress: { pointsAwarded: 0 },
       });
       const wrongWord = await say(session, byText(session, 'schedule'), [
         'shed you',
@@ -515,21 +531,26 @@ describe('Pronunciar (e2e)', () => {
       });
     });
 
-    it('3 intentos por ítem: cuenta el mejor y el cuarto da 409', async () => {
+    it('3 intentos por ítem: cuenta el mejor y el cuarto da 409; solo se acredita lo que sube la calidad', async () => {
       const item = byText(session, NUMBERS);
       const first = await say(session, item, ['I have three cats and']);
       expect(first).toMatchObject({
         attemptsLeft: 2,
         bestScore: 0.71,
         bestQuality: 'good',
+        pointsAwarded: 2,
+        progress: { pointsAwarded: 2, totalPoints: 2 },
       });
       const second = await say(session, item, [
         'I have three cats and two dogs',
       ]);
+      // De good a excellent: solo la diferencia (5 − 2).
       expect(second).toMatchObject({
         attemptsLeft: 1,
         bestScore: 1,
         bestQuality: 'excellent',
+        pointsAwarded: 3,
+        progress: { pointsAwarded: 3, totalPoints: 5 },
       });
       const third = await say(session, item, ['dogs']);
       expect(third).toMatchObject({
@@ -538,7 +559,10 @@ describe('Pronunciar (e2e)', () => {
         attemptsLeft: 0,
         bestScore: 1,
         bestQuality: 'excellent',
+        pointsAwarded: 0,
+        progress: { pointsAwarded: 0, totalPoints: 5 },
       });
+      expect((await statsRow()).total_points).toBe(5);
 
       const fourth = await attempt(session.id, {
         itemId: item.itemId,
@@ -671,7 +695,7 @@ describe('Pronunciar (e2e)', () => {
   });
 
   describe('completar', () => {
-    it('excellent 5 y good 2; resumen, retomar y 409 después; no toca la racha ni user_words', async () => {
+    it('excellent 5 y good 2 al intentar; completar no suma más; resumen, retomar y 409 después; no toca user_words', async () => {
       const [{ id: wordId }] = await dataSource.query<{ id: string }[]>(
         `SELECT id FROM words WHERE term = 'postpone'`,
       );
@@ -697,6 +721,8 @@ describe('Pronunciar (e2e)', () => {
       await say(session, byText(session, PUNCTUATION), [
         "well that's great isn't it",
       ]);
+      // Ya acreditados al intentar.
+      expect((await statsRow()).total_points).toBe(22);
 
       clock.set(new Date('2026-12-10T15:20:00Z'));
       const done = await completeOk(session.id);
@@ -716,12 +742,23 @@ describe('Pronunciar (e2e)', () => {
         newAchievements: [
           expect.objectContaining({ code: 'pronunciation-first' }) as unknown,
         ],
+        progress: {
+          pointsAwarded: 0,
+          dailyBonus: 0,
+          totalPoints: 22,
+          gameLevel: 1,
+          currentStreak: 2,
+          streakExtended: false,
+          newAchievements: [
+            expect.objectContaining({ code: 'pronunciation-first' }) as unknown,
+          ],
+        },
       });
       await expect(statsRow()).resolves.toEqual({
         total_points: 22,
         current_streak: 2,
         longest_streak: 2,
-        last_study_on: '2026-12-09',
+        last_study_on: '2026-12-10',
       });
       await expect(userWordsSnapshot()).resolves.toEqual(before);
 
@@ -775,7 +812,7 @@ describe('Pronunciar (e2e)', () => {
       });
     });
 
-    it('tope diario de 100 por día local; al día siguiente vuelve a sumar', async () => {
+    it('tope diario de 100 por día local, por ítem acreditado; al día siguiente vuelve a sumar', async () => {
       const first = await excellentSession();
       expect(first.summary).toMatchObject({
         excellent: 8,
@@ -808,7 +845,8 @@ describe('Pronunciar (e2e)', () => {
       });
       expect((await statsRow()).total_points).toBe(100);
 
-      // 00:00 del 11 en Bogotá: día nuevo.
+      // 00:00 del 11 en Bogotá: día nuevo (y primera actividad del día:
+      // racha de 3 y bono diario de 30).
       clock.set(new Date('2026-12-11T05:00:00Z'));
       const nextDay = await excellentSession();
       expect(nextDay.summary).toMatchObject({
@@ -816,9 +854,9 @@ describe('Pronunciar (e2e)', () => {
         capReached: false,
       });
       await expect(statsRow()).resolves.toMatchObject({
-        total_points: 140,
-        current_streak: 2,
-        last_study_on: '2026-12-09',
+        total_points: 170,
+        current_streak: 3,
+        last_study_on: '2026-12-11',
       });
       // El tope no frena las sesiones: las 5 cuentan en el panel.
       const dashboard = (await http().get('/api/v1/dashboard').expect(200))
@@ -826,6 +864,75 @@ describe('Pronunciar (e2e)', () => {
       expect(dashboard.pronunciation).toEqual({
         sessionsCompleted: 5,
         excellentTotal: 40,
+        activeSessionId: null,
+      });
+    });
+
+    it('el tope se aplica en cada intento y cuenta lo otorgado hoy por sesiones de antes del corte 5.1', async () => {
+      // Una sesión completada hoy con el modelo anterior (sin `awards`).
+      await dataSource.query(
+        `INSERT INTO pronunciation_sessions (user_id, status, items,
+           excellent_count, points_earned, points_awarded, completed_on,
+           started_at, finished_at)
+         VALUES ($1, 'completed', '[]', 0, 98, 98, '2026-12-10', $2, $2)`,
+        [userId, START],
+      );
+      const session = await createSession();
+      const [a, b] = session.items;
+      await expect(say(session, a, [a.textEn])).resolves.toMatchObject({
+        quality: 'excellent',
+        pointsAwarded: 2,
+        progress: { pointsAwarded: 2, totalPoints: 2 },
+      });
+      await expect(say(session, b, [b.textEn])).resolves.toMatchObject({
+        quality: 'excellent',
+        pointsAwarded: 0,
+        progress: { pointsAwarded: 0, totalPoints: 2 },
+      });
+      const done = await completeOk(session.id);
+      expect(done.summary).toMatchObject({
+        pointsEarned: 10,
+        pointsAwarded: 2,
+        capReached: true,
+      });
+      expect(done.progress.pointsAwarded).toBe(0);
+      expect((await statsRow()).total_points).toBe(2);
+    });
+
+    it('actividad: el primer intento del día, aunque sea retry, mueve la racha y da el bono diario una vez', async () => {
+      await dataSource.query(
+        `UPDATE user_stats SET last_study_on = '2026-12-09' WHERE user_id = $1`,
+        [userId],
+      );
+      const session = await createSession();
+      const retry = await say(session, byText(session, PUNCTUATION), ['great']);
+      expect(retry).toMatchObject({
+        quality: 'retry',
+        pointsAwarded: 0,
+        progress: {
+          pointsAwarded: 0,
+          dailyBonus: 30,
+          totalPoints: 30,
+          currentStreak: 3,
+          streakExtended: true,
+        },
+      });
+      const good = await say(session, byText(session, NUMBERS), [
+        'I have three cats and',
+      ]);
+      expect(good.progress).toMatchObject({
+        pointsAwarded: 2,
+        dailyBonus: 0,
+        totalPoints: 32,
+        streakExtended: false,
+      });
+      // Saltar no acredita nada.
+      await skip(session.id, byText(session, 'brief').itemId).expect(200);
+      await expect(statsRow()).resolves.toEqual({
+        total_points: 32,
+        current_streak: 3,
+        longest_streak: 3,
+        last_study_on: '2026-12-10',
       });
     });
 
@@ -844,6 +951,11 @@ describe('Pronunciar (e2e)', () => {
       });
       expect(done.stats).toEqual({ totalPoints: 0, gameLevel: 1 });
       expect(done.newAchievements).toEqual([]);
+      expect(done.progress).toMatchObject({
+        pointsAwarded: 0,
+        dailyBonus: 0,
+        streakExtended: false,
+      });
     });
   });
 
@@ -927,6 +1039,7 @@ describe('Pronunciar (e2e)', () => {
     await expect(pronunciation()).resolves.toEqual({
       sessionsCompleted: 0,
       excellentTotal: 0,
+      activeSessionId: null,
     });
     const session = await createSession();
     await say(session, session.items[0], [session.items[0].textEn]);
@@ -934,10 +1047,11 @@ describe('Pronunciar (e2e)', () => {
     await completeOk(session.id);
     const abandoned = await createSession();
     await say(abandoned, abandoned.items[0], [abandoned.items[0].textEn]);
-    await createSession();
+    const active = await createSession();
     await expect(pronunciation()).resolves.toEqual({
       sessionsCompleted: 1,
       excellentTotal: 2,
+      activeSessionId: active.id,
     });
   });
 
@@ -1024,5 +1138,22 @@ describe('Pronunciar (e2e)', () => {
     };
     expect(dashboard.properties).toHaveProperty('pronunciation');
     expect(dashboard.required).toContain('pronunciation');
+    const schema = (name: string) =>
+      document.components.schemas[name] as {
+        properties: Record<string, Record<string, unknown>>;
+        required?: string[];
+      };
+    expect(schema('PronunciationAttemptResultDto').required).toEqual(
+      expect.arrayContaining(['pointsAwarded', 'progress']),
+    );
+    expect(schema('PronunciationCompleteResultDto').required).toEqual(
+      expect.arrayContaining(['progress', 'stats', 'newAchievements']),
+    );
+    expect(schema('DashboardPronunciationDto').required).toContain(
+      'activeSessionId',
+    );
+    expect(
+      schema('DashboardPronunciationDto').properties.activeSessionId,
+    ).toMatchObject({ nullable: true, format: 'uuid' });
   });
 });

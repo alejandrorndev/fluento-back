@@ -25,7 +25,7 @@ import {
   SubmitListeningAnswerDto,
 } from './dto/listening-requests.dto.js';
 import {
-  ListeningAnswerResultDto,
+  ListeningAnswerResponseDto,
   ListeningCompleteResultDto,
   ListeningSessionDto,
 } from './dto/listening.dto.js';
@@ -94,9 +94,9 @@ export class ListeningController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Responde un ítem',
-    description: `\`optionId\` en un \`choose\` y \`text\` en un \`dictation\` (vacío si no lo entendió). Vale ${pointsChoose} (\`choose\`) u ${pointsDictation} (\`dictation\`, \`almost\` incluido) si es correcto; los puntos se suman al completar.`,
+    description: `\`optionId\` en un \`choose\` y \`text\` en un \`dictation\` (vacío si no lo entendió). Vale ${pointsChoose} (\`choose\`) u ${pointsDictation} (\`dictation\`, \`almost\` incluido) si es correcto. Los puntos se acreditan al instante (\`progress\`), y cualquier respuesta, también incorrecta, cuenta como actividad del día (racha y bono diario).`,
   })
-  @ApiOkResponse({ type: ListeningAnswerResultDto })
+  @ApiOkResponse({ type: ListeningAnswerResponseDto })
   @ApiBadRequestResponse({
     type: ErrorResponseDto,
     description:
@@ -112,7 +112,7 @@ export class ListeningController {
     @CurrentUser() user: User,
     @Param() { id }: ListeningSessionIdParamsDto,
     @Body() body: SubmitListeningAnswerDto,
-  ): Promise<ListeningAnswerResultDto> {
+  ): Promise<ListeningAnswerResponseDto> {
     return this.listening.answer(user, id, body);
   }
 
@@ -120,7 +120,7 @@ export class ListeningController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Completa la sesión',
-    description: `Se puede en cualquier momento: los ítems sin responder cuentan como incorrectos. Suma los puntos de los ítems más ${perfectBonus} si la sesión es perfecta, y trae los logros nuevos. No toca la racha.`,
+    description: `Se puede en cualquier momento: los ítems sin responder cuentan como incorrectos. Los puntos de los ítems ya se acreditaron al responder: completar solo acredita el bono de ${perfectBonus} si la sesión es perfecta, y trae los logros nuevos.`,
   })
   @ApiOkResponse({ type: ListeningCompleteResultDto })
   @ApiBadRequestResponse(INVALID_ID)

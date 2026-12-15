@@ -59,6 +59,26 @@ export function survivalPoints(score: number): number {
   return Math.max(0, score) * gameConfig.survival.pointsPerCorrect;
 }
 
+/**
+ * Puntos que acredita una respuesta al instante (corte 5.1): lo que sube
+ * `survivalPoints` entre el puntaje anterior y el nuevo (un acierto, o 0).
+ */
+export function survivalAnswerPoints(
+  previousScore: number,
+  score: number,
+): number {
+  return Math.max(0, survivalPoints(score) - survivalPoints(previousScore));
+}
+
+/**
+ * Lo que la partida vale y aún no se acreditó, al terminarla. Es 0 cuando
+ * cada acierto se acreditó al instante; solo una partida abierta antes del
+ * corte 5.1 debe algo. Así el total de una partida es `survivalPoints(score)`.
+ */
+export function survivalOwedPoints(score: number, credited: number): number {
+  return Math.max(0, survivalPoints(score) - credited);
+}
+
 /** `true` si `score` supera el récord (empatarlo no cuenta). */
 export function isNewSurvivalRecord(score: number, bestScore: number): boolean {
   return score > bestScore;

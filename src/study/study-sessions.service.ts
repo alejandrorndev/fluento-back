@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager, In } from 'typeorm';
-import { AchievementsService } from '../achievements/achievements.service.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { localDateIn } from '../common/clock/local-date.js';
 import { gameConfig } from '../common/game.config.js';
@@ -11,6 +10,7 @@ import { Word } from '../content/word.entity.js';
 import { visibleWordsWhere } from '../content/word-visibility.js';
 import { GamificationService } from '../gamification/gamification.service.js';
 import { displayedStreak } from '../gamification/streak.rules.js';
+import { ProgressAwardService } from '../progress-award/progress-award.service.js';
 import { ReviewService } from '../review/review.service.js';
 import type { User } from '../users/user.entity.js';
 import { Attempt } from './attempt.entity.js';
@@ -35,6 +35,7 @@ import {
 import { StudySession } from './study-session.entity.js';
 import {
   buildSummary,
+  completionOutcome,
   planWordIds,
   retriesExhausted,
   toExerciseDto,
@@ -70,7 +71,7 @@ export class StudySessionsService {
     private readonly review: ReviewService,
     private readonly topics: TopicsService,
     private readonly gamification: GamificationService,
-    private readonly achievements: AchievementsService,
+    private readonly progressAward: ProgressAwardService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
@@ -122,8 +123,9 @@ export class StudySessionsService {
 
   /**
    * Califica una respuesta. En una sola transacción, con la fila de la sesión
-   * bloqueada: intento, `user_words`, plan y contadores de la sesión, y los
-   * puntos totales y el nivel en `user_stats`.
+   * bloqueada: intento, `user_words`, plan y contadores de la sesión, y el
+   * progreso (corte 5.1): puntos, nivel, racha y bono diario si es la primera
+   * actividad del día, y logros.
    */
   answer(
     user: User,
@@ -212,9 +214,9 @@ export class StudySessionsService {
         }
       }
       await manager.save(session);
-      const stats = await this.gamification.addPoints(
+      const progress = await this.progressAward.award(
         manager,
-        user.id,
+        user,
         points.total,
       );
 
@@ -226,17 +228,20 @@ export class StudySessionsService {
         ...toExerciseResult(item, word, attempt),
         retryExercise: retry ? toExerciseDto(retry, words) : null,
         sessionProgress: toProgress(session),
-        stats: { totalPoints: stats.totalPoints, gameLevel: stats.gameLevel },
+        stats: {
+          totalPoints: progress.totalPoints,
+          gameLevel: progress.gameLevel,
+        },
+        progress,
       };
     });
   }
 
   /**
    * Cierra la sesión si todos sus ejercicios están respondidos y devuelve el
-   * resumen. En la misma transacción, con `user_stats` bloqueada: bono de
-   * primera sesión del día, racha y nivel, con la fecha en que se completa.
-   * El resumen se guarda en la sesión: completarla otra vez devuelve el mismo,
-   * sin volver a dar el bono ni tocar la racha.
+   * resumen. Desde el corte 5.1 no da bono diario ni mueve la racha (lo hace
+   * la primera respuesta del día): solo evalúa logros. El resumen se guarda en
+   * la sesión: completarla otra vez devuelve el mismo.
    */
   complete(user: User, sessionId: string): Promise<CompleteSessionResponseDto> {
     return this.dataSource.transaction(async (manager) => {
@@ -245,36 +250,35 @@ export class StudySessionsService {
         return {
           summary: await this.summaryOf(manager, session, user),
           newAchievements: [],
+          progress: await this.progressAward.current(manager, user),
         };
       }
       if (session.plan.some((item) => !item.answered)) {
         throw StudyErrors.sessionNotFinished();
       }
 
-      const now = this.clock.now();
-      const outcome = await this.gamification.completeSession(
-        manager,
-        user.id,
-        session.pointsEarned,
-        localDateIn(user.timezone, now),
-      );
-      session.dailyBonus = outcome.dailyBonus;
-      session.pointsEarned += outcome.dailyBonus;
+      session.dailyBonus = 0;
       session.status = 'completed';
-      session.completedAt = now;
+      session.completedAt = this.clock.now();
+      // La sesión ya cuenta como completada para los logros.
+      await manager.save(session);
+      const progress = await this.progressAward.award(manager, user, 0, {
+        activity: false,
+      });
 
       const attempts = await manager.findBy(Attempt, {
         sessionId: session.id,
       });
       const words = await this.wordsById(manager, planWordIds(session.plan));
-      const summary = buildSummary(session, attempts, words, outcome);
+      const summary = buildSummary(
+        session,
+        attempts,
+        words,
+        completionOutcome(progress, session.pointsEarned),
+      );
       session.summary = summary;
       await manager.save(session);
-      const newAchievements = await this.achievements.evaluate(
-        manager,
-        user.id,
-      );
-      return { summary, newAchievements };
+      return { summary, newAchievements: progress.newAchievements, progress };
     });
   }
 

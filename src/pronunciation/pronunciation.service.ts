@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
-import { AchievementsService } from '../achievements/achievements.service.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { localDateIn } from '../common/clock/local-date.js';
 import { gameConfig } from '../common/game.config.js';
@@ -10,7 +9,7 @@ import { stripMarkers } from '../content/example-text.js';
 import { Word } from '../content/word.entity.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { Dialogue } from '../dialogues/dialogue.entity.js';
-import { GamificationService } from '../gamification/gamification.service.js';
+import { ProgressAwardService } from '../progress-award/progress-award.service.js';
 import type { Random } from '../study/exercise.rules.js';
 import { RANDOM } from '../study/random.js';
 import type { User } from '../users/user.entity.js';
@@ -26,6 +25,7 @@ import { PronunciationSession } from './pronunciation-session.entity.js';
 import { PronunciationErrors } from './pronunciation.errors.js';
 import {
   applyAttempt,
+  attemptAward,
   attemptsLeft,
   cappedPoints,
   pickItems,
@@ -38,16 +38,17 @@ const ACTIVE_SESSION_INDEX = 'pronunciation_sessions_user_id_active_key';
 
 /**
  * Pronunciar (fase 4, corte 13): sesiones de 8 ítems puntuados por el back a
- * partir de lo que reconoció el navegador. Los puntos se suman con
- * `addPoints` al completar, con un tope diario; no toca la racha, el bono
- * diario ni `user_words`.
+ * partir de lo que reconoció el navegador. Desde el corte 5.1 cada intento
+ * acredita al instante, con `ProgressAwardService.award`, lo que gana el ítem
+ * (la primera vez que se puntúa, o la diferencia si sube su mejor calidad),
+ * con un tope diario; cualquier intento cuenta como actividad (racha y bono
+ * diario). Completar no tiene bono. No toca `user_words`.
  */
 @Injectable()
 export class PronunciationService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly gamification: GamificationService,
-    private readonly achievements: AchievementsService,
+    private readonly progress: ProgressAwardService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
@@ -82,7 +83,10 @@ export class PronunciationService {
     return toSessionDto(session);
   }
 
-  /** Puntúa un intento y se queda con el mejor del ítem. */
+  /**
+   * Puntúa un intento, se queda con el mejor del ítem y acredita lo que
+   * ganó (ver `attemptAward`), con el tope diario del día local del usuario.
+   */
   attempt(
     user: User,
     id: string,
@@ -96,11 +100,32 @@ export class PronunciationService {
         throw PronunciationErrors.noAttemptsLeft();
       }
       const result = scorePronunciation(item.textEn, alternatives);
-      const updated = applyAttempt(item, result);
+      const scored = applyAttempt(item, result);
+      // La sesión activa es una por usuario y está bloqueada: los intentos
+      // del usuario van en serie y el tope no se pasa.
+      const today = localDateIn(user.timezone, this.clock.now());
+      const { awarded } = attemptAward(
+        item.bestQuality,
+        scored.bestQuality,
+        await this.awardedOn(manager, user.id, today),
+      );
+      const updated =
+        awarded > 0
+          ? {
+              ...scored,
+              awards: [
+                ...(scored.awards ?? []),
+                { on: today, points: awarded },
+              ],
+            }
+          : scored;
       session.items = session.items.map((current, i) =>
         i === index ? updated : current,
       );
+      session.pointsEarned = tallySession(session.items).pointsEarned;
+      session.pointsAwarded += awarded;
       await manager.save(session);
+      const progress = await this.progress.award(manager, user, awarded);
       return {
         itemId,
         score: result.score,
@@ -110,6 +135,8 @@ export class PronunciationService {
         attemptsLeft: attemptsLeft(updated),
         bestScore: updated.bestScore!,
         bestQuality: updated.bestQuality!,
+        pointsAwarded: awarded,
+        progress,
       };
     });
   }
@@ -129,43 +156,30 @@ export class PronunciationService {
   }
 
   /**
-   * Completa la sesión: puntos por la mejor calidad de cada ítem, con el
-   * tope diario (día local del usuario según `CLOCK`), `addPoints` y logros.
+   * Completa la sesión. Los puntos ya se acreditaron en cada intento y
+   * Pronunciar no tiene bono: solo cierra la sesión y evalúa los logros.
    */
   complete(user: User, id: string): Promise<PronunciationCompleteResultDto> {
     return this.dataSource.transaction(async (manager) => {
       const session = await this.lockActive(manager, user.id, id);
-      // Serializa los cierres del mismo usuario para que el tope no se pase.
-      await manager.query('SELECT id FROM users WHERE id = $1 FOR UPDATE', [
-        user.id,
-      ]);
       const now = this.clock.now();
       const today = localDateIn(user.timezone, now);
       const awardedToday = await this.awardedOn(manager, user.id, today);
 
       const tally = tallySession(session.items);
-      const { awarded, capReached } = cappedPoints(
-        tally.pointsEarned,
-        awardedToday,
-      );
+      const { capReached } = cappedPoints(0, awardedToday);
       session.status = 'completed';
       session.excellentCount = tally.excellent;
       session.pointsEarned = tally.pointsEarned;
-      session.pointsAwarded = awarded;
       session.capReached = capReached;
       session.completedOn = today;
       session.finishedAt = now;
       await manager.save(session);
 
-      const stats = await this.gamification.addPoints(
-        manager,
-        user.id,
-        awarded,
-      );
-      const newAchievements = await this.achievements.evaluate(
-        manager,
-        user.id,
-      );
+      // Sin bono: 0 puntos. Completar sin ningún intento no es actividad.
+      const progress = await this.progress.award(manager, user, 0, {
+        activity: session.items.some((item) => item.attempts.length > 0),
+      });
       return {
         summary: {
           excellent: tally.excellent,
@@ -173,12 +187,16 @@ export class PronunciationService {
           retry: tally.retry,
           skipped: tally.skipped,
           pointsEarned: tally.pointsEarned,
-          pointsAwarded: awarded,
+          pointsAwarded: session.pointsAwarded,
           capReached,
           dailyPointsCap: gameConfig.pronunciation.dailyPointsCap,
         },
-        stats: { totalPoints: stats.totalPoints, gameLevel: stats.gameLevel },
-        newAchievements,
+        stats: {
+          totalPoints: progress.totalPoints,
+          gameLevel: progress.gameLevel,
+        },
+        newAchievements: progress.newAchievements,
+        progress,
       };
     });
   }
@@ -186,15 +204,27 @@ export class PronunciationService {
   /** Bloque `pronunciation` del panel. */
   async summary(userId: string): Promise<DashboardPronunciationDto> {
     const [row] = await this.dataSource.query<
-      { sessionsCompleted: number; excellentTotal: number }[]
+      {
+        sessionsCompleted: number;
+        excellentTotal: number;
+        activeSessionId: string | null;
+      }[]
     >(
-      `SELECT COUNT(*)::int AS "sessionsCompleted",
-         COALESCE(SUM(excellent_count), 0)::int AS "excellentTotal"
+      `SELECT COUNT(*) FILTER (WHERE status = 'completed')::int
+           AS "sessionsCompleted",
+         COALESCE(SUM(excellent_count) FILTER (WHERE status = 'completed'), 0)::int
+           AS "excellentTotal",
+         (ARRAY_AGG(id) FILTER (WHERE status = 'active'))[1]
+           AS "activeSessionId"
        FROM pronunciation_sessions
-       WHERE user_id = $1 AND status = 'completed'`,
+       WHERE user_id = $1`,
       [userId],
     );
-    return row;
+    return {
+      sessionsCompleted: row?.sessionsCompleted ?? 0,
+      excellentTotal: row?.excellentTotal ?? 0,
+      activeSessionId: row?.activeSessionId ?? null,
+    };
   }
 
   private async createSession(
@@ -293,19 +323,34 @@ export class PronunciationService {
     return { words: wordCandidates, phrases: [...examples, ...lines] };
   }
 
-  /** Puntos de Pronunciar ya otorgados al usuario en el día local `day`. */
+  /**
+   * Puntos de Pronunciar ya acreditados al usuario en el día local `day`: los
+   * `awards` de los ítems (corte 5.1) y, de las sesiones de antes del corte
+   * (sin `awards`), lo otorgado al completarlas ese día.
+   */
   private async awardedOn(
     manager: EntityManager,
     userId: string,
     day: string,
   ): Promise<number> {
     const [row] = await manager.query<{ awarded: number }[]>(
-      `SELECT COALESCE(SUM(points_awarded), 0)::int AS awarded
-       FROM pronunciation_sessions
-       WHERE user_id = $1 AND status = 'completed' AND completed_on = $2`,
+      `SELECT (
+         SELECT COALESCE(SUM((award->>'points')::int), 0)
+         FROM pronunciation_sessions s
+         CROSS JOIN LATERAL jsonb_array_elements(s.items) AS item
+         CROSS JOIN LATERAL jsonb_array_elements(
+           COALESCE(item->'awards', '[]'::jsonb)) AS award
+         WHERE s.user_id = $1 AND award->>'on' = $2::text
+       ) + (
+         SELECT COALESCE(SUM(points_awarded), 0)
+         FROM pronunciation_sessions
+         WHERE user_id = $1 AND status = 'completed'
+           AND completed_on = $2::text::date
+           AND NOT items @> '[{"awards": []}]'::jsonb
+       ) AS awarded`,
       [userId, day],
     );
-    return row.awarded;
+    return Number(row.awarded);
   }
 
   /** La sesión bloqueada, si es del usuario y está activa. */

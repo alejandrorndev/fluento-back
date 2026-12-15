@@ -1,6 +1,6 @@
 import {
   addPoints,
-  completeSessionStats,
+  recordActivity,
   type StatsState,
   toStatsView,
 } from './stats.rules.js';
@@ -29,25 +29,20 @@ describe('addPoints', () => {
   });
 });
 
-describe('completeSessionStats', () => {
-  it('primera sesión del día: bono, racha y nivel', () => {
-    // 80 puntos de la sesión ya sumados al responder.
-    const { state, outcome } = completeSessionStats(
-      { ...fresh, totalPoints: 80 },
-      80,
+describe('recordActivity', () => {
+  it('primera actividad del día: puntos, bono, racha y nivel', () => {
+    const { state, outcome } = recordActivity(
+      { ...fresh, totalPoints: 60 },
+      10,
       today,
     );
     expect(outcome).toEqual({
+      pointsAwarded: 10,
       dailyBonus: 30,
-      levelBefore: 1,
-      levelAfter: 2,
-      streakBefore: 0,
-      streakAfter: 1,
-      isNewStreakRecord: true,
-      totalPoints: 110,
+      streakExtended: true,
     });
     expect(state).toEqual({
-      totalPoints: 110,
+      totalPoints: 100,
       gameLevel: 2,
       currentStreak: 1,
       longestStreak: 1,
@@ -55,7 +50,17 @@ describe('completeSessionStats', () => {
     });
   });
 
-  it('segunda sesión del mismo día: sin bono ni cambio de racha', () => {
+  it('cuenta aunque la respuesta valga 0 puntos (un fallo)', () => {
+    const { state, outcome } = recordActivity(fresh, 0, today);
+    expect(outcome).toEqual({
+      pointsAwarded: 0,
+      dailyBonus: 30,
+      streakExtended: true,
+    });
+    expect(state).toMatchObject({ totalPoints: 30, currentStreak: 1 });
+  });
+
+  it('idempotente el mismo día: solo suma los puntos', () => {
     const before: StatsState = {
       totalPoints: 450,
       gameLevel: 3,
@@ -63,21 +68,20 @@ describe('completeSessionStats', () => {
       longestStreak: 9,
       lastStudyOn: today,
     };
-    const { state, outcome } = completeSessionStats(before, 50, today);
-    expect(outcome).toEqual({
+    const first = recordActivity(before, 15, today);
+    expect(first.outcome).toEqual({
+      pointsAwarded: 15,
       dailyBonus: 0,
-      levelBefore: 3,
-      levelAfter: 3,
-      streakBefore: 4,
-      streakAfter: 4,
-      isNewStreakRecord: false,
-      totalPoints: 450,
+      streakExtended: false,
     });
-    expect(state).toEqual(before);
+    expect(first.state).toEqual({ ...before, totalPoints: 465 });
+    const second = recordActivity(first.state, 0, today);
+    expect(second.state).toEqual(first.state);
+    expect(second.outcome.streakExtended).toBe(false);
   });
 
   it('estudió ayer: la racha sube y puede batir el récord', () => {
-    const { outcome, state } = completeSessionStats(
+    const { state, outcome } = recordActivity(
       {
         totalPoints: 380,
         gameLevel: 2,
@@ -88,19 +92,18 @@ describe('completeSessionStats', () => {
       0,
       today,
     );
-    expect(outcome).toMatchObject({
-      dailyBonus: 30,
-      levelBefore: 2,
-      levelAfter: 3,
-      streakBefore: 3,
-      streakAfter: 4,
-      isNewStreakRecord: true,
+    expect(outcome.streakExtended).toBe(true);
+    expect(state).toEqual({
+      totalPoints: 410,
+      gameLevel: 3,
+      currentStreak: 4,
+      longestStreak: 4,
+      lastStudyOn: today,
     });
-    expect(state.longestStreak).toBe(4);
   });
 
-  it('tras días sin estudiar: la racha mostrada antes es 0 y vuelve a 1', () => {
-    const { outcome, state } = completeSessionStats(
+  it('tras días sin estudiar la racha vuelve a 1 y conserva el récord', () => {
+    const { state } = recordActivity(
       {
         totalPoints: 10,
         gameLevel: 1,
@@ -111,59 +114,31 @@ describe('completeSessionStats', () => {
       10,
       today,
     );
-    expect(outcome).toMatchObject({
-      streakBefore: 0,
-      streakAfter: 1,
-      isNewStreakRecord: false,
+    expect(state).toMatchObject({
+      currentStreak: 1,
+      longestStreak: 7,
+      lastStudyOn: today,
     });
-    expect(state).toMatchObject({ currentStreak: 1, longestStreak: 7 });
   });
 
-  describe('isNewStreakRecord', () => {
-    const withStreak = (
-      currentStreak: number,
-      longestStreak: number,
-    ): StatsState => ({
-      ...fresh,
-      currentStreak,
-      longestStreak,
-      lastStudyOn: '2026-12-09',
+  it('activity false: solo suma puntos, sin bono ni racha', () => {
+    const { state, outcome } = recordActivity(fresh, 20, today, false);
+    expect(outcome).toEqual({
+      pointsAwarded: 20,
+      dailyBonus: 0,
+      streakExtended: false,
     });
+    expect(state).toEqual({ ...fresh, totalPoints: 20 });
+  });
 
-    it('la primera racha supera el récord en cero', () => {
-      expect(
-        completeSessionStats(fresh, 0, today).outcome.isNewStreakRecord,
-      ).toBe(true);
-    });
-
-    it('empatar el récord no cuenta', () => {
-      // Racha 4 → 5 con récord 5.
-      const { outcome } = completeSessionStats(withStreak(4, 5), 0, today);
-      expect(outcome).toMatchObject({
-        streakAfter: 5,
-        isNewStreakRecord: false,
-      });
-    });
-
-    it('superarlo sí', () => {
-      const { outcome } = completeSessionStats(withStreak(5, 5), 0, today);
-      expect(outcome).toMatchObject({
-        streakAfter: 6,
-        isNewStreakRecord: true,
-      });
-    });
-
-    it('una segunda sesión el mismo día no es récord aunque la racha sea la mayor', () => {
-      const { outcome } = completeSessionStats(
-        { ...withStreak(6, 6), lastStudyOn: today },
-        0,
-        today,
-      );
-      expect(outcome).toMatchObject({
-        streakAfter: 6,
-        isNewStreakRecord: false,
-      });
-    });
+  it('los puntos negativos cuentan como 0', () => {
+    const { state, outcome } = recordActivity(
+      { ...fresh, lastStudyOn: today, totalPoints: 50 },
+      -10,
+      today,
+    );
+    expect(outcome.pointsAwarded).toBe(0);
+    expect(state.totalPoints).toBe(50);
   });
 });
 

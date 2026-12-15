@@ -5,6 +5,8 @@ import {
   isNewSurvivalRecord,
   isSurvivalUnlocked,
   pickNextWord,
+  survivalAnswerPoints,
+  survivalOwedPoints,
   survivalPoints,
 } from './survival.rules.js';
 
@@ -106,6 +108,42 @@ describe('survivalPoints', () => {
     expect(survivalPoints(0)).toBe(0);
     expect(survivalPoints(1)).toBe(5);
     expect(survivalPoints(12)).toBe(60);
+  });
+});
+
+describe('survivalAnswerPoints (corte 5.1)', () => {
+  it('un acierto acredita 5 al instante; un fallo, 0', () => {
+    expect(survivalAnswerPoints(0, 1)).toBe(5);
+    expect(survivalAnswerPoints(7, 8)).toBe(5);
+    expect(survivalAnswerPoints(3, 3)).toBe(0);
+  });
+
+  it('la suma de una partida es survivalPoints(score), como antes', () => {
+    const scores = [0, 1, 1, 2, 3, 3, 4];
+    const total = scores
+      .slice(1)
+      .reduce(
+        (sum, score, i) => sum + survivalAnswerPoints(scores[i], score),
+        0,
+      );
+    expect(total).toBe(survivalPoints(4));
+    expect(survivalOwedPoints(4, total)).toBe(0);
+  });
+});
+
+describe('survivalOwedPoints (corte 5.1)', () => {
+  it('0 si cada acierto ya se acreditó', () => {
+    expect(survivalOwedPoints(0, 0)).toBe(0);
+    expect(survivalOwedPoints(6, 30)).toBe(0);
+  });
+
+  it('una partida abierta antes del corte cobra al terminar lo que falta', () => {
+    expect(survivalOwedPoints(6, 0)).toBe(30);
+    expect(survivalOwedPoints(6, 10)).toBe(20);
+  });
+
+  it('nunca es negativo', () => {
+    expect(survivalOwedPoints(1, 30)).toBe(0);
   });
 });
 

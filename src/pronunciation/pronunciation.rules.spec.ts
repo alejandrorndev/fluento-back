@@ -5,6 +5,7 @@ import {
 } from '../common/speech/score.js';
 import {
   applyAttempt,
+  attemptAward,
   attemptsLeft,
   cappedPoints,
   isPhraseCandidate,
@@ -196,6 +197,7 @@ describe('pickItems', () => {
       bestQuality: null,
       bestWords: null,
       skipped: false,
+      awards: [],
     });
     expect(items[6].source).toEqual({ type: 'dialogue', dialogueId: 'd1' });
     expect(new Set(items.map((i) => i.itemId)).size).toBe(8);
@@ -331,5 +333,39 @@ describe('cappedPoints', () => {
     expect(cappedPoints(40, 100)).toEqual({ awarded: 0, capReached: true });
     expect(cappedPoints(0, 100)).toEqual({ awarded: 0, capReached: true });
     expect(cappedPoints(0, 0)).toEqual({ awarded: 0, capReached: false });
+  });
+});
+
+describe('attemptAward (corte 5.1)', () => {
+  it('la primera vez que el ítem se puntúa acredita lo que vale su calidad', () => {
+    expect(attemptAward(null, 'excellent', 0)).toEqual({
+      awarded: 5,
+      capReached: false,
+    });
+    expect(attemptAward(null, 'good', 0).awarded).toBe(2);
+    expect(attemptAward(null, 'retry', 0).awarded).toBe(0);
+  });
+
+  it('si sube la mejor calidad acredita solo la diferencia', () => {
+    expect(attemptAward('good', 'excellent', 0).awarded).toBe(3);
+    expect(attemptAward('retry', 'good', 0).awarded).toBe(2);
+    expect(attemptAward('retry', 'excellent', 0).awarded).toBe(5);
+  });
+
+  it('la misma calidad nunca se acredita dos veces', () => {
+    expect(attemptAward('good', 'good', 0).awarded).toBe(0);
+    expect(attemptAward('excellent', 'excellent', 0).awarded).toBe(0);
+    expect(attemptAward('retry', 'retry', 0).awarded).toBe(0);
+  });
+
+  it('respeta el tope diario', () => {
+    expect(attemptAward(null, 'excellent', 98)).toEqual({
+      awarded: 2,
+      capReached: true,
+    });
+    expect(attemptAward('good', 'excellent', 100)).toEqual({
+      awarded: 0,
+      capReached: true,
+    });
   });
 });

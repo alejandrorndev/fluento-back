@@ -6,6 +6,7 @@ import {
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { gameConfig } from '../../common/game.config.js';
 import { AnswerStatsDto } from '../../gamification/dto/stats.dto.js';
+import { ProgressUpdateDto } from '../../progress-award/dto/progress-update.dto.js';
 import {
   STORY_ENDING_TYPES,
   STORY_RUN_STATUSES,
@@ -88,6 +89,16 @@ export class StorySummaryDto {
     example: 4,
   })
   endingsTotal: number;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description:
+      'Lectura activa del usuario en esta historia, para "Continuar" con `GET /story-runs/:id`; null si no hay.',
+    example: null,
+  })
+  activeRunId: string | null;
 }
 
 /** Respuesta de `GET /stories/:slug`. */
@@ -287,7 +298,7 @@ export class StoryAnswerResultDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: `Puntos de la respuesta: ${pointsPerCorrect} si es correcta y 0 si no. Se suman al total del usuario cuando la lectura llega a un final (junto con el bono); si se abandona, no se suman.`,
+    description: `Puntos de la respuesta: ${pointsPerCorrect} si es correcta y 0 si no. Se acreditan al total del usuario en esta misma respuesta (también si después se abandona la lectura).`,
     example: pointsPerCorrect,
   })
   pointsAwarded: number;
@@ -295,9 +306,16 @@ export class StoryAnswerResultDto {
   @ApiProperty({
     type: AnswerStatsDto,
     description:
-      'Puntos totales y nivel del usuario (sin cambios hasta llegar a un final).',
+      'Puntos totales y nivel del usuario tras la respuesta (igual que en `progress`).',
   })
   stats: AnswerStatsDto;
+
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description:
+      'Progreso acreditado por la respuesta: sus puntos, racha, bono diario y logros. Toda respuesta cuenta como actividad, también una incorrecta (0 puntos).',
+  })
+  progress: ProgressUpdateDto;
 }
 
 /** Cierre de la lectura, en el `decide` que llega a un final. */
@@ -320,7 +338,7 @@ export class StoryRunSummaryDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: `Puntos de las preguntas: ${pointsPerCorrect} por acierto. Sin el bono.`,
+    description: `Puntos de las preguntas: ${pointsPerCorrect} por acierto. Sin el bono. Ya se acreditaron respuesta a respuesta: es solo para mostrar.`,
     example: 10,
   })
   points: number;
@@ -328,7 +346,7 @@ export class StoryRunSummaryDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: `Bono de ${newEndingBonus} si es un final nuevo; 0 si ya lo había descubierto.`,
+    description: `Bono de ${newEndingBonus} si es un final nuevo; 0 si ya lo había descubierto. Es lo único que se acredita al llegar al final.`,
     example: newEndingBonus,
   })
   bonus: number;
@@ -380,16 +398,23 @@ export class StoryDecisionResultDto {
   @ApiProperty({
     type: AnswerStatsDto,
     description:
-      'Puntos totales y nivel del usuario (con los puntos de la lectura sumados si terminó).',
+      'Puntos totales y nivel del usuario tras la decisión (con el bono acreditado si llegó a un final).',
   })
   stats: AnswerStatsDto;
 
   @ApiProperty({
     ...NEW_ACHIEVEMENTS_PROPERTY,
     description:
-      'Logros que desbloqueó la lectura, en el orden del catálogo. Solo en el `decide` que llega a un final; vacío en los demás.',
+      'Logros que desbloqueó la lectura, en el orden del catálogo (igual que `progress.newAchievements`). Solo en el `decide` que llega a un final; vacío en los demás.',
   })
   newAchievements: AchievementDto[];
+
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description:
+      'Al llegar a un final: progreso acreditado por el bono de final nuevo (0 si ya lo conocía; cuenta como actividad), con racha, bono diario y logros. En una decisión intermedia, que no se puntúa: el estado actual, sin otorgar nada (`pointsAwarded` 0, `dailyBonus` 0, `streakExtended` false, `newAchievements` vacío).',
+  })
+  progress: ProgressUpdateDto;
 }
 
 // ---------------------------------------------------------------------------

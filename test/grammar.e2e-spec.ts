@@ -10,6 +10,7 @@ import {
   type AppConfigType,
 } from '../src/common/config/app.config.js';
 import type {
+  GrammarAnswerResultDto,
   GrammarAttemptDto,
   GrammarAttemptResultDto,
   GrammarLessonDto,
@@ -65,6 +66,19 @@ describe('Gramática (e2e)', () => {
     (await start(slug).expect(201)).body as GrammarAttemptDto;
   const submit = (id: string, answers: unknown) =>
     http().post(`/api/v1/grammar/attempts/${id}/submit`).send({ answers });
+  const finish = (id: string) =>
+    http().post(`/api/v1/grammar/attempts/${id}/submit`).send({});
+  const answer = (id: string, body: unknown) =>
+    http()
+      .post(`/api/v1/grammar/attempts/${id}/answers`)
+      .send(body as object);
+  const answerOk = async (
+    id: string,
+    body: GrammarAnswerDto,
+  ): Promise<GrammarAnswerResultDto> =>
+    (await answer(id, body).expect(201)).body as GrammarAnswerResultDto;
+  const getAttempt = (id: string) =>
+    http().get(`/api/v1/grammar/attempts/${id}`);
 
   const statsRow = async (): Promise<StatsRow> => {
     const [row] = await dataSource.query<StatsRow[]>(
@@ -125,14 +139,20 @@ describe('Gramática (e2e)', () => {
     });
   }
 
-  /** Empieza y envía un intento con `score` aciertos (los primeros). */
+  /**
+   * Empieza un intento, responde cada ejercicio con `/answers` (`score`
+   * aciertos, los primeros) y lo termina sin cuerpo.
+   */
   async function play(
     slug: string,
     score: number,
   ): Promise<GrammarAttemptResultDto> {
     const attempt = await startOk(slug);
     const answers = await answersFor(attempt.id, (i) => i < score);
-    return (await submit(attempt.id, answers).expect(200))
+    for (const body of answers) {
+      await answerOk(attempt.id, body);
+    }
+    return (await finish(attempt.id).expect(200))
       .body as GrammarAttemptResultDto;
   }
 
@@ -177,7 +197,12 @@ describe('Gramática (e2e)', () => {
     const applied = await dataSource.query<{ name: string }[]>(
       'SELECT name FROM migrations',
     );
-    expect(applied.map((row) => row.name)).toContain('Grammar1796950000000');
+    expect(applied.map((row) => row.name)).toEqual(
+      expect.arrayContaining([
+        'Grammar1796950000000',
+        'GrammarAnswers1797020000000',
+      ]),
+    );
 
     // El seed es idempotente.
     const summary = await runSeed(dataSource, {
@@ -202,6 +227,7 @@ describe('Gramática (e2e)', () => {
         status: 'available',
         bestScore: null,
         total: 10,
+        openAttemptId: null,
       },
       expect.objectContaining({
         slug: LESSON_2,
@@ -231,6 +257,7 @@ describe('Gramática (e2e)', () => {
       status: 'available',
       bestScore: null,
       total: 10,
+      openAttemptId: null,
       explanationEs: [
         'Primer párrafo de la lección 1.',
         'Segundo párrafo de la lección 1.',
@@ -274,7 +301,13 @@ describe('Gramática (e2e)', () => {
 
   it('el intento trae los ejercicios sin respuestas, con ids opacos', async () => {
     const attempt = await startOk(LESSON_1);
-    expect(attempt).toMatchObject({ lessonSlug: LESSON_1, total: 10 });
+    expect(attempt).toMatchObject({
+      lessonSlug: LESSON_1,
+      total: 10,
+      status: 'open',
+      results: [],
+      attemptPoints: 0,
+    });
     expect(attempt.id).toMatch(UUID);
     expect(attempt.exercises.map((e) => e.type)).toEqual([
       'choice',
@@ -319,33 +352,40 @@ describe('Gramática (e2e)', () => {
       expect(body).not.toContain(leak);
     }
 
-    // Cada llamada crea un intento nuevo, con ids nuevos.
-    const again = await startOk(LESSON_1);
-    expect(again.id).not.toBe(attempt.id);
-    expect(again.exercises[0].exerciseId).not.toBe(
-      attempt.exercises[0].exerciseId,
-    );
+    // Con uno abierto, empezar devuelve ese (200), con los mismos ids.
+    const again = (await start(LESSON_1).expect(200)).body as GrammarAttemptDto;
+    expect(again).toEqual(attempt);
 
     const locked = await start(LESSON_2).expect(403);
     expect(locked.body).toMatchObject({ code: 'GRAMMAR_LESSON_LOCKED' });
     await start('no-such-lesson').expect(404);
   });
 
-  it('no aprobado: puntos por acierto, sin bono ni desbloqueo, y no toca la racha', async () => {
+  it('no aprobado: puntos por acierto al responder, sin bono ni desbloqueo; la racha cuenta desde la primera respuesta', async () => {
     const wordsBefore = await dataSource.query<unknown[]>(
       'SELECT * FROM user_words',
     );
     const result = await play(LESSON_1, 6);
 
+    // Los 30 por acierto y el bono diario (30) se sumaron al responder.
     expect(result).toMatchObject({
       score: 6,
       total: 10,
       passed: false,
-      pointsAwarded: 30,
+      pointsAwarded: 0,
+      attemptPoints: 30,
       firstPass: false,
       bestScore: 6,
       unlockedLesson: null,
-      stats: { totalPoints: 30, gameLevel: 1 },
+      stats: { totalPoints: 60, gameLevel: 1 },
+      progress: {
+        pointsAwarded: 0,
+        dailyBonus: 0,
+        totalPoints: 60,
+        gameLevel: 1,
+        currentStreak: 3,
+        streakExtended: false,
+      },
     });
     expect(result.results).toHaveLength(10);
     expect(result.results[0]).toEqual({
@@ -372,11 +412,11 @@ describe('Gramática (e2e)', () => {
     });
 
     await expect(statsRow()).resolves.toEqual({
-      total_points: 30,
+      total_points: 60,
       game_level: 1,
-      current_streak: 2,
+      current_streak: 3,
       longest_streak: 4,
-      last_study_on: '2026-12-09',
+      last_study_on: '2026-12-10',
     });
     await expect(dataSource.query('SELECT * FROM user_words')).resolves.toEqual(
       wordsBefore,
@@ -395,14 +435,17 @@ describe('Gramática (e2e)', () => {
     await play(LESSON_1, 5);
     clock.set(new Date('2026-12-10T16:00:00Z'));
     const first = await play(LESSON_1, 7);
+    // Al terminar solo se suma el bono; los aciertos ya estaban sumados.
     expect(first).toMatchObject({
       score: 7,
       passed: true,
       firstPass: true,
-      pointsAwarded: 7 * 5 + 20,
+      pointsAwarded: 20,
+      attemptPoints: 7 * 5 + 20,
       bestScore: 7,
       unlockedLesson: { slug: LESSON_2, title: 'Artículos (prueba)' },
-      stats: { totalPoints: 25 + 55, gameLevel: 1 },
+      stats: { totalPoints: 30 + 25 + 55, gameLevel: 2 },
+      progress: { pointsAwarded: 20, dailyBonus: 0, totalPoints: 110 },
     });
 
     clock.set(new Date('2026-12-10T17:00:00Z'));
@@ -411,10 +454,11 @@ describe('Gramática (e2e)', () => {
       score: 10,
       passed: true,
       firstPass: false,
-      pointsAwarded: 50,
+      pointsAwarded: 0,
+      attemptPoints: 50,
       bestScore: 10,
       unlockedLesson: null,
-      stats: { totalPoints: 130, gameLevel: 2 },
+      stats: { totalPoints: 160, gameLevel: 2 },
     });
     // Un intento peor no baja el mejor puntaje.
     const third = await play(LESSON_1, 2);
@@ -452,7 +496,7 @@ describe('Gramática (e2e)', () => {
       ['locked', null],
     ]);
     await http().get(`/api/v1/grammar/lessons/${LESSON_2}`).expect(200);
-    expect((await statsRow()).current_streak).toBe(2);
+    expect((await statsRow()).current_streak).toBe(3);
   });
 
   it('aprobar la última lección no desbloquea nada', async () => {
@@ -503,7 +547,8 @@ describe('Gramática (e2e)', () => {
       statusCode: 409,
       code: 'GRAMMAR_ATTEMPT_SUBMITTED',
     });
-    expect((await statsRow()).total_points).toBe(70);
+    // Compatibilidad: 50 por aciertos + 20 de bono + 30 de bono diario.
+    expect((await statsRow()).total_points).toBe(100);
 
     const missing = await submit(
       '00000000-0000-4000-8000-000000000000',
@@ -564,6 +609,262 @@ describe('Gramática (e2e)', () => {
     await submit(attempt.id, answers).expect(200);
   });
 
+  it('responder: guarda, corrige y otorga al momento; la racha y el bono diario solo la primera vez', async () => {
+    const attempt = await startOk(LESSON_1);
+    const right = await answersFor(attempt.id, () => true);
+    const wrong = await answersFor(attempt.id, () => false);
+
+    // Fallar también es practicar: mueve la racha y da el bono diario.
+    const first = await answerOk(attempt.id, wrong[0]);
+    expect(first).toMatchObject({
+      result: {
+        exerciseId: attempt.exercises[0].exerciseId,
+        type: 'choice',
+        correct: false,
+        answerGiven: 'is',
+        correctAnswer: 'am',
+        explanationEs: 'Aquí va am.',
+      },
+      pointsAwarded: 0,
+      answered: 1,
+      total: 10,
+      attemptPoints: 0,
+      progress: {
+        pointsAwarded: 0,
+        dailyBonus: 30,
+        totalPoints: 30,
+        gameLevel: 1,
+        currentStreak: 3,
+        streakExtended: true,
+      },
+    });
+    // Los logros se evalúan en cada respuesta (la racha de 4 ya da streak-3).
+    expect(first.progress.newAchievements).toEqual([
+      expect.objectContaining({ code: 'streak-3' }) as unknown,
+    ]);
+
+    const second = await answerOk(attempt.id, right[4]);
+    expect(second).toMatchObject({
+      result: {
+        type: 'order',
+        correct: true,
+        answerGiven: 'she is tired',
+        correctAnswer: 'She is tired.',
+      },
+      pointsAwarded: 5,
+      answered: 2,
+      attemptPoints: 5,
+      progress: {
+        pointsAwarded: 5,
+        dailyBonus: 0,
+        totalPoints: 35,
+        currentStreak: 3,
+        streakExtended: false,
+      },
+    });
+    await expect(statsRow()).resolves.toEqual({
+      total_points: 35,
+      game_level: 1,
+      current_streak: 3,
+      longest_streak: 4,
+      last_study_on: '2026-12-10',
+    });
+
+    // Queda guardado en el intento.
+    const stored = await storedExercises(attempt.id);
+    expect(stored[0].outcome).toEqual({ answerGiven: 'is', correct: false });
+    expect(stored[4].outcome).toEqual({
+      answerGiven: 'she is tired',
+      correct: true,
+    });
+    expect(stored[1].outcome).toBeNull();
+  });
+
+  it('responder: 409 si se repite, 404 si el ejercicio o el intento no son, 400 si no corresponde', async () => {
+    const attempt = await startOk(LESSON_1);
+    const right = await answersFor(attempt.id, () => true);
+    await answerOk(attempt.id, right[0]);
+
+    const repeated = await answer(attempt.id, right[0]).expect(409);
+    expect(repeated.body).toMatchObject({
+      statusCode: 409,
+      code: 'EXERCISE_ALREADY_ANSWERED',
+    });
+    const otherExercise = await answer(attempt.id, {
+      ...right[1],
+      exerciseId: '00000000-0000-4000-8000-000000000000',
+    }).expect(404);
+    expect(otherExercise.body).toMatchObject({ code: 'EXERCISE_NOT_FOUND' });
+    const missing = await answer(
+      '00000000-0000-4000-8000-000000000000',
+      right[1],
+    ).expect(404);
+    expect(missing.body).toMatchObject({ code: 'GRAMMAR_ATTEMPT_NOT_FOUND' });
+
+    const foreignOption = await answer(attempt.id, {
+      ...right[1],
+      optionId: '00000000-0000-4000-8000-000000000000',
+    }).expect(400);
+    expect(foreignOption.body).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      details: [{ field: 'optionId' }],
+    });
+    const shortOrder = await answer(attempt.id, {
+      ...right[4],
+      wordIds: right[4].wordIds!.slice(1),
+    }).expect(400);
+    expect(shortOrder.body).toMatchObject({
+      details: [{ field: 'wordIds' }],
+    });
+    for (const body of [
+      {},
+      { exerciseId: 'x', optionId: right[1].optionId },
+      { ...right[1], extra: true },
+      { exerciseId: right[1].exerciseId },
+    ]) {
+      const response = await answer(attempt.id, body).expect(400);
+      expect(response.body).toMatchObject({ code: 'VALIDATION_ERROR' });
+    }
+    await answer('not-a-uuid', right[1]).expect(400);
+
+    // Solo sumó la primera respuesta (5) y el bono diario (30).
+    expect((await statsRow()).total_points).toBe(35);
+
+    // Ya terminado, no se responde más.
+    for (const body of right.slice(1)) {
+      await answerOk(attempt.id, body);
+    }
+    await finish(attempt.id).expect(200);
+    const closed = await answer(attempt.id, right[1]).expect(409);
+    expect(closed.body).toMatchObject({ code: 'GRAMMAR_ATTEMPT_SUBMITTED' });
+  });
+
+  it('continuar: GET del intento con lo respondido, openAttemptId en la lista y el detalle; 404 si es de otro', async () => {
+    const attempt = await startOk(LESSON_1);
+    const right = await answersFor(attempt.id, () => true);
+    await answerOk(attempt.id, right[0]);
+    await answerOk(attempt.id, right[1]);
+
+    const resumed = (await getAttempt(attempt.id).expect(200))
+      .body as GrammarAttemptDto;
+    expect(resumed).toEqual({
+      ...attempt,
+      results: [
+        expect.objectContaining({
+          exerciseId: attempt.exercises[0].exerciseId,
+          correct: true,
+        }) as unknown,
+        expect.objectContaining({
+          exerciseId: attempt.exercises[1].exerciseId,
+          correct: true,
+        }) as unknown,
+      ],
+      attemptPoints: 10,
+    });
+    expect(JSON.stringify(resumed.exercises)).not.toContain('correct');
+    // Empezar de nuevo devuelve el mismo, con lo respondido.
+    const restarted = (await start(LESSON_1).expect(200))
+      .body as GrammarAttemptDto;
+    expect(restarted).toEqual(resumed);
+
+    expect((await list())[0]).toMatchObject({ openAttemptId: attempt.id });
+    const detail = (
+      await http().get(`/api/v1/grammar/lessons/${LESSON_1}`).expect(200)
+    ).body as GrammarLessonDto;
+    expect(detail.openAttemptId).toBe(attempt.id);
+
+    // Intento de otro usuario: 404.
+    const [{ id: otherId }] = await dataSource.query<{ id: string }[]>(
+      `INSERT INTO users (name, timezone, cefr_level, new_words_per_day)
+       VALUES ('otro-gramatica', 'UTC', 'A1', 5) RETURNING id`,
+    );
+    const [{ id: foreignId }] = await dataSource.query<{ id: string }[]>(
+      `INSERT INTO grammar_attempts (user_id, lesson_id, exercises, status, total, started_at)
+       SELECT $1, lesson_id, exercises, 'open', total, started_at
+       FROM grammar_attempts WHERE id = $2 RETURNING id`,
+      [otherId, attempt.id],
+    );
+    const foreign = await getAttempt(foreignId).expect(404);
+    expect(foreign.body).toMatchObject({ code: 'GRAMMAR_ATTEMPT_NOT_FOUND' });
+    await answer(foreignId, right[2]).expect(404);
+    await finish(foreignId).expect(404);
+    await getAttempt('not-a-uuid').expect(400);
+    await dataSource.query('DELETE FROM users WHERE id = $1', [otherId]);
+
+    // Terminado: ya no hay intento abierto y el GET lo muestra enviado.
+    for (const body of right.slice(2)) {
+      await answerOk(attempt.id, body);
+    }
+    await finish(attempt.id).expect(200);
+    expect((await list())[0].openAttemptId).toBeNull();
+    const done = (await getAttempt(attempt.id).expect(200))
+      .body as GrammarAttemptDto;
+    expect(done).toMatchObject({ status: 'submitted', attemptPoints: 70 });
+    expect(done.results).toHaveLength(10);
+    // Y empezar crea uno nuevo.
+    const fresh = (await start(LESSON_1).expect(201)).body as GrammarAttemptDto;
+    expect(fresh.id).not.toBe(attempt.id);
+  });
+
+  it('terminar: 400 si falta responder; el cuerpo completa los que faltan sin contar dos veces', async () => {
+    const attempt = await startOk(LESSON_1);
+    const right = await answersFor(attempt.id, () => true);
+    for (const body of right.slice(0, 3)) {
+      await answerOk(attempt.id, body);
+    }
+    const incomplete = await finish(attempt.id).expect(400);
+    expect(incomplete.body).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      details: [{ field: 'answers' }],
+    });
+    expect((await statsRow()).total_points).toBe(15 + 30);
+
+    // Mandar todas: las 3 ya guardadas se ignoran (aunque ahora vengan mal).
+    const wrong = await answersFor(attempt.id, () => false);
+    const result = (
+      await submit(attempt.id, [
+        ...wrong.slice(0, 3),
+        ...right.slice(3),
+      ]).expect(200)
+    ).body as GrammarAttemptResultDto;
+    expect(result).toMatchObject({
+      score: 10,
+      firstPass: true,
+      pointsAwarded: 7 * 5 + 20,
+      attemptPoints: 10 * 5 + 20,
+      progress: { pointsAwarded: 55, dailyBonus: 0, totalPoints: 100 },
+    });
+    expect(result.results.every((r) => r.correct)).toBe(true);
+    expect(result.progress.newAchievements).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'grammar-first' }) as unknown,
+      ]),
+    );
+    expect(result.newAchievements).toEqual(result.progress.newAchievements);
+    expect((await statsRow()).total_points).toBe(100);
+  });
+
+  it('terminar sin respuestas nuevas no cuenta como actividad del día', async () => {
+    const attempt = await startOk(LESSON_1);
+    const right = await answersFor(attempt.id, () => true);
+    for (const body of right) {
+      await answerOk(attempt.id, body);
+    }
+    // Al día siguiente termina: no mueve la racha ni da el bono diario.
+    clock.set(new Date('2026-12-11T15:00:00Z'));
+    const result = (await finish(attempt.id).expect(200))
+      .body as GrammarAttemptResultDto;
+    expect(result.progress).toMatchObject({
+      pointsAwarded: 20,
+      dailyBonus: 0,
+      streakExtended: false,
+    });
+    expect(await statsRow()).toMatchObject({
+      total_points: 50 + 30 + 20,
+      last_study_on: '2026-12-10',
+    });
+  });
+
   it('el panel muestra la próxima lección y las aprobadas', async () => {
     const dashboard = async () =>
       ((await http().get('/api/v1/dashboard').expect(200)).body as DashboardDto)
@@ -613,8 +914,26 @@ describe('Gramática (e2e)', () => {
         '/api/v1/grammar/lessons/{slug}',
         '/api/v1/grammar/lessons/{slug}/attempts',
         '/api/v1/grammar/attempts/{id}/submit',
+        '/api/v1/grammar/attempts/{id}/answers',
+        '/api/v1/grammar/attempts/{id}',
       ]),
     );
+    const responsesOf = (path: string, method: string) =>
+      Object.keys(
+        (paths[path][method] as { responses: Record<string, unknown> })
+          .responses,
+      ).sort();
+    expect(
+      responsesOf('/api/v1/grammar/attempts/{id}/answers', 'post'),
+    ).toEqual(['201', '400', '404', '409']);
+    expect(responsesOf('/api/v1/grammar/attempts/{id}', 'get')).toEqual([
+      '200',
+      '400',
+      '404',
+    ]);
+    expect(
+      responsesOf('/api/v1/grammar/lessons/{slug}/attempts', 'post'),
+    ).toEqual(['200', '201', '400', '403', '404']);
     expect(
       Object.keys(
         (
@@ -667,7 +986,33 @@ describe('Gramática (e2e)', () => {
         'total',
         'unlockedLesson',
         'newAchievements',
+        'attemptPoints',
+        'progress',
       ].sort(),
+    );
+    expect(schemas.GrammarAnswerResultDto.required?.sort()).toEqual(
+      [
+        'answered',
+        'attemptPoints',
+        'pointsAwarded',
+        'progress',
+        'result',
+        'total',
+      ].sort(),
+    );
+    expect(schemas.GrammarAttemptDto.required).toEqual(
+      expect.arrayContaining(['status', 'results', 'attemptPoints']),
+    );
+    expect(schemas.GrammarAttemptDto.properties.results).toMatchObject({
+      type: 'array',
+      items: { $ref: '#/components/schemas/GrammarExerciseResultDto' },
+    });
+    expect(
+      schemas.GrammarLessonSummaryDto.properties.openAttemptId,
+    ).toMatchObject({ type: 'string', nullable: true });
+    expect(schemas.GrammarLessonSummaryDto.required).toContain('openAttemptId');
+    expect(schemas.SubmitGrammarAttemptDto.required ?? []).not.toContain(
+      'answers',
     );
     expect(
       schemas.GrammarExerciseResultDto.properties.explanationEs,

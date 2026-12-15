@@ -1,7 +1,9 @@
 import { gameConfig } from '../common/game.config.js';
 import { stripMarkers } from '../content/example-text.js';
 import { Word } from '../content/word.entity.js';
+import { levelForPoints } from '../gamification/level.rules.js';
 import type { CompletionOutcome } from '../gamification/stats.rules.js';
+import type { ProgressUpdateDto } from '../progress-award/dto/progress-update.dto.js';
 import type { Attempt } from './attempt.entity.js';
 import type {
   ExerciseDto,
@@ -190,6 +192,30 @@ export function toProgress(session: StudySession): SessionProgressDto {
  * cuentan reintentos; las palabras falladas son las que se fallaron en su
  * primer intento. `session.pointsEarned` ya incluye el bono diario.
  */
+/**
+ * Lo que va en el resumen al completar una sesión (corte 5.1). Completar no da
+ * bono ni mueve la racha: la racha "antes" y "después" es la actual y el bono
+ * es 0. `sessionPoints` ya se sumaron al responder, así que el nivel "antes"
+ * es el de `totalPoints - sessionPoints`.
+ */
+export function completionOutcome(
+  progress: Pick<
+    ProgressUpdateDto,
+    'totalPoints' | 'gameLevel' | 'currentStreak'
+  >,
+  sessionPoints: number,
+): CompletionOutcome {
+  return {
+    dailyBonus: 0,
+    levelBefore: levelForPoints(progress.totalPoints - sessionPoints),
+    levelAfter: progress.gameLevel,
+    streakBefore: progress.currentStreak,
+    streakAfter: progress.currentStreak,
+    isNewStreakRecord: false,
+    totalPoints: progress.totalPoints,
+  };
+}
+
 export function buildSummary(
   session: StudySession,
   attempts: readonly Attempt[],

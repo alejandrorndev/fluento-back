@@ -11,7 +11,8 @@ export interface StreakState {
 }
 
 /**
- * Racha tras completar una sesión `today`: igual si ya estudió hoy, +1 si
+ * Racha tras la primera actividad de `today` (corte 5.1: la primera respuesta
+ * puntuada del día en cualquier módulo): igual si ya estudió hoy, +1 si
  * estudió ayer y 1 en cualquier otro caso. Luego `lastStudyOn = today` y el
  * récord es el máximo entre el anterior y la racha actual.
  */
@@ -42,8 +43,8 @@ export function displayedStreak(
   return state.currentStreak;
 }
 
-/** `true` si aún no se ha completado ninguna sesión `today`. */
-export function isFirstSessionOfDay(
+/** `true` si aún no hubo actividad `today` (racha y bono diario pendientes). */
+export function isFirstActivityOfDay(
   lastStudyOn: string | null,
   today: string,
 ): boolean {

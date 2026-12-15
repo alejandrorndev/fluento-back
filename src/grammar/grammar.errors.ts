@@ -7,7 +7,7 @@ import {
 } from '../common/errors/app-error.js';
 import type { AnswerProblem } from './grammar.rules.js';
 
-/** Errores previstos de Gramática (fase 2, corte 8). */
+/** Errores previstos de Gramática (fase 2, corte 8; corte 5.1). */
 export const GrammarErrors = {
   lessonNotFound: () =>
     new AppError(
@@ -32,6 +32,18 @@ export const GrammarErrors = {
       HttpStatus.CONFLICT,
       ErrorCode.GRAMMAR_ATTEMPT_SUBMITTED,
       'Este intento ya se envió. Empieza uno nuevo para volver a practicar.',
+    ),
+  exerciseNotFound: () =>
+    new AppError(
+      HttpStatus.NOT_FOUND,
+      ErrorCode.EXERCISE_NOT_FOUND,
+      'El ejercicio no pertenece a este intento.',
+    ),
+  exerciseAlreadyAnswered: () =>
+    new AppError(
+      HttpStatus.CONFLICT,
+      ErrorCode.EXERCISE_ALREADY_ANSWERED,
+      'Este ejercicio ya fue respondido.',
     ),
   /** Respuestas que no corresponden al intento (`400 VALIDATION_ERROR`). */
   invalidAnswers: (problems: readonly AnswerProblem[]) => {

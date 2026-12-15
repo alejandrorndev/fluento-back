@@ -89,7 +89,7 @@ export class SurvivalRunsController {
   @ApiOperation({
     summary: 'Responde el ejercicio vigente de la partida',
     description:
-      'Mismo cuerpo que en la sesión de estudio: en `choice`, `answer` es el `id` de la opción; en `write`, el texto. Un fallo quita una vida; con 0 vidas la partida termina (`lost`), y si ya salieron todas las palabras empezadas termina como `cleared`. Al terminar se suman los puntos y se actualiza el récord.',
+      'Mismo cuerpo que en la sesión de estudio: en `choice`, `answer` es el `id` de la opción; en `write`, el texto. Un fallo quita una vida; con 0 vidas la partida termina (`lost`), y si ya salieron todas las palabras empezadas termina como `cleared`. Cada acierto acredita sus puntos al instante (`progress`) y toda respuesta cuenta como actividad del día (racha y bono diario); al terminar se actualiza el récord.',
   })
   @ApiOkResponse({ type: SurvivalAnswerResultDto })
   @ApiBadRequestResponse({
@@ -113,7 +113,8 @@ export class SurvivalRunsController {
   @Post(':id/abandon')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Termina la partida (`abandoned`) y otorga los puntos ganados',
+    summary:
+      'Termina la partida (`abandoned`); los puntos de los aciertos ya están acreditados',
   })
   @ApiOkResponse({ type: SurvivalAbandonResultDto })
   @ApiBadRequestResponse(INVALID_INPUT)

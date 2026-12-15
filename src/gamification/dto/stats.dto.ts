@@ -33,7 +33,7 @@ export class MeStatsDto {
     type: 'integer',
     minimum: 0,
     description:
-      'Días seguidos con una sesión completada. 0 si no estudió ni hoy ni ayer (en la zona del usuario).',
+      'Días seguidos con actividad (al menos una respuesta puntuada en cualquier módulo). 0 si no estudió ni hoy ni ayer (en la zona del usuario).',
     example: 4,
   })
   currentStreak: number;
@@ -42,7 +42,8 @@ export class MeStatsDto {
   longestStreak: number;
 
   @ApiProperty({
-    description: 'Ya completó una sesión hoy (en la zona del usuario).',
+    description:
+      'Ya tuvo actividad hoy: al menos una respuesta puntuada (en la zona del usuario).',
     example: false,
   })
   studiedToday: boolean;

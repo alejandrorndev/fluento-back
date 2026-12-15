@@ -1,7 +1,7 @@
 import { localDateIn } from '../common/clock/local-date.js';
 import {
   displayedStreak,
-  isFirstSessionOfDay,
+  isFirstActivityOfDay,
   nextStreak,
 } from './streak.rules.js';
 
@@ -114,16 +114,16 @@ describe('displayedStreak', () => {
   });
 });
 
-describe('isFirstSessionOfDay', () => {
+describe('isFirstActivityOfDay', () => {
   it('es la primera si nunca estudió', () => {
-    expect(isFirstSessionOfDay(null, today)).toBe(true);
+    expect(isFirstActivityOfDay(null, today)).toBe(true);
   });
 
   it('es la primera si estudió otro día', () => {
-    expect(isFirstSessionOfDay('2026-12-09', today)).toBe(true);
+    expect(isFirstActivityOfDay('2026-12-09', today)).toBe(true);
   });
 
   it('no es la primera si ya estudió hoy', () => {
-    expect(isFirstSessionOfDay(today, today)).toBe(false);
+    expect(isFirstActivityOfDay(today, today)).toBe(false);
   });
 });

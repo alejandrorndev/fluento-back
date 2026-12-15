@@ -6,6 +6,7 @@ import {
 import { gameConfig } from '../../common/game.config.js';
 import type { PronunciationQuality } from '../../common/speech/score.js';
 import { AnswerStatsDto } from '../../gamification/dto/stats.dto.js';
+import { ProgressUpdateDto } from '../../progress-award/dto/progress-update.dto.js';
 import {
   PRONUNCIATION_ITEM_KINDS,
   PRONUNCIATION_QUALITIES,
@@ -184,6 +185,21 @@ export class PronunciationAttemptResultDto {
     example: 'good',
   })
   bestQuality: PronunciationQuality;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: `Puntos que acreditó este intento (corte 5.1): la primera vez que el ítem se puntúa, lo que vale su calidad (${pointsExcellent} \`excellent\`, ${pointsGood} \`good\`, 0 \`retry\`); si sube su mejor calidad, solo la diferencia; si no, 0. Con el tope diario de ${dailyPointsCap}.`,
+    example: 2,
+  })
+  pointsAwarded: number;
+
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description:
+      'Progreso acreditado por este intento; todo intento cuenta como actividad del día (racha y bono diario), aunque no dé puntos.',
+  })
+  progress: ProgressUpdateDto;
 }
 
 /** Cierre de una sesión. */
@@ -218,14 +234,14 @@ export class PronunciationSummaryDto {
     type: 'integer',
     minimum: 0,
     description:
-      'Puntos sumados al total: `min(pointsEarned, dailyPointsCap − otorgados hoy)`.',
+      'Puntos que acreditó la sesión, ya en cada intento y con el tope diario; completar no suma nada más.',
     example: 24,
   })
   pointsAwarded: number;
 
   @ApiProperty({
     description:
-      'Con esta sesión, los puntos de Pronunciar del día local llegaron al tope.',
+      'Los puntos de Pronunciar acreditados hoy (día local) llegaron al tope.',
     example: false,
   })
   capReached: boolean;
@@ -251,6 +267,13 @@ export class PronunciationCompleteResultDto {
       'Logros que desbloqueó completar la sesión, en el orden del catálogo. Vacío si ninguno.',
   })
   newAchievements: AchievementDto[];
+
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description:
+      'Progreso al completar: Pronunciar no tiene bono, así que `pointsAwarded` es 0; sirve para los logros.',
+  })
+  progress: ProgressUpdateDto;
 }
 
 /** Bloque `pronunciation` de `GET /dashboard`. */
@@ -270,4 +293,13 @@ export class DashboardPronunciationDto {
     example: 17,
   })
   excellentTotal: number;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'uuid',
+    nullable: true,
+    description:
+      'La sesión `active` del usuario, para "Continuar" con `GET /pronunciation/sessions/:id`; null si no hay.',
+  })
+  activeSessionId: string | null;
 }

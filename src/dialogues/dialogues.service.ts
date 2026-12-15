@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
-import { AchievementsService } from '../achievements/achievements.service.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
-import { GamificationService } from '../gamification/gamification.service.js';
+import { ProgressAwardService } from '../progress-award/progress-award.service.js';
 import type { Random } from '../study/exercise.rules.js';
 import { RANDOM } from '../study/random.js';
 import type { User } from '../users/user.entity.js';
@@ -59,20 +58,22 @@ interface DialogueView {
   recommended: boolean;
   completed: boolean;
   progress: UserDialogue | null;
+  /** Partida activa del usuario en este diálogo, si hay. */
+  activeRunId: string | null;
 }
 
 /**
- * Diálogos guionados (fase 3, corte 10): catálogo, partidas y progreso. Los
- * puntos de una partida se suman con `addPoints` al completarla; no toca la
- * racha, el bono diario ni el repaso espaciado. La calidad y el feedback de
- * una opción solo salen después de elegirla.
+ * Diálogos guionados (fase 3, corte 10): catálogo, partidas y progreso. Desde
+ * el corte 5.1 cada turno acredita sus puntos al instante con
+ * `ProgressAwardService.award` (cuenta como actividad: racha y bono diario,
+ * aunque valga 0); al llegar a un final solo se suma el bono. La calidad y el
+ * feedback de una opción solo salen después de elegirla.
  */
 @Injectable()
 export class DialoguesService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly gamification: GamificationService,
-    private readonly achievements: AchievementsService,
+    private readonly progressAward: ProgressAwardService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
@@ -138,9 +139,10 @@ export class DialoguesService {
 
   /**
    * Juega un turno. En una transacción, con la partida bloqueada: guarda el
-   * turno, avanza al siguiente nodo y, si es un final, calcula las
-   * estrellas, actualiza el progreso, suma los puntos (`addPoints`) y evalúa
-   * los logros.
+   * turno, avanza al siguiente nodo y, si es un final, calcula las estrellas
+   * y actualiza el progreso. Acredita los puntos del turno (y el bono si
+   * terminó) con `award`, que también evalúa los logros. Los puntos de los
+   * turnos anteriores ya se acreditaron: nunca se vuelven a sumar.
    */
   choose(
     user: User,
@@ -191,14 +193,11 @@ export class DialoguesService {
       }
       await manager.save(run);
 
-      const stats = await this.gamification.addPoints(
+      const progress = await this.progressAward.award(
         manager,
-        user.id,
-        summary ? summary.points + summary.bonus : 0,
+        user,
+        points + (summary?.bonus ?? 0),
       );
-      const newAchievements = summary
-        ? await this.achievements.evaluate(manager, user.id)
-        : [];
 
       return {
         quality: choice.quality,
@@ -209,13 +208,20 @@ export class DialoguesService {
         node: toNodeDto(dialogue, run.currentNode, run.options),
         finished: next.end,
         summary,
-        stats: { totalPoints: stats.totalPoints, gameLevel: stats.gameLevel },
-        newAchievements,
+        stats: {
+          totalPoints: progress.totalPoints,
+          gameLevel: progress.gameLevel,
+        },
+        newAchievements: progress.newAchievements,
+        progress,
       };
     });
   }
 
-  /** Abandona la partida activa: sin puntos ni progreso. */
+  /**
+   * Abandona la partida activa. Los puntos de sus turnos ya se acreditaron;
+   * solo se pierden el bono y el progreso (estrellas, completado).
+   */
   abandon(user: User, runId: string): Promise<DialogueRunDto> {
     return this.dataSource.transaction(async (manager) => {
       const run = await this.lockRun(manager, user.id, runId);
@@ -253,14 +259,21 @@ export class DialoguesService {
   /** Todos los diálogos por `order`, con el progreso del usuario. */
   private async views(user: User): Promise<DialogueView[]> {
     const manager = this.dataSource.manager;
-    const [dialogues, progress] = await Promise.all([
+    const [dialogues, progress, active] = await Promise.all([
       manager.find(Dialogue, {
         select: LIST_COLUMNS,
         order: { order: 'ASC' },
       }),
       manager.findBy(UserDialogue, { userId: user.id }),
+      manager.find(DialogueRun, {
+        select: { id: true, dialogueId: true },
+        where: { userId: user.id, status: 'active' },
+      }),
     ]);
     const byDialogue = new Map(progress.map((row) => [row.dialogueId, row]));
+    const activeByDialogue = new Map(
+      active.map((run) => [run.dialogueId, run.id]),
+    );
     return dialogues.map((dialogue) => {
       const row = byDialogue.get(dialogue.id) ?? null;
       return {
@@ -268,6 +281,7 @@ export class DialoguesService {
         recommended: dialogue.cefrLevel === user.cefrLevel,
         completed: row !== null && row.firstCompletedAt !== null,
         progress: row,
+        activeRunId: activeByDialogue.get(dialogue.id) ?? null,
       };
     });
   }
@@ -402,6 +416,7 @@ function toSummaryDto({
   recommended,
   completed,
   progress,
+  activeRunId,
 }: DialogueView): DialogueSummaryDto {
   return {
     slug: dialogue.slug,
@@ -414,6 +429,7 @@ function toSummaryDto({
     recommended,
     bestStars: completed ? progress!.bestStars : null,
     completions: progress?.completions ?? 0,
+    activeRunId,
   };
 }
 

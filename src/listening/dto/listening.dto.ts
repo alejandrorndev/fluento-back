@@ -5,6 +5,7 @@ import {
 } from '../../achievements/dto/achievement.dto.js';
 import { gameConfig } from '../../common/game.config.js';
 import { AnswerStatsDto } from '../../gamification/dto/stats.dto.js';
+import { ProgressUpdateDto } from '../../progress-award/dto/progress-update.dto.js';
 import {
   LISTENING_ITEM_TYPES,
   LISTENING_SESSION_STATUSES,
@@ -62,7 +63,7 @@ export class ListeningAnswerResultDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: `Lo que vale el ítem: ${pointsChoose} por \`choose\` correcto y ${pointsDictation} por \`dictation\` correcto; 0 si es incorrecto. Se suma al total al completar la sesión.`,
+    description: `Lo que vale el ítem: ${pointsChoose} por \`choose\` correcto y ${pointsDictation} por \`dictation\` correcto; 0 si es incorrecto. Se acredita al total al responder (corte 5.1).`,
     example: pointsDictation,
   })
   pointsAwarded: number;
@@ -106,6 +107,16 @@ export class ListeningAnswerResultDto {
       'Lo que escribió el usuario (`dictation`, puede ser vacío); null en un `choose`.',
   })
   text: string | null;
+}
+
+/** Respuesta de `POST /listening/sessions/:id/answers` (corte 5.1). */
+export class ListeningAnswerResponseDto extends ListeningAnswerResultDto {
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description:
+      'Progreso acreditado por esta respuesta: sus puntos (`pointsAwarded`, 0 si es incorrecta), racha y bono diario si es la primera actividad del día, y logros.',
+  })
+  progress: ProgressUpdateDto;
 }
 
 /** Un ítem de la sesión. */
@@ -174,7 +185,8 @@ export class ListeningSummaryDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: 'Puntos de los ítems, sin el bono.',
+    description:
+      'Puntos de los ítems, sin el bono; ya se acreditaron al responder cada uno.',
     example: 54,
   })
   points: number;
@@ -190,7 +202,8 @@ export class ListeningSummaryDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: '`points + perfectBonus`: lo que se sumó al total.',
+    description:
+      '`points + perfectBonus`: lo que dio la sesión en total (los ítems al responder, el bono al completar).',
     example: 54,
   })
   pointsAwarded: number;
@@ -245,13 +258,19 @@ export class ListeningCompleteResultDto {
 
   @ApiProperty({
     type: AnswerStatsDto,
-    description:
-      'Puntos totales y nivel del usuario, con los de la sesión sumados.',
+    description: 'Puntos totales y nivel del usuario tras completar.',
   })
   stats: AnswerStatsDto;
 
   @ApiProperty(NEW_ACHIEVEMENTS_PROPERTY)
   newAchievements: AchievementDto[];
+
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description:
+      'Progreso acreditado al completar: solo el bono de sesión perfecta (`pointsAwarded` = `summary.perfectBonus`); los puntos de los ítems ya se acreditaron al responder.',
+  })
+  progress: ProgressUpdateDto;
 }
 
 /** Bloque `listening` del panel. */
@@ -272,4 +291,13 @@ export class DashboardListeningDto {
     example: 9,
   })
   bestScore: number | null;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'uuid',
+    nullable: true,
+    description:
+      'La sesión `active` del usuario, para "Continuar" con `GET /listening/sessions/:id`; null si no hay.',
+  })
+  activeSessionId: string | null;
 }

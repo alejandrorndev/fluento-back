@@ -4,6 +4,7 @@ import type { PlanItem } from './session-plan.js';
 import type { StudySession } from './study-session.entity.js';
 import {
   buildSummary,
+  completionOutcome,
   planWordIds,
   retriesExhausted,
   toExerciseDto,
@@ -323,5 +324,31 @@ describe('resumen y sesión', () => {
   it('retriesExhausted: un reintento por palabra', () => {
     expect(retriesExhausted(session.plan, 'w2')).toBe(true);
     expect(retriesExhausted(session.plan, 'w1')).toBe(false);
+  });
+});
+
+describe('completionOutcome (corte 5.1)', () => {
+  it('sin bono ni movimiento de racha; nivel antes sin los puntos de la sesión', () => {
+    expect(
+      completionOutcome(
+        { totalPoints: 420, gameLevel: 3, currentStreak: 4 },
+        50,
+      ),
+    ).toEqual({
+      dailyBonus: 0,
+      levelBefore: 2,
+      levelAfter: 3,
+      streakBefore: 4,
+      streakAfter: 4,
+      isNewStreakRecord: false,
+      totalPoints: 420,
+    });
+  });
+
+  it('nunca baja del nivel 1', () => {
+    expect(
+      completionOutcome({ totalPoints: 10, gameLevel: 1, currentStreak: 1 }, 40)
+        .levelBefore,
+    ).toBe(1);
   });
 });

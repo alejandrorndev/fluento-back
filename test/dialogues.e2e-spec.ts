@@ -206,10 +206,11 @@ describe('Diálogos (e2e)', () => {
     await dataSource.query(`UPDATE users SET cefr_level = 'B1' WHERE id = $1`, [
       userId,
     ]);
-    // Una racha de 2 (sin llegar a streak-3) para ver que no se toca.
+    // Una racha de 2 que ya cuenta hoy (2026-12-10): los turnos no dan bono
+    // diario ni la mueven. La prueba de la racha la pone en ayer.
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1,
-         current_streak = 2, longest_streak = 2, last_study_on = '2026-12-09'
+         current_streak = 2, longest_streak = 2, last_study_on = '2026-12-10'
        WHERE user_id = $1`,
       [userId],
     );
@@ -372,6 +373,7 @@ describe('Diálogos (e2e)', () => {
       recommended: false,
       bestStars: null,
       completions: 0,
+      activeRunId: null,
     });
     expect(
       dialogues.map((d) => [d.slug, d.order, d.cefrLevel, d.category]),
@@ -415,6 +417,7 @@ describe('Diálogos (e2e)', () => {
       recommended: true,
       bestStars: null,
       completions: 0,
+      activeRunId: null,
       goalEs: 'Da tu reporte de forma clara.',
     });
     expect(JSON.stringify(detail)).not.toContain('Question');
@@ -501,13 +504,14 @@ describe('Diálogos (e2e)', () => {
     }
   });
 
-  it('mejor camino: 3 estrellas, puntos al terminar y +10 solo la primera vez', async () => {
+  it('mejor camino: 3 estrellas, puntos turno a turno y +10 solo la primera vez', async () => {
     const wordsBefore = await dataSource.query<unknown[]>(
       'SELECT * FROM user_words',
     );
     const { run, results } = await play(COFFEE, [B, B, B, B]);
 
-    // Turnos intermedios: calidad y feedback, sin resumen ni puntos sumados.
+    // Turnos intermedios: calidad y feedback, sin resumen; los puntos del
+    // turno se acreditan al instante.
     const n1 = contentOf(COFFEE, 'n1');
     expect(results[0]).toEqual({
       quality: 'best',
@@ -524,18 +528,28 @@ describe('Diálogos (e2e)', () => {
       },
       finished: false,
       summary: null,
-      stats: { totalPoints: 0, gameLevel: 1 },
+      stats: { totalPoints: 5, gameLevel: 1 },
       newAchievements: [],
+      progress: {
+        pointsAwarded: 5,
+        dailyBonus: 0,
+        totalPoints: 5,
+        gameLevel: 1,
+        currentStreak: 2,
+        streakExtended: false,
+        newAchievements: [],
+      },
     });
-    for (const result of results.slice(0, 3)) {
+    results.slice(0, 3).forEach((result, index) => {
       expect(result).toMatchObject({
         finished: false,
         summary: null,
         pointsAwarded: 5,
-        stats: { totalPoints: 0 },
+        stats: { totalPoints: 5 * (index + 1) },
         newAchievements: [],
+        progress: { pointsAwarded: 5, totalPoints: 5 * (index + 1) },
       });
-    }
+    });
 
     const last = results[3];
     expect(last).toMatchObject({
@@ -561,15 +575,17 @@ describe('Diálogos (e2e)', () => {
         firstCompletion: true,
       },
       stats: { totalPoints: 30, gameLevel: 1 },
+      // El último turno (5) más el bono (10): los 15 de antes ya se dieron.
+      progress: { pointsAwarded: 15, dailyBonus: 0, totalPoints: 30 },
     });
 
-    // La racha y user_words no se tocan.
+    // La racha ya contaba hoy; user_words no se toca.
     await expect(statsRow()).resolves.toEqual({
       total_points: 30,
       game_level: 1,
       current_streak: 2,
       longest_streak: 2,
-      last_study_on: '2026-12-09',
+      last_study_on: '2026-12-10',
     });
     await expect(dataSource.query('SELECT * FROM user_words')).resolves.toEqual(
       wordsBefore,
@@ -616,6 +632,7 @@ describe('Diálogos (e2e)', () => {
       firstCompletion: false,
     });
     expect(again.stats).toEqual({ totalPoints: 50, gameLevel: 1 });
+    expect(again.progress).toMatchObject({ pointsAwarded: 5, totalPoints: 50 });
 
     const [progress] = await dataSource.query<
       { best_stars: number; completions: number; first_completed_at: Date }[]
@@ -822,8 +839,9 @@ describe('Diálogos (e2e)', () => {
     await choose('not-a-uuid', first.node.choices[0].id).expect(400);
   });
 
-  it('abandonar no da puntos ni progreso; empezar de nuevo abandona la abierta', async () => {
+  it('abandonar conserva los puntos ya ganados, sin progreso; empezar de nuevo abandona la abierta', async () => {
     const { run, results } = await play(COFFEE, [B, B, B]);
+    expect((await list())[0].activeRunId).toBe(run.id);
     const abandoned = (await abandon(run.id).expect(200))
       .body as DialogueRunDto;
     expect(abandoned).toMatchObject({
@@ -865,23 +883,65 @@ describe('Diálogos (e2e)', () => {
       'abandoned',
       'active',
     ]);
+    // Los 15 + 10 de los turnos jugados ya se acreditaron; no hay bono.
     await expect(statsRow()).resolves.toMatchObject({
-      total_points: 0,
+      total_points: 25,
       current_streak: 2,
     });
     await expect(
       dataSource.query('SELECT * FROM user_dialogues'),
     ).resolves.toEqual([]);
-    expect((await list()).map((d) => [d.bestStars, d.completions])).toEqual([
-      [null, 0],
-      [null, 0],
-      [null, 0],
+    expect(
+      (await list()).map((d) => [d.bestStars, d.completions, d.activeRunId]),
+    ).toEqual([
+      [null, 0, null],
+      [null, 0, third.id],
+      [null, 0, null],
     ]);
 
     // Otra partida de otro diálogo no abandona esta.
     await startOk(COFFEE);
     await expect(getRun(third.id).expect(200)).resolves.toMatchObject({
       body: { status: 'active' },
+    });
+  });
+
+  it('el primer turno del día da la racha y el bono diario, aunque valga 0', async () => {
+    await dataSource.query(
+      `UPDATE user_stats SET last_study_on = '2026-12-09' WHERE user_id = $1`,
+      [userId],
+    );
+    const { results } = await play(COFFEE, [W, B]);
+    expect(results[0]).toMatchObject({
+      pointsAwarded: 0,
+      stats: { totalPoints: 30 },
+      progress: {
+        pointsAwarded: 0,
+        dailyBonus: 30,
+        totalPoints: 30,
+        currentStreak: 3,
+        streakExtended: true,
+      },
+    });
+    expect(codes(results[0].newAchievements)).toEqual(['streak-3']);
+    expect(results[0].progress.newAchievements).toEqual(
+      results[0].newAchievements,
+    );
+    // El segundo turno del día ya no da bono ni mueve la racha.
+    expect(results[1].progress).toMatchObject({
+      pointsAwarded: 5,
+      dailyBonus: 0,
+      totalPoints: 35,
+      currentStreak: 3,
+      streakExtended: false,
+      newAchievements: [],
+    });
+    await expect(statsRow()).resolves.toEqual({
+      total_points: 35,
+      game_level: 1,
+      current_streak: 3,
+      longest_streak: 3,
+      last_study_on: '2026-12-10',
     });
   });
 
@@ -1061,6 +1121,7 @@ describe('Diálogos (e2e)', () => {
 
     expect(schemas.DialogueSummaryDto.required?.sort()).toEqual(
       [
+        'activeRunId',
         'bestStars',
         'category',
         'cefrLevel',
@@ -1111,6 +1172,7 @@ describe('Diálogos (e2e)', () => {
         'newAchievements',
         'node',
         'pointsAwarded',
+        'progress',
         'quality',
         'stats',
         'summary',

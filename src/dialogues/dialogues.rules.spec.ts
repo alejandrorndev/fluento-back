@@ -38,7 +38,11 @@ describe('pointsForQuality', () => {
   });
 
   it('lee los valores de la configuración dada', () => {
-    const config = { ...gameConfig.dialogues, pointsBest: 7, pointsOk: 3 };
+    const config = {
+      ...gameConfig.dialogues,
+      pointsBest: 7,
+      pointsOk: 3,
+    } as unknown as typeof gameConfig.dialogues;
     expect(pointsForQuality('best', config)).toBe(7);
     expect(pointsForQuality('ok', config)).toBe(3);
   });

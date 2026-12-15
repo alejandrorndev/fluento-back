@@ -1,19 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
-import { AchievementsService } from '../achievements/achievements.service.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { localDateIn } from '../common/clock/local-date.js';
 import { Word } from '../content/word.entity.js';
 import { visibleWordsWhere } from '../content/word-visibility.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
-import { GamificationService } from '../gamification/gamification.service.js';
+import { ProgressAwardService } from '../progress-award/progress-award.service.js';
 import { UserWord } from '../review/user-word.entity.js';
 import type { Random } from '../study/exercise.rules.js';
 import { RANDOM } from '../study/random.js';
 import type { User } from '../users/user.entity.js';
 import type {
   DashboardListeningDto,
+  ListeningAnswerResponseDto,
   ListeningAnswerResultDto,
   ListeningCompleteResultDto,
   ListeningItemDto,
@@ -41,16 +41,16 @@ const ACTIVE_SESSION_INDEX = 'listening_sessions_user_id_active_key';
 
 /**
  * Escuchar (fase 4, corte 12): sesiones de ítems `choose` y `dictation` con
- * las palabras del usuario. Los puntos se acumulan en la sesión y se suman con
- * `addPoints` al completarla; no toca la racha, el bono diario ni el repaso
- * espaciado (`user_words` solo se lee).
+ * las palabras del usuario. Desde el corte 5.1 cada respuesta acredita sus
+ * puntos al instante con `ProgressAwardService.award` (cuenta como actividad:
+ * racha y bono diario); completar solo acredita el bono de sesión perfecta.
+ * No toca el repaso espaciado (`user_words` solo se lee).
  */
 @Injectable()
 export class ListeningService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly gamification: GamificationService,
-    private readonly achievements: AchievementsService,
+    private readonly progress: ProgressAwardService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
@@ -88,12 +88,15 @@ export class ListeningService {
     return toSessionDto(session);
   }
 
-  /** Responde un ítem. En una transacción, con la sesión bloqueada. */
+  /**
+   * Responde un ítem y acredita sus puntos (0 si falla, que igual cuenta como
+   * actividad). En una transacción, con la sesión bloqueada.
+   */
   answer(
     user: User,
     id: string,
     { itemId, optionId, text }: SubmitListeningAnswerDto,
-  ): Promise<ListeningAnswerResultDto> {
+  ): Promise<ListeningAnswerResponseDto> {
     return this.dataSource.transaction(async (manager) => {
       const session = await this.lockActive(manager, user.id, id);
       const index = session.items.findIndex((item) => item.id === itemId);
@@ -109,15 +112,17 @@ export class ListeningService {
       session.items = session.items.map((other, i) =>
         i === index ? { ...other, answer } : other,
       );
+      session.points = tallyItems(session.items).points;
       await manager.save(session);
-      return toAnswerDto(item, answer);
+      const progress = await this.progress.award(manager, user, answer.points);
+      return { ...toAnswerDto(item, answer), progress };
     });
   }
 
   /**
-   * Completa la sesión (los ítems sin responder cuentan como incorrectos):
-   * suma los puntos de los ítems más el bono de sesión perfecta con
-   * `addPoints` y evalúa los logros, todo en una transacción.
+   * Completa la sesión (los ítems sin responder cuentan como incorrectos). Los
+   * puntos de los ítems ya se acreditaron al responder: solo se acredita el
+   * bono de sesión perfecta y se evalúan los logros, en una transacción.
    */
   complete(user: User, id: string): Promise<ListeningCompleteResultDto> {
     return this.dataSource.transaction(async (manager) => {
@@ -128,23 +133,23 @@ export class ListeningService {
       session.correctCount = tally.correct;
       session.dictationCorrect = tally.dictationCorrect;
       session.perfect = perfect;
-      session.points = tally.points + perfectBonus(perfect);
+      const bonus = perfectBonus(perfect);
+      session.points = tally.points + bonus;
       session.finishedAt = this.clock.now();
       await manager.save(session);
 
-      const stats = await this.gamification.addPoints(
-        manager,
-        user.id,
-        session.points,
-      );
-      const newAchievements = await this.achievements.evaluate(
-        manager,
-        user.id,
-      );
+      // Completar sin haber respondido nada no cuenta como actividad.
+      const progress = await this.progress.award(manager, user, bonus, {
+        activity: tally.answered > 0,
+      });
       return {
         summary: toSummaryDto(session),
-        stats: { totalPoints: stats.totalPoints, gameLevel: stats.gameLevel },
-        newAchievements,
+        stats: {
+          totalPoints: progress.totalPoints,
+          gameLevel: progress.gameLevel,
+        },
+        newAchievements: progress.newAchievements,
+        progress,
       };
     });
   }
@@ -152,17 +157,26 @@ export class ListeningService {
   /** Bloque `listening` del panel. */
   async summary(user: User): Promise<DashboardListeningDto> {
     const [row] = await this.dataSource.manager.query<
-      { sessionsCompleted: number; bestScore: number | null }[]
+      {
+        sessionsCompleted: number;
+        bestScore: number | null;
+        activeSessionId: string | null;
+      }[]
     >(
-      `SELECT COUNT(*)::int AS "sessionsCompleted",
-         MAX(correct_count)::int AS "bestScore"
+      `SELECT COUNT(*) FILTER (WHERE status = 'completed')::int
+           AS "sessionsCompleted",
+         MAX(correct_count) FILTER (WHERE status = 'completed')::int
+           AS "bestScore",
+         (ARRAY_AGG(id) FILTER (WHERE status = 'active'))[1]
+           AS "activeSessionId"
        FROM listening_sessions
-       WHERE user_id = $1 AND status = 'completed'`,
+       WHERE user_id = $1`,
       [user.id],
     );
     return {
       sessionsCompleted: row?.sessionsCompleted ?? 0,
       bestScore: row?.bestScore ?? null,
+      activeSessionId: row?.activeSessionId ?? null,
     };
   }
 

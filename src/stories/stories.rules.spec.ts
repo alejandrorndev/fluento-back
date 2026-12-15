@@ -32,7 +32,10 @@ describe('pointsForAnswer', () => {
 
   it('lee la configuración dada', () => {
     expect(
-      pointsForAnswer(true, { ...gameConfig.stories, pointsPerCorrect: 7 }),
+      pointsForAnswer(true, {
+        ...gameConfig.stories,
+        pointsPerCorrect: 7,
+      } as unknown as typeof gameConfig.stories),
     ).toBe(7);
   });
 });

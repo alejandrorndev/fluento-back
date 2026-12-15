@@ -97,7 +97,7 @@ export class PronunciationController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Puntúa un intento de un ítem',
-    description: `El back normaliza el objetivo y cada alternativa, las alinea por LCS y se queda con la de mayor puntaje (en empate, la primera). Hasta ${maxAttempts} intentos por ítem; cuenta el mejor.`,
+    description: `El back normaliza el objetivo y cada alternativa, las alinea por LCS y se queda con la de mayor puntaje (en empate, la primera). Hasta ${maxAttempts} intentos por ítem; cuenta el mejor. Acredita al instante lo que gana el ítem (la primera vez que se puntúa, o la diferencia si sube su mejor calidad), con el tope diario; todo intento cuenta como actividad del día.`,
   })
   @ApiOkResponse({ type: PronunciationAttemptResultDto })
   @ApiBadRequestResponse({
@@ -143,7 +143,7 @@ export class PronunciationController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Completa la sesión y suma los puntos',
-    description: `Se puede en cualquier momento; los ítems sin intentos dan 0. Puntos por ítem según su mejor calidad: ${pointsExcellent} por \`excellent\` y ${pointsGood} por \`good\`. Tope de ${dailyPointsCap} puntos de Pronunciar por día local del usuario: se otorga \`min(ganados, tope − otorgados hoy)\`. No toca la racha.`,
+    description: `Se puede en cualquier momento; los ítems sin intentos dan 0. Los puntos (${pointsExcellent} por \`excellent\` y ${pointsGood} por \`good\`, con tope de ${dailyPointsCap} por día local del usuario) ya se acreditaron en cada intento y no hay bono: completar cierra la sesión y evalúa los logros.`,
   })
   @ApiOkResponse({ type: PronunciationCompleteResultDto })
   @ApiBadRequestResponse(INVALID_ID)

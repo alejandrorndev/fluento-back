@@ -6,9 +6,12 @@ import {
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { gameConfig } from '../../common/game.config.js';
 import { AnswerStatsDto } from '../../gamification/dto/stats.dto.js';
+import { ProgressUpdateDto } from '../../progress-award/dto/progress-update.dto.js';
 import {
+  GRAMMAR_ATTEMPT_STATUSES,
   GRAMMAR_EXERCISE_TYPES,
   GRAMMAR_LESSON_STATUSES,
+  type GrammarAttemptStatus,
   type GrammarExerciseType,
   type GrammarLessonStatus,
 } from '../grammar.enums.js';
@@ -69,6 +72,16 @@ export class GrammarLessonSummaryDto {
     example: 10,
   })
   total: number;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description:
+      'Intento abierto (sin terminar) del usuario en esta lección, para continuarlo con `GET /grammar/attempts/{id}`; null si no hay.',
+    example: null,
+  })
+  openAttemptId: string | null;
 }
 
 /** Tabla de una lección: cada fila tiene tantas celdas como encabezados. */
@@ -209,12 +222,36 @@ export class GrammarAttemptDto {
   total: number;
 
   @ApiProperty({
+    enum: GRAMMAR_ATTEMPT_STATUSES,
+    description:
+      '`open`: se puede seguir respondiendo. `submitted`: ya se terminó.',
+    example: 'open',
+  })
+  status: GrammarAttemptStatus;
+
+  @ApiProperty({
     type: 'array',
     items: GRAMMAR_EXERCISE_SCHEMA,
     description:
-      'Ejercicios en el orden de la lección, sin respuestas. Hay que responderlos todos en un solo envío.',
+      'Ejercicios en el orden de la lección, sin respuestas. Se responden uno a uno con `POST /grammar/attempts/{id}/answers`.',
   })
   exercises: GrammarExerciseDto[];
+
+  @ApiProperty({
+    type: () => [GrammarExerciseResultDto],
+    description:
+      'Resultados de los ejercicios ya respondidos, en el orden del intento ([] en un intento nuevo). Para continuar: el siguiente es el primero de `exercises` que no está aquí.',
+  })
+  results: GrammarExerciseResultDto[];
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Puntos ya ganados en el intento: por acierto y, si ya se terminó, el bono.',
+    example: 15,
+  })
+  attemptPoints: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -256,6 +293,50 @@ export class GrammarExerciseResultDto {
   explanationEs: string | null;
 }
 
+/** Respuesta de `POST /grammar/attempts/:id/answers`. */
+export class GrammarAnswerResultDto {
+  @ApiProperty({
+    type: GrammarExerciseResultDto,
+    description:
+      'Corrección del ejercicio: si acertó, lo respondido, la respuesta correcta y la explicación.',
+  })
+  result: GrammarExerciseResultDto;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: `Puntos de esta respuesta: ${pointsPerCorrect} si acertó, 0 si no (ya sumados al total; igual a \`progress.pointsAwarded\`).`,
+    example: pointsPerCorrect,
+  })
+  pointsAwarded: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 1,
+    description: 'Ejercicios respondidos del intento, contando este.',
+    example: 3,
+  })
+  answered: number;
+
+  @ApiProperty({ type: 'integer', minimum: 1, example: 10 })
+  total: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Puntos ganados en el intento hasta ahora.',
+    example: 15,
+  })
+  attemptPoints: number;
+
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description:
+      'Progreso otorgado: puntos, racha y bono diario (en la primera respuesta del día, acierte o no) y logros.',
+  })
+  progress: ProgressUpdateDto;
+}
+
 /** Lección que se abrió al aprobar por primera vez. */
 export class GrammarUnlockedLessonDto {
   @ApiProperty({ example: 'articles' })
@@ -287,10 +368,18 @@ export class GrammarAttemptResultDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: `Puntos sumados al total del usuario: ${pointsPerCorrect} por acierto, más ${firstPassBonus} si es la primera vez que aprueba la lección.`,
-    example: 60,
+    description: `Puntos sumados al total en esta llamada (igual a \`progress.pointsAwarded\`): el bono de ${firstPassBonus} si es la primera vez que aprueba la lección y, si se enviaron respuestas en el cuerpo, ${pointsPerCorrect} por cada acierto de esas. Los aciertos ya respondidos con \`/answers\` no se vuelven a sumar.`,
+    example: firstPassBonus,
   })
   pointsAwarded: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: `Puntos del intento completo: ${pointsPerCorrect} por acierto más el bono, si lo hubo.`,
+    example: 60,
+  })
+  attemptPoints: number;
 
   @ApiProperty({
     description:
@@ -328,6 +417,13 @@ export class GrammarAttemptResultDto {
   stats: AnswerStatsDto;
   @ApiProperty(NEW_ACHIEVEMENTS_PROPERTY)
   newAchievements: AchievementDto[];
+
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description:
+      'Progreso otorgado al terminar (solo el bono; `stats` y `newAchievements` coinciden con él).',
+  })
+  progress: ProgressUpdateDto;
 }
 
 // ---------------------------------------------------------------------------

@@ -16,6 +16,7 @@ import type { Random } from '../src/study/exercise.rules.js';
 import { RANDOM } from '../src/study/random.js';
 import type { PlanItem } from '../src/study/session-plan.js';
 import type {
+  SurvivalAbandonResultDto,
   SurvivalAnswerResultDto,
   SurvivalRunDto,
   SurvivalStatusDto,
@@ -196,7 +197,7 @@ describe('Supervivencia (e2e)', () => {
     await dataSource.query(`DELETE FROM users WHERE id <> $1`, [userId]);
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1,
-         current_streak = 2, longest_streak = 4, last_study_on = '2026-12-09',
+         current_streak = 2, longest_streak = 4, last_study_on = '2026-12-10',
          best_survival_score = 0
        WHERE user_id = $1`,
       [userId],
@@ -306,7 +307,12 @@ describe('Supervivencia (e2e)', () => {
     expect(JSON.stringify(current)).not.toContain('wordId');
   });
 
-  it('una partida hasta perder: vidas, puntos al final y récord', async () => {
+  it('una partida hasta perder: vidas, puntos por acierto al instante, actividad y récord', async () => {
+    // La última actividad fue ayer: la primera respuesta mueve la racha.
+    await dataSource.query(
+      `UPDATE user_stats SET last_study_on = '2026-12-09' WHERE user_id = $1`,
+      [userId],
+    );
     await startWords(20, (i) => (i < 10 ? 2 : 3));
     const before = await userWordsSnapshot();
     const run = (await start().expect(201)).body as SurvivalRunDto;
@@ -331,14 +337,35 @@ describe('Supervivencia (e2e)', () => {
       [false, 1, 3],
       [false, 0, 3],
     ]);
-    // Nada se suma hasta que la partida termina.
+    // Cada acierto acredita 5 al instante; `pointsAwarded` es lo acreditado
+    // en la partida hasta ahora.
+    expect(results.map((r) => r.progress.pointsAwarded)).toEqual([
+      5, 0, 5, 0, 5, 0, 0, 0,
+    ]);
+    expect(results.map((r) => r.pointsAwarded)).toEqual([
+      5, 5, 10, 10, 15, 15, 15, 15,
+    ]);
+    // La primera respuesta del día da el bono diario y mueve la racha; las
+    // demás no.
+    expect(results[0].progress).toMatchObject({
+      dailyBonus: 30,
+      totalPoints: 35,
+      currentStreak: 3,
+      streakExtended: true,
+    });
+    expect(results[1].progress).toMatchObject({
+      pointsAwarded: 0,
+      dailyBonus: 0,
+      totalPoints: 35,
+      streakExtended: false,
+    });
     for (const result of results.slice(0, -1)) {
       expect(result).toMatchObject({
         finished: false,
         finishedReason: null,
-        pointsAwarded: 0,
         isNewRecord: false,
       });
+      expect(result.newAchievements).toEqual(result.progress.newAchievements);
       expect(result.nextExercise).not.toBeNull();
     }
     const last = results.at(-1)!;
@@ -357,13 +384,14 @@ describe('Supervivencia (e2e)', () => {
       'text',
     ]);
 
-    // Puntos con addPoints; la racha y el bono diario no se tocan.
+    // Terminar no vuelve a sumar los aciertos: 15 de la partida + 30 de bono diario.
+    expect(last.progress).toMatchObject({ pointsAwarded: 0, totalPoints: 45 });
     await expect(statsRow()).resolves.toEqual({
-      total_points: 15,
+      total_points: 45,
       game_level: 1,
-      current_streak: 2,
+      current_streak: 3,
       longest_streak: 4,
-      last_study_on: '2026-12-09',
+      last_study_on: '2026-12-10',
       best_survival_score: 3,
     });
     // El repaso espaciado no cambia.
@@ -420,7 +448,10 @@ describe('Supervivencia (e2e)', () => {
       score: 20,
       pointsAwarded: 100,
       isNewRecord: true,
+      progress: { pointsAwarded: 5, totalPoints: 100 },
     });
+    // El récord se registra antes de evaluar los logros.
+    expect(last!.newAchievements.map((a) => a.code)).toContain('survival-10');
     expect((await statsRow()).total_points).toBe(100);
   });
 
@@ -450,13 +481,14 @@ describe('Supervivencia (e2e)', () => {
     expect((await statsRow()).best_survival_score).toBe(2);
   });
 
-  it('abandonar termina la partida y otorga los puntos ganados', async () => {
+  it('abandonar termina la partida; los puntos ya acreditados se conservan y no se suman otra vez', async () => {
     await startWords(20);
     const run = (await start().expect(201)).body as SurvivalRunDto;
     await playSequence(run, [true, false, true]);
+    expect((await statsRow()).total_points).toBe(10);
 
     const abandoned = (await abandon(run.id).expect(200))
-      .body as SurvivalRunDto;
+      .body as SurvivalAbandonResultDto;
     expect(abandoned).toMatchObject({
       id: run.id,
       status: 'finished',
@@ -466,12 +498,21 @@ describe('Supervivencia (e2e)', () => {
       bestScore: 2,
       exercise: null,
       pointsAwarded: 10,
+      progress: {
+        pointsAwarded: 0,
+        dailyBonus: 0,
+        totalPoints: 10,
+        streakExtended: false,
+      },
     });
+    expect(abandoned.newAchievements).toEqual(
+      abandoned.progress.newAchievements,
+    );
     expect(await statsRow()).toMatchObject({
       total_points: 10,
       best_survival_score: 2,
       current_streak: 2,
-      last_study_on: '2026-12-09',
+      last_study_on: '2026-12-10',
     });
 
     const again = await abandon(run.id).expect(409);
@@ -585,5 +626,10 @@ describe('Supervivencia (e2e)', () => {
         'SurvivalCorrectAnswerDto',
       ]),
     );
+    const required = (name: string) =>
+      (document.components.schemas[name] as { required?: string[] }).required;
+    expect(required('SurvivalAnswerResultDto')).toContain('progress');
+    expect(required('SurvivalAbandonResultDto')).toContain('progress');
+    expect(required('SurvivalStatusDto')).toContain('openRunId');
   });
 });
