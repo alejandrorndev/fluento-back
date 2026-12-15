@@ -1,6 +1,7 @@
 # Plan de implementación, corte 14: Invitados
 
 Fecha: 2026-12-15
+Estado: **hecho** (2026-12-15), junto con el corte 15: back `56cb33e`, front `e5ce4aa`.
 Spec: `docs/specs/2026-12-15-fase-5-design.md`, "Modelo", "Sesiones y cookie", "Código de recuperación", "Resolución del usuario", "CSRF, Origin, CORS y límites", "API" (corte 14), "UX por pantalla" (todo salvo login, crear cuenta, aviso y la parte de registrado de Cuenta) y "El usuario fijo existente".
 
 ## Objetivo
@@ -166,3 +167,22 @@ Fluento deja de tener un solo usuario fijo. Quien abre la app escribe su nombre 
 9. Back: `pnpm lint && pnpm test && pnpm test:e2e && pnpm build` en verde. Front: `pnpm lint && pnpm format:check && pnpm test && pnpm build` en verde, sin el archivo de tipos provisional.
 
 ## Desviaciones al implementar
+
+Implementado en back `src/auth` (más `src/users` y `src/common/config`) y front `src/features/auth`, `src/app` y `src/shared/api`, en el mismo commit que el corte 15. Cambios respecto al spec y a este plan:
+
+- **Código de recuperación `palabra-palabra-palabra-NNNN`** (3 palabras y 4 dígitos, unos 37 bits), no `palabra-palabra-NN` (unos 22 bits). Viene de la revisión de seguridad: la recuperación no apunta a un usuario, así que basta acertar el código de cualquier invitado. Se genera con un token propio, `RECOVERY_RANDOM` (`crypto.randomInt`), no con el `RANDOM` del estudio. El índice sobre `recovery_code_hash` es único y parcial.
+- **Migración:** `1797010000000-Accounts` incluye también el cambio de `words_created_by_fkey` a `ON DELETE CASCADE` (ver el plan del corte 15). El `CHECK` se llama `users_registered_credentials_check`. Se registró en `migrations.ts` solo con la versión final.
+- **Límites de intentos** (`authConfig.rateLimits` en `src/auth/auth.config.ts`, `RateLimiter` y `RateLimitGuard`):
+  - por IP, con IPv6 agrupado por /64: `guest` 10 por hora, `recover` y `login` 5 cada 15 minutos, `defaultUserClaim` 10 por hora;
+  - tope global de 300 `POST /auth/recover` fallidos por hora, de todas las IP juntas;
+  - si el limitador llega a su máximo de claves, rechaza las nuevas con 429 en lugar de expulsar contadores vivos.
+- **Configuración:** `NODE_ENV` validado (`development`, `test` o `production`); `TRUST_PROXY_HOPS` (entero de 0 a 10, opcional) para `trust proxy`; con `NODE_ENV=production` están prohibidos `DEFAULT_USER_ID` y `AUTH_RATE_LIMIT_ENABLED=false`. `.env.test` lleva `AUTH_RATE_LIMIT_ENABLED=false`.
+- **`Origin`:** guard global `OriginGuard` (antes del `SessionGuard`) en lugar de `OriginCheckMiddleware`.
+- **`POST /auth/logout` es pública e idempotente:** sin sesión también responde 204.
+- **Regenerar el código** (`POST /me/recovery-code`, 201) cierra las demás sesiones del usuario; la actual sigue.
+- **`@UserAgent()`:** decorador de parámetro propio para leer el `User-Agent`. Con `@Headers('user-agent')` Swagger marcaba el header como obligatorio, y `gen:api` lo dejaba como requerido en los tipos del front.
+- **Archivos del back:** `token.ts` (token y SHA-256), `recovery-code.ts`, `recovery-words.ts`, `sessions.service.ts` (duraciones y renovación incluidas), `guests.service.ts`, `session-resolver.ts`, `session-cookie.ts`, `session.guard.ts`, `origin.guard.ts`, `rate-limiter.ts`, `rate-limit.guard.ts`, `client-ip.ts`, `auth.controller.ts` y `me-recovery-code.controller.ts`. No hay `auth.service.ts`, `session.rules.ts` ni `auth.errors.ts`.
+- **Archivos del front:** `AuthGate.tsx`, `AuthScreen.tsx`, `WelcomeScreen.tsx`, `RecoveryCodeScreen.tsx` y `RecoveryCode.tsx`, `RecoverScreen.tsx`, `LogoutButton.tsx` y `session.ts`. Los tipos de `api-types.ts` salen del Swagger generado; no quedó ningún tipo provisional.
+- **Cerrar sesión en el front:** `endSession` borra todas las consultas salvo `['me']` y la deja en `null`, en lugar de `queryClient.clear()`. El botón está en la hoja "Más", en el pie del menú lateral expandido (≥1024 px) y en Ajustes; en la barra de íconos (640 a 1023 px) solo en Ajustes.
+- **Textos:** "Tu código de recuperación" (en lugar de "Guarda tu código") y "Ese código no es válido" para un código inválido.
+- **Pruebas:** e2e nuevas `test/auth.e2e-spec.ts`, `test/auth-security.e2e-spec.ts` (endurecimiento) y `test/isolation.e2e-spec.ts`. Una segunda llamada a `createTestApp` en el mismo archivo falla (la primera deja `DATABASE_URL` apuntando a la base de pruebas), así que la de aislamiento usa `anotherTestApp()`. Totales al cerrar la fase en el plan del corte 15.

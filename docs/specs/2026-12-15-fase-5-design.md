@@ -2,6 +2,8 @@
 
 Fecha: 2026-12-15
 
+**Estado: hecha** (2026-12-15). Back `56cb33e`, front `e5ce4aa`. Lo que cambió al implementar está en "Desviaciones al implementar", al final.
+
 Diseño aprobado por el usuario el 2026-12-15. Decisiones de partida:
 - El registro es **opcional**. Se entra como **invitado con nombre**, y un **código de recuperación** permite volver a esa cuenta en otro navegador.
 - Las sesiones van en una **cookie `httpOnly`**, no en un token que maneje el front.
@@ -456,3 +458,64 @@ Nada nuevo: el aviso para invitados se decide con `GET /me` (`kind`).
 | Migración registrada a medias aplicada por el back del usuario en modo watch (pasó en la fase 4) | Probar up/down en `fluento-db-test` con rollback y registrar solo la versión final |
 | `words_created_by_fkey` con `SET NULL` deja palabras huérfanas al borrar un usuario | Migración `DeleteUserCascade` en el corte 15 y e2e de borrado completo |
 | Fijación o robo de sesión | Token aleatorio de 32 bytes, solo su hash en la base, `httpOnly`, rotación al registrarse, cerrar sesión en todos los dispositivos |
+
+---
+
+## Desviaciones al implementar
+
+La fase quedó hecha en back `56cb33e` y front `e5ce4aa`. Cambios respecto a esta spec (el detalle por corte está en los planes `2026-12-15-corte-14-invitados.md` y `2026-12-15-corte-15-cuentas.md`):
+
+### Código de recuperación
+
+- **Formato `palabra-palabra-palabra-NNNN`** (3 palabras y 4 dígitos, por ejemplo `luna-tigre-sol-4721`), no `palabra-palabra-NN`. Son 256³ × 10⁴ ≈ 1,7 × 10¹¹ combinaciones (unos 37 bits) frente a los ≈ 6,5 millones (unos 22 bits) del diseño. Lo pidió la revisión de seguridad: la recuperación **no apunta a un usuario** (cualquier invitado puede coincidir), así que el atacante no necesita adivinar un código concreto sino uno cualquiera, y 22 bits no bastaban aunque hubiera límite de intentos.
+- El azar sale de un token propio, **`RECOVERY_RANDOM`** (`crypto.randomInt`), y no del `RANDOM` del estudio: el código es una credencial.
+- El índice sobre `recovery_code_hash` es **único y parcial** (`users_recovery_code_hash_key`, `WHERE recovery_code_hash IS NOT NULL`).
+- `POST /auth/recover` acepta hasta 100 caracteres (no 60).
+- **Regenerar el código cierra las demás sesiones** del usuario (la actual sigue): quien entró con el código viejo deja de estar dentro.
+
+### Modelo y migración
+
+- **Una sola migración**, `1797010000000-Accounts`. El cambio de `words_created_by_fkey` a `ON DELETE CASCADE` va dentro de ella; no existe `1797020000000-DeleteUserCascade`.
+- El `CHECK` se llama `users_registered_credentials_check` y solo exige que un registrado tenga correo y contraseña; las demás invariantes (invitado sin correo, registrado sin código) las cuida el servicio.
+
+### Endurecimiento de seguridad
+
+Lo agregó la revisión de seguridad hecha antes del commit:
+
+- **Límite por IP con IPv6 agrupado por /64**: un atacante con un bloque IPv6 no tiene una IP nueva por intento.
+- **El limitador no expulsa contadores vivos**: si llega al máximo de claves (50 000), rechaza las claves nuevas con 429 en lugar de borrar las existentes (que dejaría reiniciar el contador inundándolo).
+- **Tope global de códigos fallidos**: 300 `POST /auth/recover` fallidos por hora, sumando todas las IP. Frena una búsqueda distribuida del espacio de códigos.
+- **Límites por usuario**: `passwordCheck` (5 cada 15 minutos) en `PATCH /me/email`, `PATCH /me/password` y `DELETE /me`; `register` (5 por hora) por usuario y también por IP.
+- **`POST /auth/default-user/claim`**: 10 por hora por IP.
+- **`TRUST_PROXY_HOPS`** (entero de 0 a 10, opcional): saltos de proxy de confianza para `req.ip`. Solo un entero; `true` confiaría en cualquier `X-Forwarded-For`.
+- **Producción**: con `NODE_ENV=production` están prohibidos `DEFAULT_USER_ID` y `AUTH_RATE_LIMIT_ENABLED=false` (la app no arranca). `NODE_ENV` se valida (`development`, `test` o `production`).
+- **Tope absoluto de 180 días** para las sesiones de registrado, aunque se sigan usando (la de invitado sigue con 365 días deslizantes y sin tope).
+- **El registro destruye todas las sesiones** del usuario (no solo la de la cookie) y crea una nueva de registrado.
+- **El registro comprueba el correo antes de calcular el hash**, para no gastar argon2 en un correo ya tomado.
+- La comprobación de `Origin` es un guard global (`OriginGuard`, antes del `SessionGuard`), no un middleware. El comportamiento es el de la spec.
+
+### API
+
+- **`POST /auth/login`** responde `AuthUserDto` (`{ user }`); no hay un `LoginResponseDto` aparte.
+- **Códigos de estado**: `POST /auth/guest` 201; `POST /auth/recover` y `POST /auth/default-user/claim` 200; `POST /auth/logout` 204; `POST /auth/register` **201** `{ user, newAchievements }` (no 200); `PATCH /me/password` 204; `DELETE /me` 204; `POST /me/recovery-code` 201.
+- **`POST /auth/logout` es pública e idempotente**: sin sesión también responde 204 (no 401).
+- **`PATCH /me`**: el nombre va de 2 a 30 caracteres, como en la spec.
+- **`@UserAgent()`**: un decorador de parámetro propio lee el `User-Agent`. Con `@Headers('user-agent')`, Swagger marcaba el header como obligatorio y `gen:api` lo exigía en los tipos del front.
+
+### Front
+
+- **Crear cuenta es una página**, `/account/create`, no un diálogo. `/login` va fuera del `AuthGate`.
+- **`endSession`** borra todas las consultas salvo `['me']`, y deja `['me']` en `null` para que el `AuthGate` vuelva a la Bienvenida. No usa `queryClient.clear()`: conservar la consulta `['me']` es lo que avisa al `AuthGate` del cambio.
+- **Cerrar sesión** está en la hoja "Más", en el pie del menú lateral expandido (≥1024 px) y en Ajustes. En la barra de íconos (640 a 1023 px) solo está en Ajustes.
+- **El aviso para invitados** guarda en `localStorage` la fecha hasta la que queda oculto, con la clave `fluento.guestBanner.dismissedUntil` (no `fluento.guestNudgeDismissedAt`).
+- **Textos** algo distintos, por ejemplo "Tu código de recuperación" (en lugar de "Guarda tu código") y "Ese código no es válido" (en lugar de "No encontramos ese código…").
+
+### Pruebas
+
+- Back: 757 unitarias y 418 e2e en 19 suites, con las nuevas `auth`, `auth-security`, `accounts` e `isolation`.
+- Front: 579 pruebas en 64 suites.
+
+### Pendientes conocidos
+
+- `test/setup-e2e.ts`: una segunda llamada a `createTestApp` en el mismo archivo falla, porque la primera deja `DATABASE_URL` apuntando a la base de pruebas y la comprobación de seguridad la confunde con la de desarrollo. `test/isolation.e2e-spec.ts` lo esquiva con `anotherTestApp()`.
+- El menú lateral no tiene desplazamiento: con 800 px de alto no se ve completo.

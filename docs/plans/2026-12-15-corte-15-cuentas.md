@@ -1,6 +1,7 @@
 # Plan de implementación, corte 15: Cuentas
 
 Fecha: 2026-12-15
+Estado: **hecho** (2026-12-15), junto con el corte 14: back `56cb33e`, front `e5ce4aa`.
 Spec: `docs/specs/2026-12-15-fase-5-design.md`, "Borrado en cascada", "API" (corte 15), "Logro `account-created`" y "UX por pantalla" (login, crear cuenta, aviso para invitados y Perfil → Cuenta). Se apoya en el corte 14: `2026-12-15-corte-14-invitados.md` (migración, sesiones, guard y Bienvenida).
 
 ## Objetivo
@@ -134,3 +135,29 @@ Un invitado puede crear una cuenta con correo y contraseña sin perder su progre
 9. Back: `pnpm lint && pnpm test && pnpm test:e2e && pnpm build` en verde. Front: `pnpm lint && pnpm format:check && pnpm test && pnpm build` en verde, sin el archivo de tipos provisional.
 
 ## Desviaciones al implementar
+
+Implementado en back `src/auth` (`account.controller.ts`, `account.service.ts`, `password-hasher.ts`, `account-achievements.ts`) y `src/users`, y en front `src/features/account` y `src/features/dashboard`, en el mismo commit que el corte 14. Cambios respecto al spec y a este plan:
+
+- **Sin migración `DeleteUserCascade`:** el cambio de `words_created_by_fkey` a `ON DELETE CASCADE` quedó dentro de `1797010000000-Accounts`, que todavía no estaba registrada. La e2e de `DELETE /me` comprueba que no queda ninguna fila del usuario.
+- **Contraseñas** en `src/auth/password-hasher.ts` (argon2id), no `password.ts`.
+- **Códigos de estado y respuestas:**
+  - `POST /auth/register` responde **201** `{ user, newAchievements }` (no 200);
+  - `POST /auth/login` responde 200 con `AuthUserDto` (`{ user }`); no hay un `LoginResponseDto` aparte;
+  - `PATCH /me/password` y `DELETE /me` responden 204; `POST /auth/logout-all` también.
+- **`PATCH /me`:** `name` de 2 a 30 caracteres (recortado) y `cefrLevel`, los dos opcionales, con al menos uno.
+- **Endurecimiento** (revisión de seguridad):
+  - `passwordCheck`, 5 cada 15 minutos **por usuario**, en `PATCH /me/email`, `PATCH /me/password` y `DELETE /me`;
+  - `register`, 5 por hora por usuario y también por IP;
+  - el registro comprueba que el correo esté libre **antes** de calcular el hash (no gasta argon2 en un correo tomado);
+  - el registro destruye **todas** las sesiones del usuario, no solo la de la cookie, y crea una nueva de registrado;
+  - las sesiones de registrado tienen un **tope absoluto de 180 días** desde que se crearon, aunque se renueven.
+- **Crear cuenta es una página**, `/account/create` (`CreateAccountPage` y `CreateAccountForm`), no un diálogo. El login es la página `/login` (`LoginPage`), fuera del `AuthGate`.
+- **Aviso para invitados:** `GuestBanner.tsx` (no `GuestNudgeCard.tsx`). "Ahora no" guarda la fecha hasta la que queda oculto en `fluento.guestBanner.dismissedUntil` (no `fluento.guestNudgeDismissedAt`).
+- **Sección Cuenta:** `AccountSection.tsx`, con `NameEditor`, `ChangeEmailDialog`, `ChangePasswordDialog`, `RegenerateCodeDialog`, `LogoutAllDialog` y `DeleteAccountDialog`.
+- **Después de cerrar todas o borrar la cuenta:** `endSession` (borra todo salvo `['me']`, que queda en `null`) en lugar de `queryClient.clear()`.
+- **Pruebas:**
+  - back: 757 unitarias y 418 e2e en 19 suites, con las nuevas `auth`, `auth-security`, `accounts` e `isolation`;
+  - front: 579 pruebas en 64 suites.
+- **Pendientes:**
+  - `test/setup-e2e.ts`: una segunda llamada a `createTestApp` en el mismo archivo falla porque la primera deja `DATABASE_URL` apuntando a la base de pruebas (`isolation` lo esquiva con `anotherTestApp()`);
+  - el menú lateral no tiene desplazamiento: con 800 px de alto no se ve completo.
