@@ -53,10 +53,11 @@ Este repositorio contiene la API (NestJS), las migraciones, el contenido precarg
 | 2    | Más asignaturas sin IA: Supervivencia, palabras propias, Gramática, logros                                                          | ✅ Hecha                                                  |
 | 3    | Diálogos e historias guionados: conversaciones con personajes e historias con decisiones, sin IA                                    | ✅ Hecha ([spec](docs/specs/2026-12-15-fase-3-design.md)) |
 | 4    | Voz: listening y pronunciación                                                                                                      | ✅ Hecha ([spec](docs/specs/2026-12-15-fase-4-design.md)) |
-| 5    | Producto: registro, login, varios usuarios, despliegue                                                                              | Pendiente                                                 |
-| 6    | Capa de IA: corrección de redacción, ejercicios según errores, prueba de ubicación, modo libre en diálogos, generación de historias | Pendiente                                                 |
+| 5    | Usuarios: registro opcional, invitado con nombre y código de recuperación, cuenta con correo y contraseña                           | En curso ([spec](docs/specs/2026-12-15-fase-5-design.md)) |
+| 6    | Despliegue: Vercel, Render y Neon, restablecer la contraseña por correo, CI                                                         | Pendiente                                                 |
+| 7    | Capa de IA: corrección de redacción, ejercicios según errores, prueba de ubicación, modo libre en diálogos, generación de historias | Pendiente                                                 |
 
-Detalle en [`docs/specs/2026-12-10-vision-general.md`](docs/specs/2026-12-10-vision-general.md); el diseño de la fase 2, en [`docs/specs/2026-12-10-fase-2-design.md`](docs/specs/2026-12-10-fase-2-design.md), el de la fase 3, en [`docs/specs/2026-12-15-fase-3-design.md`](docs/specs/2026-12-15-fase-3-design.md), y el de la fase 4, en [`docs/specs/2026-12-15-fase-4-design.md`](docs/specs/2026-12-15-fase-4-design.md). La IA quedó para la última fase (cambio del 2026-12-15).
+Detalle en [`docs/specs/2026-12-10-vision-general.md`](docs/specs/2026-12-10-vision-general.md); el diseño de la fase 2, en [`docs/specs/2026-12-10-fase-2-design.md`](docs/specs/2026-12-10-fase-2-design.md), el de la fase 3, en [`docs/specs/2026-12-15-fase-3-design.md`](docs/specs/2026-12-15-fase-3-design.md), el de la fase 4, en [`docs/specs/2026-12-15-fase-4-design.md`](docs/specs/2026-12-15-fase-4-design.md), y el de la fase 5, en [`docs/specs/2026-12-15-fase-5-design.md`](docs/specs/2026-12-15-fase-5-design.md). La IA quedó para la última fase, y el antiguo "Producto" se dividió en Usuarios (fase 5) y Despliegue (fase 6) (cambios del 2026-12-15).
 
 ## Stack
 
