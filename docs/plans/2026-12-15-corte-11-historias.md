@@ -165,3 +165,14 @@ El usuario lee relatos cortos en inglés, toca las palabras marcadas para ver su
 6. Recargar a mitad de la lectura la retoma.
 7. Capturas sin desplazamiento horizontal de 320 a 1920 px, en claro y oscuro.
 8. Back: `pnpm lint && pnpm test && pnpm test:e2e && pnpm build` en verde. Front: `pnpm lint && pnpm format:check && pnpm test && pnpm build` en verde, sin el archivo de tipos provisional.
+
+## Desviaciones al implementar
+
+Implementado en back `11e3366` y front `4b2a0f0`. Cambios respecto al spec y a este plan:
+
+- `story_runs.answer_option_id` (nullable) reemplaza al booleano `answered`, para volver a mostrar la respuesta al retomar.
+- Endpoint extra `POST /story-runs/:id/abandon`.
+- `StoryRunDto` agrega `answer`, `correctAnswers` y `questions`.
+- El resumen de la lectura agrega `points`.
+- Los finales descubiertos se ordenan por `found_at`.
+- `dashboard.stories.next` es `{slug, title}`.

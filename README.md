@@ -35,19 +35,21 @@ Este repositorio contiene la API (NestJS), las migraciones, el contenido precarg
 - **Supervivencia:** se desbloquea con 20 palabras empezadas. Partida con 5 vidas y ejercicios al azar, sin repetir, de las palabras ya empezadas; cada error quita una vida. 5 puntos por acierto (se suman al terminar) y récord de la mejor partida. No toca el repaso espaciado. Una sola partida abierta a la vez, que se puede abandonar.
 - **Palabras propias:** el usuario agrega, edita y borra sus palabras (hasta 500), que van al tema "Mis palabras", solo las ve él y entran al estudio antes que las palabras nuevas del seed. Si no tienen ejemplo, el ejercicio de escritura pide escribir la palabra a partir de su significado.
 - **Gramática:** 12 lecciones de A1 a B1 (`content/grammar/`), cada una con explicación en español, tabla opcional, ejemplos y 10 ejercicios de opción múltiple (`choice`) y de ordenar palabras (`order`). Se aprueba con 70 % de aciertos o más, y aprobar una lección desbloquea la siguiente. 5 puntos por acierto en cada intento, más 20 la primera vez que se aprueba.
-- **Logros:** 20 logros (sesiones, palabras empezadas y dominadas, racha, nivel, Supervivencia, palabras propias, gramática, tema completo). Se evalúan al completar una sesión, terminar una partida de Supervivencia, enviar un intento de gramática y crear una palabra propia; esas respuestas traen `newAchievements`. `GET /achievements` desbloquea también los que el usuario ya merecía (retroactivos). Los logros no dan puntos.
+- **Diálogos:** 12 conversaciones guionadas de A1 a B2 (`content/dialogues/`), con ramas. En cada turno hay 3 opciones barajadas: la mejor da 5 puntos, la aceptable 2 y la no adecuada 0; la calidad y el feedback llegan tras elegir. Los puntos se suman al terminar, más 10 la primera vez que se completa el diálogo, y cada diálogo guarda sus estrellas (1–3). Una sola partida abierta por diálogo, que se puede abandonar.
+- **Historias:** 6 relatos de A1 a B1 (`content/stories/`) con 24 finales en total. El glosario se marca en el texto con `{{palabra|traducción|tipo}}` y permite agregar la palabra a "Mis palabras". Una pregunta de comprensión desbloquea cada decisión, y la respuesta correcta no se envía antes de responder. Al llegar a un final se suman 5 puntos por acierto y 10 si el final es nuevo. Una sola lectura abierta por historia, que se puede abandonar.
+- **Logros:** 26 logros (sesiones, palabras empezadas y dominadas, racha, nivel, Supervivencia, palabras propias, gramática, tema completo, diálogos e historias). Se evalúan al completar una sesión, terminar una partida de Supervivencia, enviar un intento de gramática, crear una palabra propia, terminar un diálogo y llegar al final de una historia; esas respuestas traen `newAchievements`. `GET /achievements` desbloquea también los que el usuario ya merecía (retroactivos). Los logros no dan puntos.
 
 ## Hoja de ruta
 
-| Fase | Qué se construye                                                                                                                    | Estado                                                       |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| 0    | Cimientos: repositorios, base de datos, migraciones, pruebas, usuario fijo                                                          | ✅ Hecha                                                     |
-| 1    | Núcleo de aprendizaje: vocabulario, repaso espaciado, puntos, nivel, racha, panel                                                   | ✅ Hecha                                                     |
-| 2    | Más asignaturas sin IA: Supervivencia, palabras propias, Gramática, logros                                                          | ✅ Hecha                                                     |
-| 3    | Diálogos e historias guionados: conversaciones con personajes e historias con decisiones, sin IA                                    | 🚧 En curso ([spec](docs/specs/2026-12-15-fase-3-design.md)) |
-| 4    | Voz: listening y pronunciación                                                                                                      | Pendiente                                                    |
-| 5    | Producto: registro, login, varios usuarios, despliegue                                                                              | Pendiente                                                    |
-| 6    | Capa de IA: corrección de redacción, ejercicios según errores, prueba de ubicación, modo libre en diálogos, generación de historias | Pendiente                                                    |
+| Fase | Qué se construye                                                                                                                    | Estado                                                    |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 0    | Cimientos: repositorios, base de datos, migraciones, pruebas, usuario fijo                                                          | ✅ Hecha                                                  |
+| 1    | Núcleo de aprendizaje: vocabulario, repaso espaciado, puntos, nivel, racha, panel                                                   | ✅ Hecha                                                  |
+| 2    | Más asignaturas sin IA: Supervivencia, palabras propias, Gramática, logros                                                          | ✅ Hecha                                                  |
+| 3    | Diálogos e historias guionados: conversaciones con personajes e historias con decisiones, sin IA                                    | ✅ Hecha ([spec](docs/specs/2026-12-15-fase-3-design.md)) |
+| 4    | Voz: listening y pronunciación                                                                                                      | Pendiente                                                 |
+| 5    | Producto: registro, login, varios usuarios, despliegue                                                                              | Pendiente                                                 |
+| 6    | Capa de IA: corrección de redacción, ejercicios según errores, prueba de ubicación, modo libre en diálogos, generación de historias | Pendiente                                                 |
 
 Detalle en [`docs/specs/2026-12-10-vision-general.md`](docs/specs/2026-12-10-vision-general.md); el diseño de la fase 2, en [`docs/specs/2026-12-10-fase-2-design.md`](docs/specs/2026-12-10-fase-2-design.md), y el de la fase 3, en [`docs/specs/2026-12-15-fase-3-design.md`](docs/specs/2026-12-15-fase-3-design.md). La IA quedó para la última fase (cambio del 2026-12-15).
 
@@ -112,7 +114,7 @@ El contrato entre ambos es el documento OpenAPI que publica esta API; el front g
 
    Con `DB_MIGRATIONS_RUN=true` en `.env` no hace falta: la app las aplica al arrancar.
 
-4. Cargar el contenido inicial (12 temas y 420 palabras de `content/seed/`, 12 lecciones de gramática de `content/grammar/`) y crear el usuario de `DEFAULT_USER_ID`:
+4. Cargar el contenido inicial (12 temas y 420 palabras de `content/seed/`, 12 lecciones de gramática de `content/grammar/`, 12 diálogos de `content/dialogues/` y 6 historias de `content/stories/`) y crear el usuario de `DEFAULT_USER_ID`:
 
    ```bash
    pnpm seed
@@ -152,6 +154,10 @@ Todas las rutas llevan el prefijo `/api/v1`; Swagger documenta cada cuerpo, resp
 | `survival-runs`  | `POST /survival-runs`, `GET /survival-runs/:id`, `POST /survival-runs/:id/answers`, `POST /survival-runs/:id/abandon`      | Empezar (o retomar la abierta) una partida, responder y abandonarla                                                    |
 | `grammar`        | `GET /grammar/lessons`, `GET /grammar/lessons/:slug`                                                                       | Camino de lecciones con su estado (`locked`, `available`, `passed`) y una lección con su explicación, tabla y ejemplos |
 | `grammar`        | `POST /grammar/lessons/:slug/attempts`, `POST /grammar/attempts/:id/submit`                                                | Empezar un intento (ejercicios sin respuestas, con ids opacos) y enviarlo para corregirlo                              |
+| `dialogues`      | `GET /dialogues`, `GET /dialogues/:slug`, `POST /dialogues/:slug/runs`                                                     | Diálogos con estrellas y estado, un diálogo y empezar (o retomar la abierta) una partida                               |
+| `dialogue-runs`  | `GET /dialogue-runs/:id`, `POST /dialogue-runs/:id/choices`, `POST /dialogue-runs/:id/abandon`                             | Ver la partida, elegir una opción del turno y abandonarla                                                              |
+| `stories`        | `GET /stories`, `GET /stories/:slug`, `POST /stories/:slug/runs`                                                           | Historias con sus finales descubiertos, una historia y empezar (o retomar la abierta) una lectura                      |
+| `story-runs`     | `GET /story-runs/:id`, `POST /story-runs/:id/answer`, `POST /story-runs/:id/decide`, `POST /story-runs/:id/abandon`        | Ver la lectura, responder la pregunta, tomar la decisión y abandonarla                                                 |
 | `achievements`   | `GET /achievements`                                                                                                        | Catálogo de logros con el estado y el avance del usuario; antes desbloquea los retroactivos                            |
 | `me`             | `PATCH /me`                                                                                                                | Elegir el nivel de inglés del usuario                                                                                  |
 | `me/stats`       | `GET /me/stats`                                                                                                            | Puntos, nivel de juego y racha                                                                                         |
@@ -159,13 +165,15 @@ Todas las rutas llevan el prefijo `/api/v1`; Swagger documenta cada cuerpo, resp
 
 ### Logros en las respuestas
 
-Las acciones que pueden desbloquear logros agregan `newAchievements` (los desbloqueados en esa acción, vacío si ninguno): `POST /study-sessions/:id/complete`, `POST /survival-runs/:id/answers`, `POST /survival-runs/:id/abandon`, `POST /grammar/attempts/:id/submit` y `POST /my-words`.
+Las acciones que pueden desbloquear logros agregan `newAchievements` (los desbloqueados en esa acción, vacío si ninguno): `POST /study-sessions/:id/complete`, `POST /survival-runs/:id/answers`, `POST /survival-runs/:id/abandon`, `POST /grammar/attempts/:id/submit`, `POST /my-words`, `POST /dialogue-runs/:id/choices` (en el turno que termina el diálogo) y `POST /story-runs/:id/decide` (en la decisión que llega a un final).
 
 ### Panel
 
 `GET /dashboard` devuelve los bloques `user`, `stats` (lo mismo que `GET /me/stats`), `today`, `vocabulary`, y además:
 
 - `grammar`: `{ nextLesson, passed, total }`. `nextLesson` (`slug`, `title`, `cefrLevel`, `order`) es la primera lección disponible sin aprobar; `null` si las aprobó todas o no hay lecciones.
+- `dialogues`: `{ next, completed, total }`. `next` (`slug`, `title`, `cefrLevel`) es el siguiente diálogo para jugar; `null` si no hay.
+- `stories`: `{ endingsFound, endingsTotal, next }`. `next` es `{ slug, title }` de la siguiente historia; `null` si no hay.
 - `achievements`: `{ unlocked, total }`. Solo lee: no evalúa ni desbloquea logros.
 
 ### Formato de error
@@ -202,7 +210,7 @@ Todos los errores tienen la misma forma `{ statusCode, code, message, details? }
 | `pnpm migration:run`               | Compila y aplica las migraciones pendientes en `DATABASE_URL`                                                                                                                                                                                                                               |
 | `pnpm migration:revert`            | Compila y revierte la última migración aplicada                                                                                                                                                                                                                                             |
 | `pnpm migration:show`              | Compila y lista las migraciones indicando cuáles están aplicadas                                                                                                                                                                                                                            |
-| `pnpm seed`                        | Compila y carga en `DATABASE_URL` el contenido de `content/seed/` (u otra carpeta con `--dir <carpeta>`), las lecciones de `content/grammar/` (u otra carpeta con `--grammar-dir <carpeta>`) y el usuario fijo con sus estadísticas; es idempotente y exige no tener migraciones pendientes |
+| `pnpm seed`                        | Compila y carga en `DATABASE_URL` el vocabulario, la gramática, los diálogos y las historias de `content/` (u otras carpetas: `--dir`, `--grammar-dir`, `--dialogues-dir` o `--stories-dir`) y el usuario fijo con sus estadísticas; es idempotente y exige no tener migraciones pendientes |
 | `pnpm deploy`                      | `nest deploy`, incluido por el generador de Nest (sin uso en el entorno local)                                                                                                                                                                                                              |
 
 ## Estructura del proyecto
@@ -211,6 +219,8 @@ Todos los errores tienen la misma forma `{ statusCode, code, message, details? }
 content/
   seed/             vocabulario precargado: un JSON por tema
   grammar/          lecciones de gramática: un JSON por lección (NN-slug.json)
+  dialogues/        diálogos guionados: un JSON por diálogo (NN-slug.json)
+  stories/          historias con decisiones: un JSON por historia (NN-slug.json)
 docs/
   specs/            visión general y diseño de cada fase
   plans/            planes de implementación por corte y ajustes
@@ -225,11 +235,13 @@ src/
   migrations/       migraciones versionadas
   health/           salud de la API y la base
   users/            usuario actual (@CurrentUser) y elección de nivel
-  content/          temas, palabras, palabras propias y validación del contenido
+  content/          temas, palabras, palabras propias, validación del contenido y de los grafos (graph-validation.ts)
   review/           repaso espaciado (cajas de Leitner)
   study/            sesiones de estudio: armado, ejercicios y calificación
   survival/         modo Supervivencia: partidas, vidas y récord
   grammar/          lecciones, intentos y desbloqueo; validación y seed de la gramática
+  dialogues/        diálogos: partidas, opciones, estrellas; validación y seed
+  stories/          historias: lecturas, preguntas, decisiones y finales; validación y seed
   achievements/     catálogo de logros (en código) y su evaluación
   gamification/     puntos, nivel de juego y racha
   progress/         consultas del panel
