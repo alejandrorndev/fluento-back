@@ -210,7 +210,7 @@ Relatos cortos en inglés con vocabulario explicado, preguntas de comprensión y
   "start": "s1",
   "nodes": {
     "s1": {
-      "paragraphsEn": ["Ana gets on the {{train|tren}} at 8 a.m. She has a big {{presentation|presentación}} today."],
+      "paragraphsEn": ["Ana gets on the {{train|tren|noun}} at 8 a.m. She has a big {{presentation|presentación|noun}} today."],
       "question": {
         "promptEn": "Why is today important for Ana?",
         "options": ["She has a presentation", "It is her birthday", "She is on vacation", "She starts a new job"],
@@ -233,7 +233,7 @@ Relatos cortos en inglés con vocabulario explicado, preguntas de comprensión y
 }
 ```
 
-- **Los párrafos** marcan el vocabulario con `{{palabra|traducción}}`.
+- **Los párrafos** marcan el vocabulario con `{{palabra|traducción|tipo}}`. `tipo` es uno de `noun`, `verb`, `adjective`, `adverb` o `phrase` (los de `PARTS_OF_SPEECH`); `phrase` se usa para expresiones de varias palabras. El tipo hace falta para "Agregar a mis palabras", que crea una palabra propia.
 - **Cada nodo que no es final** tiene `paragraphsEn` (1 a 3 párrafos), una `question` opcional (4 opciones, `answer` entre ellas y `explanationEs`) y una `decision` (2 o 3 opciones con `textEn` y `next`).
 - **Los nodos finales** tienen `paragraphsEn` y un `ending` con `id` (único en la historia), `titleEs` y `type`. `type` puede ser `good`, `neutral` o `bad`.
 
@@ -241,7 +241,7 @@ Relatos cortos en inglés con vocabulario explicado, preguntas de comprensión y
 - todo lo que valida el seed de diálogos;
 - que cada historia tenga **entre 2 y 4 finales**;
 - que cada camino tenga **entre 3 y 6 decisiones** y **al menos 2 preguntas**;
-- que los marcadores `{{a|b}}` estén bien formados.
+- que los marcadores `{{a|b|tipo}}` estén bien formados y que `tipo` sea válido.
 
 **Catálogo inicial: 6 historias.** Son 2 A1, 2 A2 y 2 B1, con temas de trabajo en tecnología y de la vida diaria.
 
@@ -256,7 +256,7 @@ Relatos cortos en inglés con vocabulario explicado, preguntas de comprensión y
   - +10 por cada **final nuevo** descubierto.
   - Releer y llegar a un final ya visto no da bono.
 - **Progreso** (`user_story_endings`): un registro por usuario, historia y final, con la fecha. Así se ve "Finales descubiertos 1/3".
-- **Glosario:** al tocar una palabra marcada se ve su traducción. Desde ahí, el botón **"Agregar a mis palabras"** usa el `POST /my-words` existente. Si responde `WORD_ALREADY_EXISTS`, muestra "Ya está en tu vocabulario".
+- **Glosario:** al tocar una palabra marcada se ve su traducción. Desde ahí, el botón **"Agregar a mis palabras"** usa el `POST /my-words` existente, con `term`, `meaningEs` y `partOfSpeech` tomados del marcador. Si responde `WORD_ALREADY_EXISTS`, muestra "Ya está en tu vocabulario".
 - Los valores van en `gameConfig.stories`: `{ pointsPerCorrect: 5, newEndingBonus: 10 }`.
 
 ### API (`/api/v1`)
@@ -269,7 +269,7 @@ Relatos cortos en inglés con vocabulario explicado, preguntas de comprensión y
 - **`POST /stories/:slug/runs`**
   - Responde 201 con `StoryRunDto { id, storySlug, status, node: StoryNodeDto }`.
   - `StoryNodeDto`:
-    - `nodeId` y `paragraphsEn`, que van crudos con `{{a|b}}` para que el front los resalte.
+    - `nodeId` y `paragraphsEn`, que van crudos con `{{a|b|tipo}}` para que el front los resalte.
     - `question`: `{ promptEn, options: [{id, text}] } | null`.
     - `decision`: `{ promptEn, options: [{ id, textEn }] } | null`.
     - `ending`: `{ id, titleEs, type } | null`.
