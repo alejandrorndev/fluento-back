@@ -158,4 +158,17 @@ El usuario escucha un modelo, lo dice en voz alta y recibe un puntaje palabra po
 
 ## Desviaciones al implementar
 
-Se completa al cerrar el corte.
+Implementado en back `src/pronunciation` y `src/common/speech/score.ts`, y en front `src/features/pronunciation`, `src/shared/speech/score.ts` y los diálogos. Cambios respecto al spec y a este plan:
+
+- **Error nuevo** `PRONUNCIATION_NO_CONTENT` (409): `POST /pronunciation/sessions` sin ningún contenido. Con contenido escaso, la sesión puede tener menos de 8 ítems: completa con el nivel inferior (y los de más abajo) y, como último recurso, con los superiores.
+- **Normalización duplicada:** `score.ts` tiene su propia normalización y Escuchar sigue usando `normalizeListeningText` (`src/listening/listening.rules.ts`). Hay que unirlas más adelante.
+- **Migración:** `pronunciation_sessions` agrega un índice único parcial `pronunciation_sessions_user_id_active_key` (una sola sesión activa), además de los índices `user_id` + `status` y `user_id` + `completed_on`.
+- **Campos extra en los DTO**, que no rompen el contrato:
+  - `PronunciationItemDto` agrega `bestWords` (las palabras marcadas del mejor intento, para retomar).
+  - `PronunciationAttemptResultDto` agrega `itemId` y `bestScore`.
+  - En el resumen, `skipped` cuenta los ítems sin ningún intento; un ítem saltado después de intentar cuenta por su mejor calidad.
+- **El tope diario** se cuenta por el día local del usuario (`CLOCK` + `users.timezone`).
+- **Resumen al recargar:** el back no guarda el resumen, así que al recargar una sesión ya completada la página muestra "Sesión terminada" con un enlace a `/pronunciation`, sin el resumen.
+- **Retomar:** como en Escuchar, solo por la URL (`/pronunciation/:sessionId`); el inicio no ofrece "Continuar".
+- **Archivos del front:** la página se partió en `PronunciationStartPage` (`/pronunciation`) y `PronunciationSessionPage` (`/pronunciation/:sessionId`), con `PronunciationItemCard`, `AttemptResult` y `PronunciationSummary`. El 🎤 de los diálogos está en `SayYourAnswer.tsx` y `spoken-choice.ts`.
+- **Pruebas:** las e2e necesitan `pnpm test:e2e --testTimeout=60000` en una máquina cargada. Los errores previos de `tsc` en `src/dialogues/dialogues.rules.spec.ts` y `src/stories/stories.rules.spec.ts` (tipos literales) siguen ahí; no afectan a Jest. Al cerrar la fase: back 580 unitarias y 281 e2e; front 487.

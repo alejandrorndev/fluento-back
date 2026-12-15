@@ -171,4 +171,16 @@ Fluento lee en voz alta los textos en inglés de la app con la voz del navegador
 
 ## Desviaciones al implementar
 
-Se completa al cerrar el corte.
+Implementado en back `src/listening` y front `src/features/listening` y `src/shared/speech`. Cambios respecto al spec y a este plan:
+
+- **Normalización duplicada:** no hay `normalize.ts` en `src/common/speech/`. El dictado usa `normalizeListeningText` en `src/listening/listening.rules.ts`, y el corte 13 agregó su propia normalización en `src/common/speech/score.ts`. Hay que unirlas más adelante. `levenshtein.ts` sí quedó en `src/common/speech/`.
+- **Migración:** `listening_sessions` agrega `item_count` y un índice único parcial `listening_sessions_user_id_active_key` (una sola sesión activa por usuario), además del índice `user_id` + `status`.
+- **Campos extra en los DTO**, que no rompen el contrato:
+  - `ListeningSessionDto` agrega `correctCount`, `total` y `summary` (`null` salvo en una sesión `completed`).
+  - `ListeningAnswerResultDto` agrega `itemId`, `correctOptionId` (`null` en dictado), `term`, `meaningEs`, `optionId` y `text`. `feedbackEs` solo llega en `almost`.
+  - `ListeningSummaryDto` agrega `chooseTotal`, `dictationTotal`, `almostCount` y `pointsAwarded` (`points + perfectBonus`).
+  - `GET /listening/sessions/:id` da 400 `VALIDATION_ERROR` si el id no es un uuid.
+- **Ajustes de voz:** van en una página nueva `/settings` ("Ajustes", última entrada de `nav-items.ts`; en el celular queda en la hoja "Más"), con el panel Voz.
+- **Archivos del front:** la capa de voz quedó en `synthesis.ts`, `preferences.ts`, `useSpeak.ts`, `SpeakButton.tsx`, `recognition.ts`, `useSpeechRecognition.ts` y `MicButton.tsx`, en lugar de los nombres de F2 y F3. La página se partió en `ListeningStartPage` (`/listening`) y `ListeningSessionPage` (`/listening/:sessionId`), y la tarjeta del panel quedó en `src/features/dashboard/ListeningCard.tsx`. `SpeakButton` usa un ícono SVG de altavoz en vez del emoji.
+- **Retomar:** solo por la URL (`/listening/:sessionId`). El inicio no recuerda la sesión activa en `localStorage` ni ofrece "Continuar".
+- **Pruebas:** las e2e necesitan `pnpm test:e2e --testTimeout=60000` en una máquina cargada. `tsc` muestra errores previos de tipos literales en `src/dialogues/dialogues.rules.spec.ts` y `src/stories/stories.rules.spec.ts`; no afectan a Jest.
