@@ -27,7 +27,7 @@ El usuario lee relatos cortos en inglés, toca las palabras marcadas para ver su
   - de 1 a 3 párrafos por nodo;
   - que la pregunta tenga 4 opciones con `answer` entre ellas;
   - que la decisión tenga 2 o 3 opciones;
-  - que los marcadores `{{a|b}}` estén bien formados (las dos partes sin estar vacías y sin llaves sueltas).
+  - que los marcadores `{{a|b|tipo}}` estén bien formados (las tres partes sin estar vacías, `tipo` válido y sin llaves sueltas).
 - Se escriben las 6 historias del catálogo inicial en `content/stories/`: 2 A1, 2 A2 y 2 B1.
 
 ### H2. Migración `Stories`
@@ -108,7 +108,7 @@ El usuario lee relatos cortos en inglés, toca las palabras marcadas para ver su
 ### S3. Lectura (`StoryPage.tsx`)
 
 - Columna de lectura de unos 680 px como máximo.
-- Los marcadores se convierten en palabras subrayadas. Hay que ampliar el analizador de `src/features/grammar/marked-text.ts`, o crear uno nuevo, para que lea `{{palabra|traducción}}`.
+- Los marcadores se convierten en palabras subrayadas. Hay que ampliar el analizador de `src/features/grammar/marked-text.ts`, o crear uno nuevo, para que lea `{{palabra|traducción|tipo}}`.
 - Glosario: una ventanita accesible (se abre con teclado, se cierra con Escape y devuelve el foco) con la traducción y "Agregar a mis palabras".
 - Pregunta con las teclas 1–4 y feedback; después, la decisión con 2 o 3 botones.
 - Transición entre nodos, respetando `prefers-reduced-motion`.
