@@ -1,0 +1,34 @@
+# Blueprint de Render para la API (ver "Despliegue (Render + Neon)" en el README).
+# Sin secretos: DATABASE_URL y CORS_ORIGIN se piden al crear el servicio.
+services:
+  - type: web
+    name: fluento-back
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    # NODE_ENV=production también rige en el build: sin forzar `development`
+    # en la instalación, pnpm omitiría las devDependencies (y `nest build`).
+    buildCommand: >-
+      corepack enable &&
+      COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NODE_ENV=development pnpm install --frozen-lockfile &&
+      pnpm build
+    startCommand: node dist/main.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      # Aplica las migraciones pendientes al arrancar.
+      - key: DB_MIGRATIONS_RUN
+        value: 'true'
+      # Vercel (rewrite) + balanceador de Render: req.ip es la IP del cliente.
+      - key: TRUST_PROXY_HOPS
+        value: '2'
+      # Neon, conexión directa (sin -pooler) con ?sslmode=verify-full.
+      - key: DATABASE_URL
+        sync: false
+      # URL exacta del front en Vercel, sin barra final (https://<app>.vercel.app).
+      - key: CORS_ORIGIN
+        sync: false
