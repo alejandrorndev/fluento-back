@@ -1,0 +1,214 @@
+{
+  "slug": "doctor-appointment",
+  "order": 3,
+  "title": "Cita con el médico (prueba)",
+  "cefrLevel": "B1",
+  "category": "daily",
+  "summaryEs": "Le explicas al médico cómo te sientes.",
+  "goalEs": "Describe tus síntomas.",
+  "character": {
+    "name": "Dr. Lee",
+    "roleEs": "Médica",
+    "avatar": "🩺"
+  },
+  "start": "d1",
+  "nodes": {
+    "d1": {
+      "textEn": "Question 1?",
+      "textEs": "¿Pregunta 1?",
+      "choices": [
+        {
+          "textEn": "Best answer 1.",
+          "quality": "best",
+          "feedbackEs": "La mejor respuesta 1.",
+          "next": "d2"
+        },
+        {
+          "textEn": "Okay answer 1.",
+          "quality": "ok",
+          "feedbackEs": "Aceptable 1.",
+          "next": "d2"
+        },
+        {
+          "textEn": "Wrong answer 1.",
+          "quality": "wrong",
+          "feedbackEs": "No adecuada 1.",
+          "next": "d2"
+        }
+      ]
+    },
+    "d2": {
+      "textEn": "Question 2?",
+      "textEs": "¿Pregunta 2?",
+      "choices": [
+        {
+          "textEn": "Best answer 2.",
+          "quality": "best",
+          "feedbackEs": "La mejor respuesta 2.",
+          "next": "d3"
+        },
+        {
+          "textEn": "Okay answer 2.",
+          "quality": "ok",
+          "feedbackEs": "Aceptable 2.",
+          "next": "d3"
+        },
+        {
+          "textEn": "Wrong answer 2.",
+          "quality": "wrong",
+          "feedbackEs": "No adecuada 2.",
+          "next": "d3"
+        }
+      ]
+    },
+    "d3": {
+      "textEn": "Question 3?",
+      "textEs": "¿Pregunta 3?",
+      "choices": [
+        {
+          "textEn": "Best answer 3.",
+          "quality": "best",
+          "feedbackEs": "La mejor respuesta 3.",
+          "next": "d4"
+        },
+        {
+          "textEn": "Okay answer 3.",
+          "quality": "ok",
+          "feedbackEs": "Aceptable 3.",
+          "next": "d4"
+        },
+        {
+          "textEn": "Wrong answer 3.",
+          "quality": "wrong",
+          "feedbackEs": "No adecuada 3.",
+          "next": "d4"
+        }
+      ]
+    },
+    "d4": {
+      "textEn": "Question 4?",
+      "textEs": "¿Pregunta 4?",
+      "choices": [
+        {
+          "textEn": "Best answer 4.",
+          "quality": "best",
+          "feedbackEs": "La mejor respuesta 4.",
+          "next": "d5"
+        },
+        {
+          "textEn": "Okay answer 4.",
+          "quality": "ok",
+          "feedbackEs": "Aceptable 4.",
+          "next": "d5"
+        },
+        {
+          "textEn": "Wrong answer 4.",
+          "quality": "wrong",
+          "feedbackEs": "No adecuada 4.",
+          "next": "d5"
+        }
+      ]
+    },
+    "d5": {
+      "textEn": "Question 5?",
+      "textEs": "¿Pregunta 5?",
+      "choices": [
+        {
+          "textEn": "Best answer 5.",
+          "quality": "best",
+          "feedbackEs": "La mejor respuesta 5.",
+          "next": "d6"
+        },
+        {
+          "textEn": "Okay answer 5.",
+          "quality": "ok",
+          "feedbackEs": "Aceptable 5.",
+          "next": "d6"
+        },
+        {
+          "textEn": "Wrong answer 5.",
+          "quality": "wrong",
+          "feedbackEs": "No adecuada 5.",
+          "next": "d6"
+        }
+      ]
+    },
+    "d6": {
+      "textEn": "Question 6?",
+      "textEs": "¿Pregunta 6?",
+      "choices": [
+        {
+          "textEn": "Best answer 6.",
+          "quality": "best",
+          "feedbackEs": "La mejor respuesta 6.",
+          "next": "d7"
+        },
+        {
+          "textEn": "Okay answer 6.",
+          "quality": "ok",
+          "feedbackEs": "Aceptable 6.",
+          "next": "d7"
+        },
+        {
+          "textEn": "Wrong answer 6.",
+          "quality": "wrong",
+          "feedbackEs": "No adecuada 6.",
+          "next": "d7"
+        }
+      ]
+    },
+    "d7": {
+      "textEn": "Question 7?",
+      "textEs": "¿Pregunta 7?",
+      "choices": [
+        {
+          "textEn": "Best answer 7.",
+          "quality": "best",
+          "feedbackEs": "La mejor respuesta 7.",
+          "next": "d8"
+        },
+        {
+          "textEn": "Okay answer 7.",
+          "quality": "ok",
+          "feedbackEs": "Aceptable 7.",
+          "next": "d8"
+        },
+        {
+          "textEn": "Wrong answer 7.",
+          "quality": "wrong",
+          "feedbackEs": "No adecuada 7.",
+          "next": "d8"
+        }
+      ]
+    },
+    "d8": {
+      "textEn": "Question 8?",
+      "textEs": "¿Pregunta 8?",
+      "choices": [
+        {
+          "textEn": "Best answer 8.",
+          "quality": "best",
+          "feedbackEs": "La mejor respuesta 8.",
+          "next": "bye"
+        },
+        {
+          "textEn": "Okay answer 8.",
+          "quality": "ok",
+          "feedbackEs": "Aceptable 8.",
+          "next": "bye"
+        },
+        {
+          "textEn": "Wrong answer 8.",
+          "quality": "wrong",
+          "feedbackEs": "No adecuada 8.",
+          "next": "bye"
+        }
+      ]
+    },
+    "bye": {
+      "textEn": "Get well soon!",
+      "textEs": "¡Que te mejores!",
+      "end": true
+    }
+  }
+}

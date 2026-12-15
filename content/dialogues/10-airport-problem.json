@@ -1,0 +1,95 @@
+{
+  "slug": "airport-problem",
+  "order": 10,
+  "title": "Problema en el aeropuerto",
+  "cefrLevel": "B1",
+  "category": "daily",
+  "summaryEs": "Tu maleta no llegó en tu vuelo y vas al mostrador de equipaje de la aerolínea.",
+  "goalEs": "Explica el problema con calma, describe tu maleta y acuerda cómo te la van a entregar.",
+  "character": { "name": "Ingrid", "roleEs": "Agente de equipaje de la aerolínea", "avatar": "🧑🏼‍💼" },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "Hi there, how can I help you?",
+      "textEs": "Hola, ¿en qué puedo ayudarte?",
+      "choices": [
+        { "textEn": "Hi. My suitcase didn't come out at baggage claim. I think it's lost.", "quality": "best", "feedbackEs": "Muy bien: explicas el problema con calma y con el vocabulario correcto (baggage claim).", "next": "n2" },
+        { "textEn": "Hello. My luggages are lost.", "quality": "ok", "feedbackEs": "Luggage es incontable: no lleva -s y va en singular. Di: My luggage is lost, o My suitcase is lost.", "next": "n2" },
+        { "textEn": "You lost my suitcase! You need to find it right now!", "quality": "wrong", "feedbackEs": "Gritarle a la agente no acelera nada y crea tensión. Explica el problema con calma.", "next": "n1b" }
+      ]
+    },
+    "n1b": {
+      "textEn": "I understand you're frustrated, and I'm going to help you. Let's start from the beginning. What happened?",
+      "textEs": "Entiendo que esto es frustrante, y te voy a ayudar. Empecemos desde el principio. ¿Qué pasó?",
+      "choices": [
+        { "textEn": "Sorry, it's been a long trip. My suitcase didn't come out at baggage claim.", "quality": "best", "feedbackEs": "Bien: te disculpas por el tono y explicas qué pasó.", "next": "n2" },
+        { "textEn": "Sorry. My suitcase no arrived.", "quality": "ok", "feedbackEs": "Para negar en pasado se usa didn't más el verbo base. Di: My suitcase didn't arrive.", "next": "n2" },
+        { "textEn": "I already told you. Just find it.", "quality": "wrong", "feedbackEs": "Sigues siendo cortante, y la agente necesita detalles para ayudarte. Explica qué pasó con calma.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "textEn": "Let's see what we can do. Which flight were you on, and do you have your baggage tag?",
+      "textEs": "Veamos qué podemos hacer. ¿En qué vuelo venías y tienes el comprobante de tu equipaje?",
+      "choices": [
+        { "textEn": "Flight AV 120 from Bogotá. Here's my boarding pass with the baggage tag.", "quality": "best", "feedbackEs": "Perfecto: respondes las dos preguntas y entregas el documento con here's.", "next": "n3" },
+        { "textEn": "The flight AV 120. I have the ticket of the baggage.", "quality": "ok", "feedbackEs": "Delante de un número de vuelo no va the, y el comprobante se llama baggage tag. Di: Flight AV 120, and here's my baggage tag.", "next": "n3" },
+        { "textEn": "Yes, I have.", "quality": "wrong", "feedbackEs": "No das el número de vuelo ni muestras el comprobante. Además, la respuesta corta correcta es Yes, I do.", "next": "n2b" }
+      ]
+    },
+    "n2b": {
+      "textEn": "Great. Could I see it, please? And what was your flight number?",
+      "textEs": "Genial. ¿Me lo muestras, por favor? ¿Y cuál era tu número de vuelo?",
+      "choices": [
+        { "textEn": "Of course, here you go. It was flight AV 120 from Bogotá.", "quality": "best", "feedbackEs": "Muy bien: here you go es la forma natural de entregar algo.", "next": "n3" },
+        { "textEn": "Yes, take. Flight AV 120.", "quality": "ok", "feedbackEs": "Take es una traducción literal de toma y suena brusco. Di: Here you go.", "next": "n3" },
+        { "textEn": "I don't remember the number. You can look for it.", "quality": "wrong", "feedbackEs": "Le pasas tu trabajo a la agente. Revisa tu tarjeta de embarque: el número de vuelo está ahí.", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "textEn": "Thank you. Okay, I can see it in the system: your bag missed the connection in Miami. Can you describe it for me?",
+      "textEs": "Gracias. Bien, la veo en el sistema: tu maleta no alcanzó la conexión en Miami. ¿Puedes describírmela?",
+      "choices": [
+        { "textEn": "Sure. It's a medium-sized black suitcase with a red ribbon on the handle.", "quality": "best", "feedbackEs": "Excelente: los adjetivos van antes del sustantivo (medium-sized black suitcase) y das un detalle que la distingue.", "next": "n4" },
+        { "textEn": "Is a suitcase black, medium, with a red ribbon.", "quality": "ok", "feedbackEs": "Falta el sujeto it, y los adjetivos van antes del sustantivo. Di: It's a medium-sized black suitcase.", "next": "n4" },
+        { "textEn": "It's a normal suitcase.", "quality": "wrong", "feedbackEs": "No sirve para identificarla entre cientos de maletas. Di el color, el tamaño y algún detalle especial.", "next": "n3b" }
+      ]
+    },
+    "n3b": {
+      "textEn": "Lots of suitcases look normal! What color is it, and is there anything special about it?",
+      "textEs": "¡Muchas maletas parecen normales! ¿De qué color es y tiene algo especial?",
+      "choices": [
+        { "textEn": "Good point. It's black and medium-sized, and it has a red ribbon on the handle.", "quality": "best", "feedbackEs": "Muy bien: color, tamaño y un detalle que la hace fácil de reconocer.", "next": "n4" },
+        { "textEn": "It is black and have a red ribbon.", "quality": "ok", "feedbackEs": "Con it el verbo have cambia a has. Di: It's black and it has a red ribbon.", "next": "n4" },
+        { "textEn": "I don't know, my wife packed it.", "quality": "wrong", "feedbackEs": "Sin una descripción es difícil encontrarla. Aunque no la hayas empacado tú, describe cómo se ve por fuera.", "next": "n4" }
+      ]
+    },
+    "n4": {
+      "textEn": "Thanks. It should arrive on tomorrow morning's first flight. Where would you like us to deliver it?",
+      "textEs": "Gracias. Debería llegar en el primer vuelo de mañana por la mañana. ¿Dónde quieres que te la entreguemos?",
+      "choices": [
+        { "textEn": "Could you send it to my hotel, please? It's the Harbor Inn on Fifth Street.", "quality": "best", "feedbackEs": "Perfecto: petición cortés con could you y la dirección clara.", "next": "n5" },
+        { "textEn": "To my hotel. Is the Harbor Inn, in the Fifth Street.", "quality": "ok", "feedbackEs": "Falta el sujeto (It's), y para calles se usa on sin the. Di: It's the Harbor Inn on Fifth Street.", "next": "n5" },
+        { "textEn": "Tomorrow?! That's ridiculous. I want it today, or I want my money back.", "quality": "wrong", "feedbackEs": "Es comprensible que te moleste, pero exigir así no cambia los vuelos. Pregunta con calma: Is there any way to get it sooner?", "next": "end-complaint" }
+      ]
+    },
+    "n5": {
+      "textEn": "Perfect. In the meantime, you can buy essential items, and we'll reimburse you up to 100 dollars. Just keep your receipts. Anything else?",
+      "textEs": "Perfecto. Mientras tanto, puedes comprar artículos básicos y te reembolsaremos hasta 100 dólares. Solo guarda los recibos. ¿Algo más?",
+      "choices": [
+        { "textEn": "That's very helpful, thank you. Is there a reference number so I can track it?", "quality": "best", "feedbackEs": "Excelente: agradeces y pides el número de referencia para hacer seguimiento.", "next": "end-good" },
+        { "textEn": "Thank you. Can you give me a number of reference?", "quality": "ok", "feedbackEs": "En inglés el sustantivo descriptivo va primero: a reference number.", "next": "end-good" },
+        { "textEn": "Great, so I can buy anything I want? I need new shoes too.", "quality": "wrong", "feedbackEs": "Malinterpretas la oferta: solo cubren artículos básicos (essential items), hasta 100 dólares. Si dudas, pregunta: What counts as essential items?", "next": "end-good" }
+      ]
+    },
+    "end-good": {
+      "textEn": "Here's your reference number: MIA-48213. You can track your bag online, and we'll call you when it's on its way. Sorry again for the trouble!",
+      "textEs": "Aquí tienes tu número de referencia: MIA-48213. Puedes rastrear tu maleta en línea y te llamaremos cuando vaya en camino. ¡Disculpa otra vez las molestias!",
+      "end": true
+    },
+    "end-complaint": {
+      "textEn": "I'm sorry, but that's the earliest flight. Here's a complaint form if you'd like to fill it out. Your bag will still be delivered tomorrow.",
+      "textEs": "Lo siento, pero ese es el primer vuelo disponible. Aquí tienes un formulario de reclamo, si quieres llenarlo. Tu maleta te llegará igualmente mañana.",
+      "end": true
+    }
+  }
+}

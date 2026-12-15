@@ -1,0 +1,100 @@
+{
+  "slug": "client-demo",
+  "order": 12,
+  "title": "Presenta una demo a un cliente",
+  "cefrLevel": "B2",
+  "category": "work",
+  "summaryEs": "Presentas a un cliente la nueva función de aprobación automática de facturas que tu equipo acaba de probar.",
+  "goalEs": "Presenta la función con claridad, maneja un imprevisto en vivo y responde las dudas del cliente con seguridad.",
+  "character": { "name": "Marcus Johnson", "roleEs": "Director de operaciones (cliente)", "avatar": "👨🏾‍💼" },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "Hi everyone, thanks for setting this up. We've got about thirty minutes, so go ahead whenever you're ready.",
+      "textEs": "Hola a todos, gracias por organizar esto. Tenemos unos treinta minutos, así que empieza cuando quieras.",
+      "choices": [
+        { "textEn": "Thanks, Marcus. Today I'll walk you through the new automatic invoice approval, and we'll leave some time at the end for questions.", "quality": "best", "feedbackEs": "Excelente: walk you through es ideal para una demo, y anuncias la agenda y el tiempo para preguntas.", "next": "n2" },
+        { "textEn": "Thanks. Today I'm going to present you the new automatic approval.", "quality": "ok", "feedbackEs": "Present no lleva a la persona justo después del verbo. Di: I'm going to show you, o I'm going to present to you.", "next": "n2" },
+        { "textEn": "Okay, give me a second... sorry, I didn't have much time to prepare.", "quality": "wrong", "feedbackEs": "Empezar disculpándote por no prepararte le quita confianza al cliente. Arranca presentando el objetivo de la demo.", "next": "n1b" }
+      ]
+    },
+    "n1b": {
+      "textEn": "Uh, okay... no pressure. Maybe just start with what's new in this release?",
+      "textEs": "Eh, vale... sin presión. ¿Por qué no empiezas con lo que hay de nuevo en esta versión?",
+      "choices": [
+        { "textEn": "Sure, my apologies. The big change is that small invoices are now approved automatically.", "quality": "best", "feedbackEs": "Muy bien: te recuperas rápido y vas directo al cambio más importante.", "next": "n2" },
+        { "textEn": "Yes, sorry. The principal change is the automatic approval of invoices.", "quality": "ok", "feedbackEs": "Principal como adjetivo suena raro aquí; lo natural es main. Di: The main change is...", "next": "n2" },
+        { "textEn": "Basically, everything is new.", "quality": "wrong", "feedbackEs": "Es vago y no ayuda al cliente a entender el valor. Destaca un cambio concreto.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "textEn": "Okay. So how does the system decide which invoices get approved automatically?",
+      "textEs": "Bien. Entonces, ¿cómo decide el sistema qué facturas se aprueban automáticamente?",
+      "choices": [
+        { "textEn": "It checks three rules: the amount is under 1,000 dollars, the vendor is already verified, and the invoice matches a purchase order.", "quality": "best", "feedbackEs": "Perfecto: explicas las reglas de forma clara y ordenada.", "next": "n3" },
+        { "textEn": "It controls three things: the amount, the provider and the purchase order.", "quality": "ok", "feedbackEs": "Control en inglés es dirigir, no revisar: aquí es checks. Y en facturación se dice vendor o supplier, no provider.", "next": "n3" },
+        { "textEn": "It's magic, basically. The algorithm just knows.", "quality": "wrong", "feedbackEs": "A un cliente que confía su dinero al sistema no le basta con magia. Explica las reglas concretas.", "next": "n2b" }
+      ]
+    },
+    "n2b": {
+      "textEn": "Ha, I'd rather not rely on magic with our money. Can you be a bit more specific?",
+      "textEs": "Ja, prefiero no depender de la magia con nuestro dinero. ¿Puedes darme más detalles?",
+      "choices": [
+        { "textEn": "Of course, fair point. It only approves invoices under 1,000 dollars from verified vendors that match a purchase order.", "quality": "best", "feedbackEs": "Muy bien: fair point reconoce la objeción, y das las reglas con precisión.", "next": "n3" },
+        { "textEn": "Yes, sorry. It approves the invoices that are less of 1,000 dollars.", "quality": "ok", "feedbackEs": "Para comparar cantidades se usa less than, no less of. Di: invoices of less than 1,000 dollars.", "next": "n3" },
+        { "textEn": "Honestly, I'm not sure. The developers built it.", "quality": "wrong", "feedbackEs": "Si presentas la demo, debes conocer la función. Como QA, tú probaste esas reglas: explícalas.", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "textEn": "Got it. Hmm, it looks like the page is stuck loading. Is that normal?",
+      "textEs": "Entendido. Mmm, parece que la página se quedó cargando. ¿Es normal?",
+      "choices": [
+        { "textEn": "Good catch. That's our staging server being slow. Let me refresh, and if it happens again, I'll switch to a recording I prepared.", "quality": "best", "feedbackEs": "Excelente: reconoces el problema con calma y tienes un plan B listo.", "next": "n4" },
+        { "textEn": "Sorry, it's a bit slow. One moment, I'm going to actualize the page.", "quality": "ok", "feedbackEs": "Actualize es un falso amigo; para recargar una página se dice refresh o reload. Di: Let me refresh the page.", "next": "n4" },
+        { "textEn": "That never happens. It must be your internet.", "quality": "wrong", "feedbackEs": "Culpar al cliente es un error grave, sobre todo cuando eres tú quien comparte la pantalla. Asume el problema y ofrece una solución.", "next": "n3b" }
+      ]
+    },
+    "n3b": {
+      "textEn": "My internet? You're the one sharing your screen...",
+      "textEs": "¿Mi internet? Eres tú quien está compartiendo la pantalla...",
+      "choices": [
+        { "textEn": "You're absolutely right, I apologize. It's our staging server. Let me switch to the recording so we don't lose any time.", "quality": "best", "feedbackEs": "Muy bien: te disculpas sin rodeos y propones una solución inmediata.", "next": "n4" },
+        { "textEn": "Sorry, is my fault. Let me try again.", "quality": "ok", "feedbackEs": "En inglés no se omite el sujeto. Di: Sorry, it's my fault.", "next": "n4" },
+        { "textEn": "Well, it works on my machine.", "quality": "wrong", "feedbackEs": "It works on my machine es la excusa clásica y frustra al cliente. Discúlpate y cambia a un plan B.", "next": "end-cut" }
+      ]
+    },
+    "n4": {
+      "textEn": "Okay, it's working now. But what happens if an invoice is approved by mistake? That's my main concern.",
+      "textEs": "Bien, ya funciona. Pero ¿qué pasa si una factura se aprueba por error? Esa es mi principal preocupación.",
+      "choices": [
+        { "textEn": "That's a great question. Every automatic approval is logged, and your finance team can reverse it within 48 hours.", "quality": "best", "feedbackEs": "Perfecto: validas la preocupación y respondes con un mecanismo concreto.", "next": "n5" },
+        { "textEn": "Good question. Is not a problem, the finance team can return it back in 48 hours.", "quality": "ok", "feedbackEs": "Falta el sujeto (It's not a problem), y return it back es redundante. Para anular una aprobación se dice reverse it.", "next": "n5" },
+        { "textEn": "That won't happen. We tested everything.", "quality": "wrong", "feedbackEs": "Ningún QA puede garantizar cero errores, y prometerlo resta credibilidad. Explica cómo se detecta y se corrige un error.", "next": "n5" }
+      ]
+    },
+    "n5": {
+      "textEn": "Okay. Last question: when can we have this in production?",
+      "textEs": "Bien. Última pregunta: ¿cuándo podemos tener esto en producción?",
+      "choices": [
+        { "textEn": "We're planning to release it on the 15th, once the regression tests are done. I'll send you a summary and the test report by Friday.", "quality": "best", "feedbackEs": "Excelente: das una fecha, explicas de qué depende y te comprometes a hacer seguimiento.", "next": "end-good" },
+        { "textEn": "We pretend to release it on the 15th, after the regression tests.", "quality": "ok", "feedbackEs": "Pretend es un falso amigo: significa fingir. Pretender se dice plan o intend: We plan to release it on the 15th.", "next": "end-good" },
+        { "textEn": "Tomorrow, if you want. We can skip the regression tests.", "quality": "wrong", "feedbackEs": "Ofrecer saltarse las pruebas preocupa al cliente, y más viniendo de QA. Da una fecha realista que incluya las pruebas.", "next": "end-doubt" }
+      ]
+    },
+    "end-good": {
+      "textEn": "That works for us. Great demo, and thanks for being so clear. Looking forward to the report!",
+      "textEs": "Nos funciona. Gran demo, y gracias por explicarlo todo con tanta claridad. ¡Quedamos atentos al informe!",
+      "end": true
+    },
+    "end-doubt": {
+      "textEn": "Hmm, I'd feel much more comfortable with proper testing. Let's talk again once the regression tests are done.",
+      "textEs": "Mmm, me sentiría mucho más tranquilo con pruebas adecuadas. Hablemos de nuevo cuando terminen las pruebas de regresión.",
+      "end": true
+    },
+    "end-cut": {
+      "textEn": "Let's stop here. Send us a recording when it's stable, and we'll reschedule.",
+      "textEs": "Paremos aquí. Envíanos una grabación cuando esté estable y reprogramamos.",
+      "end": true
+    }
+  }
+}

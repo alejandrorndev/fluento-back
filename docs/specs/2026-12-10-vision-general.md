@@ -8,7 +8,7 @@ Fluento es una app web gamificada para aprender inglés desde el español. Las e
 
 ## Principios
 
-1. **El juego es código, no IA.** Puntos, niveles, rachas y repaso espaciado son deterministas y se prueban con tests. La IA solo entra donde aporta: corregir texto libre, generar contenido y conversar.
+1. **El juego es código, no IA.** Puntos, niveles, rachas y repaso espaciado son deterministas y se prueban con tests. La IA solo entra donde aporta: corregir texto libre, generar contenido y conversar en modo libre. Todo lo demás, incluidos los diálogos e historias guionados, funciona sin ella; por eso la IA es la última fase.
 2. **Cortes verticales.** Cada funcionalidad se construye de punta a punta (migración → backend → frontend) antes de empezar la siguiente.
 3. **Preparado para varios usuarios desde el inicio.** Todo dato de progreso lleva usuario, aunque al principio exista uno solo.
 4. **El contenido se separa del progreso.** Las palabras son de todos; el estado de repaso es de cada usuario.
@@ -40,12 +40,14 @@ El contrato entre ambos es la especificación OpenAPI que publica el back. El fr
 | **0. Cimientos** | Ambos repos, base de datos local, migraciones, pruebas, usuario fijo | La app levanta y guarda datos |
 | **1. Núcleo de aprendizaje** | Vocabulario con repaso espaciado, puntos, niveles, racha y panel | Se puede estudiar a diario |
 | **2. Más asignaturas sin IA** | Gramática, Supervivencia (5 vidas), desbloqueos, logros, palabras propias | Se siente como un juego |
-| **3. Capa de IA** | API de Claude: corrección de redacción, ejercicios según errores, prueba de ubicación | El contenido se adapta al usuario |
-| **4. Diálogos e historias** | Juego de rol con personajes, historias con decisiones | Práctica de conversación escrita |
-| **5. Voz** | Listening (síntesis de voz) y pronunciación (reconocimiento de voz) | Práctica de oído y habla |
-| **6. Producto** | Registro, login, varios usuarios, despliegue | Otras personas pueden usarla |
+| **3. Diálogos e historias** | Diálogos guionados con personajes (3 opciones por turno) e historias con decisiones, todo en JSON y sin IA | Práctica de conversación escrita y de lectura |
+| **4. Voz** | Listening (síntesis de voz del navegador) y pronunciación (reconocimiento de voz del navegador) | Práctica de oído y habla |
+| **5. Producto** | Registro, login, varios usuarios, despliegue | Otras personas pueden usarla |
+| **6. Capa de IA** | API de Claude: corrección de redacción, ejercicios según errores, prueba de ubicación, **modo libre** en los diálogos y generación de historias | El contenido se adapta al usuario |
 
-Las fases 0 y 1 se especifican juntas en `2026-12-10-fase-0-1-design.md`. Las demás se especifican cuando llegue su turno.
+Las fases 0 y 1 se especifican juntas en `2026-12-10-fase-0-1-design.md`; la fase 2, en `2026-12-10-fase-2-design.md`; la fase 3, en `2026-12-15-fase-3-design.md`. Las demás se especifican cuando llegue su turno.
+
+> **Cambio de orden (2026-12-15).** La IA pasa al final. Antes, la fase 3 era la capa de IA y los diálogos dependían de ella. Ahora los diálogos e historias van primero y son **guionados**: el contenido está escrito en JSON, como la gramática, y el usuario elige entre opciones. La fase 6 agrega sobre las mismas pantallas el modo libre (conversar sin opciones) y la generación de historias. Detalle en `2026-12-15-fase-3-design.md`.
 
 ## Perfil del primer usuario
 

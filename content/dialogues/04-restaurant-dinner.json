@@ -1,0 +1,95 @@
+{
+  "slug": "restaurant-dinner",
+  "order": 4,
+  "title": "Cena en un restaurante",
+  "cefrLevel": "A2",
+  "category": "daily",
+  "summaryEs": "Llegas con una amiga a cenar a un restaurante y el mesero los atiende.",
+  "goalEs": "Confirma tu reserva, pide bebida y comida, resuelve un problema y pide la cuenta.",
+  "character": { "name": "Marco", "roleEs": "Mesero", "avatar": "🤵🏻" },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "Good evening! Do you have a reservation?",
+      "textEs": "¡Buenas noches! ¿Tienen reserva?",
+      "choices": [
+        { "textEn": "Yes, a table for two under Martínez.", "quality": "best", "feedbackEs": "Perfecto: under + apellido es como se dice «a nombre de».", "next": "n2" },
+        { "textEn": "Yes, for two persons.", "quality": "ok", "feedbackEs": "Se entiende, pero persons suena muy formal. Lo natural es for two o for two people.", "next": "n2" },
+        { "textEn": "Yes, we are reserved.", "quality": "wrong", "feedbackEs": "We are reserved significa «somos reservados», es decir, tímidos. Di We have a reservation.", "next": "n1r" }
+      ]
+    },
+    "n1r": {
+      "textEn": "Ha, you seem pretty friendly to me! Do you mean you have a reservation?",
+      "textEs": "¡Ja, a mí me parecen muy simpáticos! ¿Quiere decir que tienen una reserva?",
+      "choices": [
+        { "textEn": "Yes, sorry! It's under Martínez.", "quality": "best", "feedbackEs": "Bien: aclaras con humor y das el nombre de la reserva.", "next": "n2" },
+        { "textEn": "Yes, at name of Martínez.", "quality": "ok", "feedbackEs": "Es un calco de «a nombre de». En inglés se dice under Martínez.", "next": "n2" },
+        { "textEn": "Yes, we are.", "quality": "wrong", "feedbackEs": "Repetiste que son tímidos. Di We have a reservation under Martínez.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "textEn": "Perfect, follow me, please. Here are your menus. Can I get you something to drink?",
+      "textEs": "Perfecto, síganme, por favor. Aquí tienen los menús. ¿Les traigo algo de beber?",
+      "choices": [
+        { "textEn": "Could we have a bottle of sparkling water, please?", "quality": "best", "feedbackEs": "Muy cortés: Could we have...? y sparkling water para el agua con gas.", "next": "n3" },
+        { "textEn": "A water with gas, please.", "quality": "ok", "feedbackEs": "Es un calco de «agua con gas». En inglés se dice sparkling water.", "next": "n3" },
+        { "textEn": "Yes, we drink.", "quality": "wrong", "feedbackEs": "Dijiste «sí, bebemos», pero no pediste nada. Pide así: Could we have some water, please?", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "textEn": "Here you go. Are you ready to order?",
+      "textEs": "Aquí tienen. ¿Ya saben qué van a pedir?",
+      "choices": [
+        { "textEn": "Yes. I'll have the steak, please.", "quality": "best", "feedbackEs": "I'll have... es la forma más natural de pedir en un restaurante.", "next": "n4" },
+        { "textEn": "Yes. For me, the steak.", "quality": "ok", "feedbackEs": "Se entiende, pero es un calco de «para mí, el filete». Lo natural es I'll have the steak, please.", "next": "n4" },
+        { "textEn": "Yes. Give me the steak.", "quality": "wrong", "feedbackEs": "Give me suena a orden y es descortés con el mesero. Di I'll have the steak, please.", "next": "n4" }
+      ]
+    },
+    "n4": {
+      "textEn": "Good choice. How would you like it cooked?",
+      "textEs": "Buena elección. ¿En qué término lo quiere?",
+      "choices": [
+        { "textEn": "Medium, please.", "quality": "best", "feedbackEs": "Perfecto: medium es término medio.", "next": "n5" },
+        { "textEn": "In its point, please.", "quality": "ok", "feedbackEs": "Es un calco de «en su punto». En inglés se dice medium.", "next": "n5" },
+        { "textEn": "I like it cooking.", "quality": "wrong", "feedbackEs": "Cooking significa «cocinándose». Di well done para bien cocido o medium para término medio.", "next": "n5" }
+      ]
+    },
+    "n5": {
+      "textEn": "Here's your steak. Is everything okay with your meal?",
+      "textEs": "Aquí tiene su filete. ¿Todo bien con la comida?",
+      "choices": [
+        { "textEn": "Yes, it's delicious. Thank you!", "quality": "best", "feedbackEs": "Delicious es la palabra correcta para decir que la comida está rica.", "next": "n6" },
+        { "textEn": "Actually, it's a bit cold. Can you hot it?", "quality": "ok", "feedbackEs": "Está bien avisar del problema, pero hot no es verbo. Se dice Could you heat it up, please?", "next": "n5p" },
+        { "textEn": "Yes, it's very rich.", "quality": "wrong", "feedbackEs": "Rich significa rico de dinero, o muy pesado para la comida. Para decir que está rica: delicious o tasty.", "next": "n6" }
+      ]
+    },
+    "n5p": {
+      "textEn": "Oh, I'm so sorry! I'll ask the kitchen to heat it up right away.",
+      "textEs": "¡Ay, lo siento mucho! Le pido a la cocina que se lo calienten enseguida.",
+      "choices": [
+        { "textEn": "No problem. Thank you.", "quality": "best", "feedbackEs": "Amable y tranquilo: el mesero ya se disculpó.", "next": "n6" },
+        { "textEn": "Is not problem.", "quality": "ok", "feedbackEs": "Falta el sujeto y el artículo. Di No problem o It's not a problem.", "next": "n6" },
+        { "textEn": "Okay, but faster this time.", "quality": "wrong", "feedbackEs": "Suena exigente con alguien que ya se disculpó. Mejor: No problem, thank you.", "next": "n6" }
+      ]
+    },
+    "n6": {
+      "textEn": "Would you like to see the dessert menu?",
+      "textEs": "¿Les gustaría ver la carta de postres?",
+      "choices": [
+        { "textEn": "No, thanks. Could we have the check, please?", "quality": "best", "feedbackEs": "Perfecto: rechazas con amabilidad y pides la cuenta con the check.", "next": "end-good" },
+        { "textEn": "No, thanks. The account, please.", "quality": "ok", "feedbackEs": "Account es una cuenta bancaria. En un restaurante se pide the check o the bill.", "next": "end-good" },
+        { "textEn": "No. Bring the bill now.", "quality": "wrong", "feedbackEs": "Suena impaciente y mandón. Mejor: Could we have the check, please?", "next": "end-soso" }
+      ]
+    },
+    "end-good": {
+      "textEn": "Of course, I'll be right back. Thank you for dining with us!",
+      "textEs": "Por supuesto, ya vuelvo. ¡Gracias por cenar con nosotros!",
+      "end": true
+    },
+    "end-soso": {
+      "textEn": "...Sure. Here's your check.",
+      "textEs": "...Claro. Aquí tiene la cuenta.",
+      "end": true
+    }
+  }
+}

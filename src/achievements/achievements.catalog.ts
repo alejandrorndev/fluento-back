@@ -1,5 +1,6 @@
 /**
- * Catálogo de logros (fase 2, corte 9). Vive en código: la base solo guarda
+ * Catálogo de logros (fase 2, corte 9; los de diálogos, fase 3, corte 10; los
+ * de historias, corte 11). Vive en código: la base solo guarda
  * qué logros desbloqueó cada usuario (`user_achievements.code`). El orden de
  * esta lista es el orden en que la API los devuelve.
  */
@@ -14,10 +15,15 @@ export type AchievementMetric =
   | 'gameLevel'
   | 'bestSurvivalScore'
   | 'ownWords'
-  | 'grammarPassed';
+  | 'grammarPassed'
+  | 'dialoguesCompleted'
+  | 'dialoguesPerfect'
+  | 'storiesFinished'
+  | 'storiesAllEndings';
 
 /** Par "logrado de un total" del snapshot que mide un logro de "todos". */
-export type AchievementCompletionMetric = 'grammarA1' | 'grammarAll' | 'topic';
+export type AchievementCompletionMetric =
+  'grammarA1' | 'grammarAll' | 'topic' | 'dialoguesAll' | 'storiesAll';
 
 /**
  * Condición de un logro:
@@ -183,6 +189,48 @@ export const ACHIEVEMENTS = [
     description: 'Empieza todas las palabras de un tema.',
     icon: '🗂️',
     goal: { kind: 'completion', metric: 'topic' },
+  },
+  {
+    code: 'dialogue-first',
+    name: 'Rompehielos',
+    description: 'Completa un diálogo.',
+    icon: '💬',
+    goal: { kind: 'binary', metric: 'dialoguesCompleted' },
+  },
+  {
+    code: 'dialogue-perfect',
+    name: 'Pico de oro',
+    description: 'Consigue 3 estrellas en un diálogo.',
+    icon: '🎭',
+    goal: { kind: 'binary', metric: 'dialoguesPerfect' },
+  },
+  {
+    code: 'dialogues-all',
+    name: 'Conversador',
+    description: 'Completa todos los diálogos.',
+    icon: '🗣️',
+    goal: { kind: 'completion', metric: 'dialoguesAll' },
+  },
+  {
+    code: 'story-first',
+    name: 'Lector',
+    description: 'Llega a un final de una historia.',
+    icon: '📜',
+    goal: { kind: 'binary', metric: 'storiesFinished' },
+  },
+  {
+    code: 'story-all-endings',
+    name: 'Explorador',
+    description: 'Descubre todos los finales de una historia.',
+    icon: '🗝️',
+    goal: { kind: 'binary', metric: 'storiesAllEndings' },
+  },
+  {
+    code: 'stories-all',
+    name: 'Cuentacuentos',
+    description: 'Llega al menos a un final en todas las historias.',
+    icon: '📚',
+    goal: { kind: 'completion', metric: 'storiesAll' },
   },
 ] as const satisfies readonly AchievementDefinition[];
 

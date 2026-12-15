@@ -1,6 +1,9 @@
 // Uso: pnpm seed [--dir <carpeta>] [--grammar-dir <carpeta>]
-// Carga el contenido de `content/seed/` (o de --dir) y las lecciones de
-// `content/grammar/` (o de --grammar-dir) en la base de
+//   [--dialogues-dir <carpeta>] [--stories-dir <carpeta>]
+// Carga el contenido de `content/seed/` (o de --dir), las lecciones de
+// `content/grammar/` (o de --grammar-dir) y los diálogos de
+// `content/dialogues/` (o de --dialogues-dir) y las historias de
+// `content/stories/` (o de --stories-dir) en la base de
 // `DATABASE_URL`. El script de package.json compila antes y corre este archivo
 // desde `dist`, igual que la CLI de migraciones.
 import { parseArgs } from 'node:util';
@@ -8,13 +11,17 @@ import dataSource from '../database/data-source.js';
 import { buildAppConfig } from '../common/config/app.config.js';
 import { DEFAULT_CONTENT_DIR } from '../content/seed/content-files.js';
 import { ContentValidationError } from '../content/seed/content-validation.js';
+import { DEFAULT_DIALOGUES_DIR } from '../dialogues/seed/dialogue-validation.js';
 import { DEFAULT_GRAMMAR_DIR } from '../grammar/seed/grammar-validation.js';
+import { DEFAULT_STORIES_DIR } from '../stories/seed/story-validation.js';
 import { runSeed } from './run-seed.js';
 
 const { values } = parseArgs({
   options: {
     dir: { type: 'string', default: DEFAULT_CONTENT_DIR },
     'grammar-dir': { type: 'string', default: DEFAULT_GRAMMAR_DIR },
+    'dialogues-dir': { type: 'string', default: DEFAULT_DIALOGUES_DIR },
+    'stories-dir': { type: 'string', default: DEFAULT_STORIES_DIR },
   },
 });
 
@@ -37,6 +44,8 @@ async function main(): Promise<number> {
     const summary = await runSeed(dataSource, {
       contentDir: values.dir,
       grammarDir: values['grammar-dir'],
+      dialoguesDir: values['dialogues-dir'],
+      storiesDir: values['stories-dir'],
       defaultUserId,
     });
     console.log(
@@ -44,6 +53,8 @@ async function main(): Promise<number> {
         `Seed aplicado desde ${values.dir}: ${summary.files} archivo(s), ${summary.topicsInFiles} tema(s), ${summary.wordsInFiles} palabra(s).`,
         `En la base: ${summary.topicsInDatabase} tema(s), ${summary.wordsInDatabase} palabra(s).`,
         `Gramática desde ${values['grammar-dir']}: ${summary.grammarLessonsInFiles} lección(es); en la base: ${summary.grammarLessonsInDatabase}.`,
+        `Diálogos desde ${values['dialogues-dir']}: ${summary.dialoguesInFiles} diálogo(s); en la base: ${summary.dialoguesInDatabase}.`,
+        `Historias desde ${values['stories-dir']}: ${summary.storiesInFiles} historia(s); en la base: ${summary.storiesInDatabase}.`,
         summary.userCreated
           ? `Usuario ${defaultUserId} creado.`
           : `El usuario ${defaultUserId} ya existía.`,

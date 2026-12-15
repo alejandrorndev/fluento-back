@@ -1,0 +1,212 @@
+{
+  "slug": "the-friday-release",
+  "order": 5,
+  "title": "El lanzamiento del viernes",
+  "cefrLevel": "B1",
+  "summaryEs": "Valeria, ingeniera de QA en una app de pagos, encuentra un bug grave cuatro horas antes de un lanzamiento. ¿Logrará frenarlo sin enfrentarse a todo el equipo?",
+  "cover": "🐞",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "paragraphsEn": [
+        "It's Friday, two o'clock, and the PayNest office is {{unusually|inusualmente|adverb}} busy. At six p.m., the team is going to {{release|lanzar|verb}} version 4.0 of its mobile banking app, with a completely new transfer screen. Marketing has already announced it, and a big {{campaign|campaña|noun}} starts on Monday.",
+        "Valeria, the QA engineer on the team, is running the last {{regression tests|pruebas de regresión|phrase}}. Suddenly, something strange happens: she taps the “Send” button twice, very quickly, and the app sends the same transfer two times. Fifty dollars have left her test account twice."
+      ],
+      "question": {
+        "promptEn": "What does the bug do?",
+        "options": ["It sends the same transfer twice", "It closes the app", "It shows the wrong balance", "It deletes the transfer history"],
+        "answer": "It sends the same transfer twice",
+        "explanationEs": "El texto dice: “the app sends the same transfer two times.”"
+      },
+      "decision": {
+        "promptEn": "Valeria has found a serious bug four hours before the release. What does she do first?",
+        "options": [
+          { "textEn": "Reproduce it several times and collect evidence.", "next": "s2-investigate" },
+          { "textEn": "Report it right away in the team chat.", "next": "s2-report" },
+          { "textEn": "Finish the test plan first and mention the bug later.", "next": "s2-wait" }
+        ]
+      }
+    },
+    "s2-investigate": {
+      "paragraphsEn": [
+        "Valeria decides not to panic. She tries again on three different phones. On a fast Wi-Fi connection, the bug never appears. But when she {{simulates|simula|verb}} a slow 3G network, it happens seven times out of ten.",
+        "She records a short video and checks the server {{logs|registros|noun}}: there are two identical requests, sent less than a second apart. Now she has real {{evidence|evidencia|noun}}, not just a feeling. She writes a detailed bug report and marks it as critical."
+      ],
+      "question": {
+        "promptEn": "When does the bug appear?",
+        "options": ["When the network is slow", "Only on fast Wi-Fi", "Only on Valeria's phone", "When the user logs out"],
+        "answer": "When the network is slow",
+        "explanationEs": "El texto dice: “when she simulates a slow 3G network, it happens seven times out of ten.”"
+      },
+      "decision": {
+        "promptEn": "The bug report is ready. Who does Valeria talk to?",
+        "options": [
+          { "textEn": "Take the report to the go/no-go meeting at four.", "next": "s3-meeting" },
+          { "textEn": "Show it to Ravi, the developer who built the screen.", "next": "s3-ravi" }
+        ]
+      }
+    },
+    "s2-report": {
+      "paragraphsEn": [
+        "Valeria writes in the team chat: “URGENT: the transfer button is broken, it sends money twice!!” In less than a minute, Marcus, the product manager, calls her.",
+        "“Broken how?” he asks. “Does it happen every time? On which devices? Can you show me?” Valeria {{realizes|se da cuenta|verb}} she can't answer any of his questions yet. “It happened once on my phone,” she {{admits|admite|verb}}. Marcus {{sighs|suspira|verb}}. “I can't stop a release because of one tap, Valeria. I need {{facts|hechos|noun}}.”"
+      ],
+      "question": {
+        "promptEn": "Why doesn't Marcus want to stop the release yet?",
+        "options": ["Valeria doesn't have enough information", "He thinks the bug is funny", "The developers have already fixed it", "He has never used the app"],
+        "answer": "Valeria doesn't have enough information",
+        "explanationEs": "Valeria admite: “It happened once on my phone”, y Marcus responde: “I need facts.”"
+      },
+      "decision": {
+        "promptEn": "Marcus wants facts. What does Valeria do?",
+        "options": [
+          { "textEn": "Spend the next hour collecting evidence for the four o'clock meeting.", "next": "s3-meeting" },
+          { "textEn": "Ask Ravi, the developer, to look at the code with her.", "next": "s3-ravi" }
+        ]
+      }
+    },
+    "s2-wait": {
+      "paragraphsEn": [
+        "Valeria thinks the bug is probably rare, so she finishes the rest of the test plan first. It takes longer than expected. At 3:50, ten minutes before the go/no-go meeting, she finally tells Marcus about it in the {{hallway|pasillo|noun}}.",
+        "Marcus {{frowns|frunce el ceño|verb}}. “Why are you telling me this now? Everyone is tired, and Marketing is waiting.” He thinks for a moment. “Look, it's probably an {{edge case|caso límite|phrase}}. Let's release today and fix it on Monday. Please don't bring it up in the meeting. It will only {{worry|preocupar|verb}} people.”"
+      ],
+      "question": {
+        "promptEn": "What does Marcus ask Valeria to do?",
+        "options": ["Not to mention the bug in the meeting", "To fix the bug herself", "To cancel the release", "To call Marketing"],
+        "answer": "Not to mention the bug in the meeting",
+        "explanationEs": "Marcus le pide: “Please don't bring it up in the meeting.”"
+      },
+      "decision": {
+        "promptEn": "Marcus doesn't want the bug in the meeting. What does Valeria do?",
+        "options": [
+          { "textEn": "Agree and let the release go ahead.", "next": "s4-release" },
+          { "textEn": "Bring it up in the meeting anyway.", "next": "s3-meeting" }
+        ]
+      }
+    },
+    "s3-ravi": {
+      "paragraphsEn": [
+        "Ravi watches the bug {{carefully|con atención|adverb}} and laughs nervously. “Oh no. I know exactly what it is. The button isn't disabled after the first tap, so on a slow network, people can tap it again before the response arrives.”",
+        "“The fix is about ten lines of code,” he says. “But it needs a {{code review|revisión de código|phrase}}, a new build, and then you'll have to test it again. Also, the new transfer screen is behind a {{feature flag|interruptor de funcionalidad|phrase}}, so we could just turn it off and use the old screen for now.”"
+      ],
+      "question": {
+        "promptEn": "According to Ravi, what causes the bug?",
+        "options": ["The button isn't disabled after the first tap", "The server is too slow", "The old screen has an error", "The feature flag is turned off"],
+        "answer": "The button isn't disabled after the first tap",
+        "explanationEs": "Ravi explica: “The button isn't disabled after the first tap”."
+      },
+      "decision": {
+        "promptEn": "Ravi has two ideas. What does Valeria suggest?",
+        "options": [
+          { "textEn": "“Let's fix it now. I'll test the new build myself.”", "next": "s4-hotfix" },
+          { "textEn": "“Let's take both options to the go/no-go meeting.”", "next": "s3-meeting" }
+        ]
+      }
+    },
+    "s3-meeting": {
+      "paragraphsEn": [
+        "At four o'clock, the whole team is in the meeting room for the go/no-go meeting. When it's her turn, Valeria explains the bug clearly and plays a short video: one transfer, two {{payments|pagos|noun}}. The room goes silent.",
+        "Marcus {{rubs|se frota|verb}} his eyes. “Marketing has already announced the release. If we {{delay|retrasamos|verb}} it, we look bad.” Priya, the engineering manager, turns to Valeria. “You know this feature better than anyone. What do you {{recommend|recomiendas|verb}}?”"
+      ],
+      "question": {
+        "promptEn": "Who asks Valeria for her recommendation?",
+        "options": ["Priya, the engineering manager", "Marcus, the product manager", "Ravi, the developer", "Someone from Marketing"],
+        "answer": "Priya, the engineering manager",
+        "explanationEs": "El texto dice: “Priya, the engineering manager, turns to Valeria.”"
+      },
+      "decision": {
+        "promptEn": "What does Valeria recommend?",
+        "options": [
+          { "textEn": "Postpone the release until the bug is fixed and fully tested.", "next": "end-postponed" },
+          { "textEn": "Release today, but turn off the new screen with the feature flag.", "next": "s4-flag" },
+          { "textEn": "Release today and fix the bug on Monday.", "next": "s4-release" }
+        ]
+      }
+    },
+    "s4-hotfix": {
+      "paragraphsEn": [
+        "Ravi writes the fix, another developer {{reviews|revisa|verb}} it, and at 4:30 Valeria has a new build on her phone. She taps “Send” as fast as she can on a slow network, twenty times. Every time, only one transfer {{goes through|se procesa|phrase}}. The fix works.",
+        "But there's a problem: the full {{regression suite|batería de pruebas de regresión|phrase}} takes three hours, and the release is at six. Valeria has tested the transfers, but not the rest of the app with the new build. “It's only ten lines,” Ravi says. “What could go wrong?” Valeria has heard that sentence before."
+      ],
+      "question": {
+        "promptEn": "Why can't Valeria run the full regression before the release?",
+        "options": ["It takes three hours", "Ravi doesn't allow it", "Her phone is broken", "The new build isn't ready"],
+        "answer": "It takes three hours",
+        "explanationEs": "El texto dice: “the full regression suite takes three hours, and the release is at six.”"
+      },
+      "decision": {
+        "promptEn": "The fix works, but the rest of the app isn't tested. What does Valeria propose?",
+        "options": [
+          { "textEn": "Release today with the new screen turned off by the feature flag.", "next": "s4-flag" },
+          { "textEn": "Move the release to next week and run the full regression.", "next": "end-postponed" }
+        ]
+      }
+    },
+    "s4-flag": {
+      "paragraphsEn": [
+        "The team agrees: version 4.0 will go out today, but the new transfer screen will stay hidden. Customers will keep using the old screen, which has worked {{reliably|de forma fiable|adverb}} for two years. Next week, when the new screen is ready, they'll turn the flag on.",
+        "There's only one {{risk|riesgo|noun}}. The flag has to be off in the production {{configuration|configuración|noun}}, and nobody has checked that yet. Checking it {{properly|bien|adverb}} would take Valeria about forty minutes, and it's already five o'clock."
+      ],
+      "question": {
+        "promptEn": "What has nobody checked yet?",
+        "options": ["That the flag is off in production", "That the old screen works on Android", "That Marketing is ready", "That the fix has been reviewed"],
+        "answer": "That the flag is off in production",
+        "explanationEs": "El texto dice: “The flag has to be off in the production configuration, and nobody has checked that yet.”"
+      },
+      "decision": {
+        "promptEn": "It's five o'clock. What does Valeria do?",
+        "options": [
+          { "textEn": "Take the forty minutes and test the production build with the flag off.", "next": "end-flag" },
+          { "textEn": "Skip the check. The flag is surely configured correctly.", "next": "end-incident" }
+        ]
+      }
+    },
+    "s4-release": {
+      "paragraphsEn": [
+        "At six o'clock, version 4.0 goes live with the bug inside. Valeria writes a short note for the {{customer support|atención al cliente|phrase}} team, just in case, and goes home with a strange feeling in her stomach.",
+        "On Saturday morning, her phone {{buzzes|vibra|verb}}. It's a message from support: “Three customers say they were charged twice for the same transfer. One of them is very angry and wants to talk to a manager.” It's only nine a.m., and the weekend has just started."
+      ],
+      "question": {
+        "promptEn": "What does the support team tell Valeria?",
+        "options": ["Three customers were charged twice", "The app has crashed for everyone", "The release was canceled", "Marketing wants to change the campaign"],
+        "answer": "Three customers were charged twice",
+        "explanationEs": "El mensaje dice: “Three customers say they were charged twice for the same transfer.”"
+      },
+      "decision": {
+        "promptEn": "It's Saturday morning. What does Valeria do?",
+        "options": [
+          { "textEn": "Call Ravi and Priya and push for an emergency fix today.", "next": "end-weekend" },
+          { "textEn": "Reply that the team will look at it on Monday.", "next": "end-incident" }
+        ]
+      }
+    },
+    "end-postponed": {
+      "paragraphsEn": [
+        "Marcus isn't happy, but Priya {{supports|apoya|verb}} Valeria's {{decision|decisión|noun}}. The release moves to next week, and Marketing changes the date of the campaign with a short, funny message: “Good things take time.”",
+        "On the new release day, the full regression passes, and there isn't a single double transfer. At the monthly all-hands meeting, Priya thanks Valeria in front of everyone. “She didn't just find a bug,” Priya says. “She protected our customers' money, and our {{reputation|reputación|noun}}.”"
+      ],
+      "ending": { "id": "quality-first", "titleEs": "La calidad primero", "type": "good" }
+    },
+    "end-flag": {
+      "paragraphsEn": [
+        "Valeria spends forty {{intense|intenso|adjective}} minutes testing the production build. Good thing she does: in one of the configuration files, the flag is still on! Ravi fixes the value, and Valeria tests again. This time, the old screen appears, just as planned.",
+        "Version 4.0 goes live at 6:15, only fifteen minutes late, and the weekend is completely quiet. On Wednesday, the new screen is turned on with the fix inside. Marcus sends Valeria a message: “I {{owe you|te debo|phrase}} a coffee. Maybe two.”"
+      ],
+      "ending": { "id": "saved-by-the-flag", "titleEs": "Salvados por el interruptor", "type": "good" }
+    },
+    "end-weekend": {
+      "paragraphsEn": [
+        "Valeria calls Ravi and Priya, and by eleven they're all online. Ravi writes the fix, Valeria tests it {{at home|en casa|phrase}} in her pajamas, and at three p.m. an emergency update is in the app stores.",
+        "In total, forty-two customers were charged twice. The company {{refunds|reembolsa|verb}} all of them, with an apology. On Monday, Priya says, “You handled the weekend well. But next time, let's stop the problem before the release, not after it.” Valeria {{nods|asiente|verb}}. She knows Priya is right."
+      ],
+      "ending": { "id": "weekend-hotfix", "titleEs": "Arreglo de fin de semana", "type": "neutral" }
+    },
+    "end-incident": {
+      "paragraphsEn": [
+        "Over the weekend, the double-transfer bug reaches thousands of real customers. By Monday morning, more than two hundred people have been charged twice, support has hundreds of angry messages, and a news website writes about “the banking app that takes your money twice.”",
+        "The team spends the whole week fixing the bug, {{refunding|reembolsando|verb}} customers and answering emails. In the {{post-mortem|análisis posterior al incidente|noun}}, Valeria writes the main {{lesson|lección|noun}} in big letters: “On a Friday, there are no small risks.”"
+      ],
+      "ending": { "id": "double-trouble", "titleEs": "Doble problema", "type": "bad" }
+    }
+  }
+}

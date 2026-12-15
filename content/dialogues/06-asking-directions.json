@@ -1,0 +1,95 @@
+{
+  "slug": "asking-directions",
+  "order": 6,
+  "title": "Pide indicaciones en la calle",
+  "cefrLevel": "A2",
+  "category": "daily",
+  "summaryEs": "Estás en una ciudad que no conoces y una señora amable te ofrece ayuda para llegar a la estación de tren.",
+  "goalEs": "Pregunta cómo llegar a la estación, confirma las indicaciones y agradece la ayuda.",
+  "character": { "name": "Grace", "roleEs": "Vecina del barrio", "avatar": "👵🏼" },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "Hi! You look a little lost. Can I help you?",
+      "textEs": "¡Hola! Parece que no encuentras el camino. ¿Te puedo ayudar?",
+      "choices": [
+        { "textEn": "Yes, please! I'm looking for the train station.", "quality": "best", "feedbackEs": "Perfecto: aceptas la ayuda y usas look for para «buscar».", "next": "n2" },
+        { "textEn": "Yes. I'm searching the train station.", "quality": "ok", "feedbackEs": "Search the station significa registrarla por dentro. Para buscar un lugar se dice I'm looking for.", "next": "n2" },
+        { "textEn": "No, thank you.", "quality": "wrong", "feedbackEs": "Rechazaste la ayuda que sí necesitas. Mejor: Yes, please, I'm looking for the train station.", "next": "n1r" }
+      ]
+    },
+    "n1r": {
+      "textEn": "Oh, okay. Are you sure? This neighborhood can be confusing.",
+      "textEs": "Ah, bueno. ¿Seguro? Este barrio puede ser confuso.",
+      "choices": [
+        { "textEn": "Actually, yes. Where's the train station?", "quality": "best", "feedbackEs": "Bien: Actually sirve para cambiar de opinión con naturalidad.", "next": "n2" },
+        { "textEn": "Well... where is the station of train?", "quality": "ok", "feedbackEs": "En inglés el sustantivo que describe va primero: the train station.", "next": "n2" },
+        { "textEn": "Yes, I'm sure. Where is the train station?", "quality": "wrong", "feedbackEs": "Te contradices: dices que no necesitas ayuda y luego la pides. Di Actually, yes.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "textEn": "Oh, it's not far. Go straight down this street and turn left at the bank.",
+      "textEs": "Ah, no está lejos. Sigue derecho por esta calle y gira a la izquierda en el banco.",
+      "choices": [
+        { "textEn": "Straight, then left at the bank. Got it.", "quality": "best", "feedbackEs": "Excelente: repetir las indicaciones confirma que entendiste.", "next": "n3" },
+        { "textEn": "Okay, I turn to left in the bank.", "quality": "ok", "feedbackEs": "Se dice turn left, sin to, y at the bank para el punto de referencia.", "next": "n3" },
+        { "textEn": "Okay, right at the bank.", "quality": "wrong", "feedbackEs": "Ella dijo left, izquierda, no right. Repite bien: Left at the bank.", "next": "n2r" }
+      ]
+    },
+    "n2r": {
+      "textEn": "No, no, left! Turn left at the bank.",
+      "textEs": "¡No, no, a la izquierda! Gira a la izquierda en el banco.",
+      "choices": [
+        { "textEn": "Oh, left! Sorry. Thank you.", "quality": "best", "feedbackEs": "Bien: corriges y agradeces.", "next": "n3" },
+        { "textEn": "Ah, okay, to the left in the bank.", "quality": "ok", "feedbackEs": "Casi: para el punto de referencia se usa at. Di Left at the bank.", "next": "n3" },
+        { "textEn": "Yes, right.", "quality": "wrong", "feedbackEs": "Right puede significar «correcto», pero aquí suena a «derecha» otra vez. Di Left, got it.", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "textEn": "Then walk two blocks. The station is next to a big supermarket.",
+      "textEs": "Luego camina dos cuadras. La estación está al lado de un supermercado grande.",
+      "choices": [
+        { "textEn": "Two blocks, next to the supermarket. Thanks!", "quality": "best", "feedbackEs": "Perfecto: confirmas los datos clave y agradeces.", "next": "n4" },
+        { "textEn": "Sorry, can you repeat more slow?", "quality": "ok", "feedbackEs": "Pedir que repitan está muy bien, pero slow es adjetivo. Di Could you say that more slowly, please?", "next": "n3s" },
+        { "textEn": "Okay, the station is in the supermarket.", "quality": "wrong", "feedbackEs": "Ella dijo next to, al lado de, no in, dentro de. Confirma: next to the supermarket.", "next": "n4" }
+      ]
+    },
+    "n3s": {
+      "textEn": "Of course! Walk two blocks. You'll see a big supermarket. The station is right next to it.",
+      "textEs": "¡Claro! Camina dos cuadras. Vas a ver un supermercado grande. La estación está justo al lado.",
+      "choices": [
+        { "textEn": "Got it. Thank you for being so patient!", "quality": "best", "feedbackEs": "Muy amable: confirmas y agradeces su paciencia.", "next": "n4" },
+        { "textEn": "Ah, okay. Now I understood.", "quality": "ok", "feedbackEs": "Para algo que entiendes en este momento se dice Now I understand o Got it.", "next": "n4" },
+        { "textEn": "Two supermarkets?", "quality": "wrong", "feedbackEs": "Ella dijo two blocks, dos cuadras, y un supermercado. Confirma: Two blocks, then the supermarket.", "next": "n4" }
+      ]
+    },
+    "n4": {
+      "textEn": "Are you taking the train to the airport?",
+      "textEs": "¿Vas a tomar el tren al aeropuerto?",
+      "choices": [
+        { "textEn": "No, I'm going downtown.", "quality": "best", "feedbackEs": "Muy bien: I'm going para un plan y downtown para el centro de la ciudad.", "next": "n5" },
+        { "textEn": "No, I go to the center.", "quality": "ok", "feedbackEs": "Para un plan de ahora se usa I'm going, y el centro de la ciudad es downtown o the city center.", "next": "n5" },
+        { "textEn": "Yes, I took the train yesterday.", "quality": "wrong", "feedbackEs": "Te preguntan por ahora, no por ayer. Responde No, I'm going downtown.", "next": "n5" }
+      ]
+    },
+    "n5": {
+      "textEn": "Oh, and buy your ticket at the machines before you get on. They take cards.",
+      "textEs": "Ah, y compra el boleto en las máquinas antes de subir. Aceptan tarjeta.",
+      "choices": [
+        { "textEn": "Great tip. Thank you so much for your help!", "quality": "best", "feedbackEs": "Cierre perfecto: valoras el consejo y agradeces de verdad.", "next": "end-good" },
+        { "textEn": "Thank you, you are very kind with me.", "quality": "ok", "feedbackEs": "Se dice kind to me, no with me. Basta con Thank you, you're very kind.", "next": "end-good" },
+        { "textEn": "Okay. Bye.", "quality": "wrong", "feedbackEs": "Suena seco después de tanta ayuda. Agradece: Thank you so much for your help!", "next": "end-soso" }
+      ]
+    },
+    "end-good": {
+      "textEn": "You're very welcome! Have a nice trip.",
+      "textEs": "¡Con mucho gusto! Que tengas buen viaje.",
+      "end": true
+    },
+    "end-soso": {
+      "textEn": "Oh... okay. Bye, then.",
+      "textEs": "Ah... bueno. Adiós, entonces.",
+      "end": true
+    }
+  }
+}

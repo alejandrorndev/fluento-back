@@ -32,6 +32,12 @@ interface SnapshotRow {
   grammarTotal: number;
   grammarA1Passed: number;
   grammarA1Total: number;
+  dialoguesCompleted: number;
+  dialoguesPerfect: number;
+  dialoguesTotal: number;
+  storiesFinished: number;
+  storiesAllEndings: number;
+  storiesTotal: number;
 }
 
 export function toAchievementDto({
@@ -169,7 +175,10 @@ export class AchievementsService {
     return owned;
   }
 
-  /** El snapshot del usuario, con dos consultas. */
+  /**
+   * El snapshot del usuario, con dos consultas. Los finales de historias solo
+   * cuentan si siguen en el contenido (`stories.nodes`).
+   */
   async snapshot(
     manager: EntityManager,
     userId: string,
@@ -201,7 +210,29 @@ export class AchievementsService {
            WHERE ugl.user_id = $1 AND ugl.passed_at IS NOT NULL
              AND gl.cefr_level = 'A1') AS "grammarA1Passed",
          (SELECT COUNT(*)::int FROM grammar_lessons
-           WHERE cefr_level = 'A1') AS "grammarA1Total"`,
+           WHERE cefr_level = 'A1') AS "grammarA1Total",
+         (SELECT COUNT(*)::int FROM user_dialogues
+           WHERE user_id = $1 AND first_completed_at IS NOT NULL)
+           AS "dialoguesCompleted",
+         (SELECT COUNT(*)::int FROM user_dialogues
+           WHERE user_id = $1 AND best_stars = 3) AS "dialoguesPerfect",
+         (SELECT COUNT(*)::int FROM dialogues) AS "dialoguesTotal",
+         (SELECT COUNT(*)::int FROM stories s
+           WHERE EXISTS (
+             SELECT 1 FROM user_story_endings e
+             JOIN jsonb_each(s.nodes) n
+               ON n.value->'ending'->>'id' = e.ending_id
+             WHERE e.user_id = $1 AND e.story_id = s.id))
+           AS "storiesFinished",
+         (SELECT COUNT(*)::int FROM stories s
+           WHERE NOT EXISTS (
+             SELECT 1 FROM jsonb_each(s.nodes) n
+             WHERE n.value ? 'ending' AND NOT EXISTS (
+               SELECT 1 FROM user_story_endings e
+               WHERE e.user_id = $1 AND e.story_id = s.id
+                 AND e.ending_id = n.value->'ending'->>'id')))
+           AS "storiesAllEndings",
+         (SELECT COUNT(*)::int FROM stories) AS "storiesTotal"`,
       [userId],
     );
     // El tema del seed más cerca de completarse: primero los completos,
@@ -231,6 +262,12 @@ export class AchievementsService {
       grammarA1: { done: row.grammarA1Passed, total: row.grammarA1Total },
       grammarAll: { done: row.grammarPassed, total: row.grammarTotal },
       topic: topic ?? null,
+      dialoguesCompleted: row.dialoguesCompleted,
+      dialoguesPerfect: row.dialoguesPerfect,
+      dialoguesAll: { done: row.dialoguesCompleted, total: row.dialoguesTotal },
+      storiesFinished: row.storiesFinished,
+      storiesAllEndings: row.storiesAllEndings,
+      storiesAll: { done: row.storiesFinished, total: row.storiesTotal },
     };
   }
 }

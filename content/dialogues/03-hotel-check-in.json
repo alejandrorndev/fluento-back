@@ -1,0 +1,95 @@
+{
+  "slug": "hotel-check-in",
+  "order": 3,
+  "title": "Registro en el hotel",
+  "cefrLevel": "A1",
+  "category": "daily",
+  "summaryEs": "Llegas a un hotel por la noche y la recepcionista te registra.",
+  "goalEs": "Haz el registro, confirma tu reserva y pregunta lo que necesites.",
+  "character": { "name": "Fatima", "roleEs": "Recepcionista", "avatar": "🧕🏽" },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "Good evening! Welcome to the Harbor Hotel. How can I help you?",
+      "textEs": "¡Buenas noches! Le damos la bienvenida al Hotel Harbor. ¿En qué le puedo ayudar?",
+      "choices": [
+        { "textEn": "Hi! I have a reservation. My last name is García.", "quality": "best", "feedbackEs": "Perfecto: dices que tienes reserva y das tu apellido.", "next": "n2" },
+        { "textEn": "Hello. I have a reserve.", "quality": "ok", "feedbackEs": "Reserve suele ser el verbo reservar. La reserva del hotel es a reservation.", "next": "n2" },
+        { "textEn": "Yes, I help you.", "quality": "wrong", "feedbackEs": "Le ofreciste ayuda a la recepcionista. Di I have a reservation.", "next": "n1r" }
+      ]
+    },
+    "n1r": {
+      "textEn": "Sorry? Are you checking in tonight?",
+      "textEs": "¿Perdón? ¿Viene a registrarse esta noche?",
+      "choices": [
+        { "textEn": "Yes, sorry! I have a reservation.", "quality": "best", "feedbackEs": "Bien: te disculpas y explicas que tienes reserva.", "next": "n2" },
+        { "textEn": "Yes, I want check in.", "quality": "ok", "feedbackEs": "Falta to: I want to check in. Más cortés: I'd like to check in.", "next": "n2" },
+        { "textEn": "Yes, I check tonight.", "quality": "wrong", "feedbackEs": "Check solo significa revisar. Para el hotel se dice check in: I'd like to check in.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "textEn": "Great. Can I see your passport, please?",
+      "textEs": "Perfecto. ¿Me permite su pasaporte, por favor?",
+      "choices": [
+        { "textEn": "Sure, here you are.", "quality": "best", "feedbackEs": "Here you are es lo natural al entregar algo.", "next": "n3" },
+        { "textEn": "Yes, take.", "quality": "ok", "feedbackEs": "Se entiende, pero suena brusco. Al entregar algo se dice Here you are o Here you go.", "next": "n3" },
+        { "textEn": "No, I can see it.", "quality": "wrong", "feedbackEs": "Dijiste que tú puedes verlo. Ella te pide el pasaporte: Sure, here you are.", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "textEn": "Thank you. You're in room 512, for three nights. Is that right?",
+      "textEs": "Gracias. Está en la habitación 512, por tres noches. ¿Es correcto?",
+      "choices": [
+        { "textEn": "Yes, that's right.", "quality": "best", "feedbackEs": "La forma natural de confirmar un dato.", "next": "n4" },
+        { "textEn": "Yes, is correct.", "quality": "ok", "feedbackEs": "En inglés no se omite el sujeto: That's correct o Yes, that's right.", "next": "n4" },
+        { "textEn": "Yes, I am three.", "quality": "wrong", "feedbackEs": "Dijiste «soy tres». Para confirmar: Yes, that's right.", "next": "n4" }
+      ]
+    },
+    "n4": {
+      "textEn": "Perfect. Breakfast is from seven to ten. Any questions?",
+      "textEs": "Perfecto. El desayuno es de siete a diez. ¿Alguna pregunta?",
+      "choices": [
+        { "textEn": "Yes. What's the Wi-Fi password, please?", "quality": "best", "feedbackEs": "Muy bien: una pregunta útil, clara y con please.", "next": "n5" },
+        { "textEn": "No, is all. Thank you.", "quality": "ok", "feedbackEs": "Falta el sujeto: No, that's all, thank you.", "next": "n6" },
+        { "textEn": "Yes, I have breakfast.", "quality": "wrong", "feedbackEs": "Dijiste que desayunas, pero no hiciste ninguna pregunta. Si no tienes preguntas: No, that's all, thanks.", "next": "n4r" }
+      ]
+    },
+    "n4r": {
+      "textEn": "Sorry, do you have a question about breakfast?",
+      "textEs": "Perdón, ¿tiene alguna pregunta sobre el desayuno?",
+      "choices": [
+        { "textEn": "No, sorry. That's all, thanks.", "quality": "best", "feedbackEs": "Bien: aclaras que no tienes preguntas y agradeces.", "next": "n6" },
+        { "textEn": "No question.", "quality": "ok", "feedbackEs": "Suena cortante. Mejor: No questions, thanks o That's all, thanks.", "next": "n6" },
+        { "textEn": "Yes, it is.", "quality": "wrong", "feedbackEs": "Yes, it is no responde la pregunta y confunde. Di No, that's all, thanks.", "next": "n6" }
+      ]
+    },
+    "n5": {
+      "textEn": "It's welcome512. It's also on this card.",
+      "textEs": "Es welcome512. También está en esta tarjeta.",
+      "choices": [
+        { "textEn": "Great, thank you!", "quality": "best", "feedbackEs": "Corto y amable.", "next": "n6" },
+        { "textEn": "Perfect. Thanks you.", "quality": "ok", "feedbackEs": "Se dice Thank you o Thanks, nunca Thanks you.", "next": "n6" },
+        { "textEn": "Can you repeat? I no understand.", "quality": "wrong", "feedbackEs": "La negación necesita do: I don't understand. Además, la contraseña ya está en la tarjeta.", "next": "n6" }
+      ]
+    },
+    "n6": {
+      "textEn": "Here's your key card. The elevator is on the left. Enjoy your stay!",
+      "textEs": "Aquí tiene la tarjeta de su habitación. El ascensor está a la izquierda. ¡Disfrute su estadía!",
+      "choices": [
+        { "textEn": "Thank you! Have a good night.", "quality": "best", "feedbackEs": "Perfecto: agradeces y te despides con Have a good night.", "next": "end-good" },
+        { "textEn": "Thank you. Good evening!", "quality": "ok", "feedbackEs": "Good evening es un saludo al llegar. Para despedirte por la noche di Good night.", "next": "end-good" },
+        { "textEn": "Where is the elevator?", "quality": "wrong", "feedbackEs": "Ella acaba de decir que está a la izquierda: on the left. Escucha bien y responde Thank you!", "next": "end-soso" }
+      ]
+    },
+    "end-good": {
+      "textEn": "You're welcome. Good night!",
+      "textEs": "Con gusto. ¡Buenas noches!",
+      "end": true
+    },
+    "end-soso": {
+      "textEn": "Um... it's right there, on your left.",
+      "textEs": "Eh... está justo ahí, a su izquierda.",
+      "end": true
+    }
+  }
+}

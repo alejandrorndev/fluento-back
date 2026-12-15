@@ -1,0 +1,95 @@
+{
+  "slug": "doctor-appointment",
+  "order": 9,
+  "title": "Cita con el médico",
+  "cefrLevel": "B1",
+  "category": "daily",
+  "summaryEs": "Vas al médico porque te sientes mal desde hace unos días.",
+  "goalEs": "Explica tus síntomas, responde las preguntas de la médica y entiende el tratamiento.",
+  "character": { "name": "Dr. Amara Okafor", "roleEs": "Médica general", "avatar": "👩🏾‍⚕️" },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "Good morning, come on in. What brings you here today?",
+      "textEs": "Buenos días, adelante. ¿Qué te trae por aquí hoy?",
+      "choices": [
+        { "textEn": "Good morning, doctor. I've had a sore throat and a headache for three days.", "quality": "best", "feedbackEs": "Muy bien: present perfect con for para algo que empezó en el pasado y sigue ahora.", "next": "n2" },
+        { "textEn": "Good morning. I have a sore throat since three days.", "quality": "ok", "feedbackEs": "Para una duración se usa for, no since, y el verbo va en present perfect. Di: I've had a sore throat for three days.", "next": "n2" },
+        { "textEn": "I'm fine, thanks. And you?", "quality": "wrong", "feedbackEs": "La pregunta what brings you here no es un saludo: quiere saber por qué viniste. Responde con tus síntomas.", "next": "n1b" }
+      ]
+    },
+    "n1b": {
+      "textEn": "Glad to hear it! But you made an appointment, so is something bothering you?",
+      "textEs": "¡Me alegra oírlo! Pero pediste una cita, así que ¿hay algo que te moleste?",
+      "choices": [
+        { "textEn": "Oh, sorry! Yes, my throat really hurts, and I've had a headache since Monday.", "quality": "best", "feedbackEs": "Bien: corriges el malentendido y describes tus síntomas con claridad.", "next": "n2" },
+        { "textEn": "Ah, yes. Me hurts the throat.", "quality": "ok", "feedbackEs": "Es una traducción literal de me duele la garganta. En inglés el sujeto es la parte del cuerpo: My throat hurts.", "next": "n2" },
+        { "textEn": "No, nothing important.", "quality": "wrong", "feedbackEs": "Si pediste cita, la médica necesita saber qué te pasa. Cuenta tus síntomas aunque parezcan pequeños.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "textEn": "Okay, let's take a look. Have you had a fever?",
+      "textEs": "Bien, vamos a revisarte. ¿Has tenido fiebre?",
+      "choices": [
+        { "textEn": "Yes, I had a temperature of about 38.5 last night.", "quality": "best", "feedbackEs": "Perfecto: have a temperature es muy natural, y das un dato concreto.", "next": "n3" },
+        { "textEn": "Yes, I had fever yesterday at night.", "quality": "ok", "feedbackEs": "Se dice a fever, con artículo, y anoche es last night, no yesterday at night.", "next": "n3" },
+        { "textEn": "Yes, and I'm very constipated.", "quality": "wrong", "feedbackEs": "Constipated es un falso amigo: significa estreñido, no resfriado. Para el resfriado di: I have a cold.", "next": "n2b" }
+      ]
+    },
+    "n2b": {
+      "textEn": "Constipated? Do you mean you're having trouble going to the bathroom?",
+      "textEs": "¿Estreñido? ¿Quieres decir que tienes problemas para ir al baño?",
+      "choices": [
+        { "textEn": "Oh no, sorry! I meant I have a cold: a stuffy nose and a cough.", "quality": "best", "feedbackEs": "Muy bien: aclaras el falso amigo y das los síntomas correctos (stuffy nose, cough).", "next": "n3" },
+        { "textEn": "No, no. I mean I have a cold. I am with a lot of mucus.", "quality": "ok", "feedbackEs": "Estar con no se traduce literal. Di: I have a stuffy nose, o I'm really congested.", "next": "n3" },
+        { "textEn": "Yes, exactly.", "quality": "wrong", "feedbackEs": "Confirmas un síntoma que no tienes y la médica recibirá información falsa. Aclara: No, I meant I have a cold.", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "textEn": "I see. Are you taking any medication right now? And are you allergic to anything?",
+      "textEs": "Ya veo. ¿Estás tomando algún medicamento ahora? ¿Y tienes alguna alergia?",
+      "choices": [
+        { "textEn": "I've been taking ibuprofen for the headache, and I'm allergic to penicillin.", "quality": "best", "feedbackEs": "Excelente: respondes las dos preguntas, y el present perfect continuous expresa bien algo que sigues haciendo.", "next": "n4" },
+        { "textEn": "I take ibuprofen. And I am allergic of penicillin.", "quality": "ok", "feedbackEs": "Allergic va con to, no con of. Di: I'm allergic to penicillin.", "next": "n4" },
+        { "textEn": "No, I don't like medicine.", "quality": "wrong", "feedbackEs": "No respondes lo de las alergias, que es información importante para tu salud. Contesta las dos preguntas.", "next": "n3b" }
+      ]
+    },
+    "n3b": {
+      "textEn": "That's okay, but this is important: are you allergic to any medication?",
+      "textEs": "Está bien, pero esto es importante: ¿tienes alergia a algún medicamento?",
+      "choices": [
+        { "textEn": "Sorry, yes. I'm allergic to penicillin.", "quality": "best", "feedbackEs": "Bien: respuesta directa y con la preposición correcta (allergic to).", "next": "n4" },
+        { "textEn": "Yes, to the penicillin.", "quality": "ok", "feedbackEs": "Con nombres de medicamentos en general no se usa the. Di: Yes, to penicillin.", "next": "n4" },
+        { "textEn": "Why do you need to know that?", "quality": "wrong", "feedbackEs": "Suena desconfiado, y la médica lo necesita para recetarte algo seguro. Responde directamente.", "next": "n4" }
+      ]
+    },
+    "n4": {
+      "textEn": "Thank you. Your throat is quite red, but it looks like a viral infection. I'd recommend rest, plenty of fluids, and ibuprofen for the pain.",
+      "textEs": "Gracias. Tienes la garganta bastante roja, pero parece una infección viral. Te recomiendo reposo, muchos líquidos e ibuprofeno para el dolor.",
+      "choices": [
+        { "textEn": "Okay. How often should I take the ibuprofen?", "quality": "best", "feedbackEs": "Muy bien: How often should I...? es la forma natural de preguntar la frecuencia.", "next": "n5" },
+        { "textEn": "Okay. Each how many hours I take it?", "quality": "ok", "feedbackEs": "Es una traducción literal de cada cuántas horas. Di: How often should I take it?", "next": "n5" },
+        { "textEn": "I want antibiotics. I'm sure I need them.", "quality": "wrong", "feedbackEs": "Exigir antibióticos es inapropiado, y no sirven contra un virus. Si tienes dudas, pregunta: Would antibiotics help?", "next": "end-antibiotics" }
+      ]
+    },
+    "n5": {
+      "textEn": "Every eight hours, with food. If the fever lasts more than three days, come back and see me. Do you have any other questions?",
+      "textEs": "Cada ocho horas, con comida. Si la fiebre dura más de tres días, vuelve a verme. ¿Tienes alguna otra pregunta?",
+      "choices": [
+        { "textEn": "Just one: should I stay home from work for a couple of days?", "quality": "best", "feedbackEs": "Perfecto: pregunta útil y natural, con should para pedir consejo.", "next": "end-good" },
+        { "textEn": "No, that's all. Thank you for attend me.", "quality": "ok", "feedbackEs": "Después de for va el verbo con -ing, y atender aquí es see. Di: Thank you for seeing me.", "next": "end-good" },
+        { "textEn": "No. Bye.", "quality": "wrong", "feedbackEs": "Es demasiado seco; despídete con cortesía: No, that's all, thank you, doctor.", "next": "end-good" }
+      ]
+    },
+    "end-good": {
+      "textEn": "Take a couple of days off if you can, and get plenty of rest. Feel better soon!",
+      "textEs": "Tómate un par de días libres si puedes y descansa mucho. ¡Que te mejores pronto!",
+      "end": true
+    },
+    "end-antibiotics": {
+      "textEn": "I understand, but antibiotics won't help with a virus. Let's stick with rest and fluids, and come back if you don't get better.",
+      "textEs": "Te entiendo, pero los antibióticos no sirven contra un virus. Sigamos con reposo y líquidos, y vuelve si no mejoras.",
+      "end": true
+    }
+  }
+}

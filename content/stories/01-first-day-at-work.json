@@ -1,0 +1,208 @@
+{
+  "slug": "first-day-at-work",
+  "order": 1,
+  "title": "Mi primer día de trabajo",
+  "cefrLevel": "A1",
+  "summaryEs": "Sofía empieza hoy como tester de software en una empresa pequeña. ¿Será un buen primer día?",
+  "cover": "🏢",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "paragraphsEn": [
+        "Today is Monday. It is Sofia's {{first day|primer día|phrase}} at a new job. She is a {{software tester|tester de software|phrase}} at a small company.",
+        "Sofia is happy, but she is also {{nervous|nerviosa|adjective}}. It is 7:30 a.m. The office is far from her {{house|casa|noun}}."
+      ],
+      "question": {
+        "promptEn": "What is Sofia's new job?",
+        "options": ["She is a software tester", "She is a teacher", "She is a doctor", "She is a bus driver"],
+        "answer": "She is a software tester",
+        "explanationEs": "El texto dice: “She is a software tester at a small company.”"
+      },
+      "decision": {
+        "promptEn": "How does Sofia go to the office?",
+        "options": [
+          { "textEn": "She takes the bus.", "next": "s2-bus" },
+          { "textEn": "She walks to the office.", "next": "s2-walk" }
+        ]
+      }
+    },
+    "s2-bus": {
+      "paragraphsEn": [
+        "The bus is {{crowded|lleno de gente|adjective}}, but it is fast. Sofia {{arrives|llega|verb}} at the office at 8:40. She is early!",
+        "A man at the {{front desk|recepción|phrase}} smiles. “Hi, I'm Tom. Welcome! Your team is on the third {{floor|piso|noun}}.”"
+      ],
+      "question": {
+        "promptEn": "What time does Sofia arrive at the office?",
+        "options": ["At 8:40", "At 7:30", "At 9:10", "At 10:00"],
+        "answer": "At 8:40",
+        "explanationEs": "El texto dice: “Sofia arrives at the office at 8:40. She is early!”"
+      },
+      "decision": {
+        "promptEn": "Sofia has twenty minutes. What does she do?",
+        "options": [
+          { "textEn": "Have a coffee with Tom.", "next": "s3-coffee" },
+          { "textEn": "Go up to her desk.", "next": "s3-desk" }
+        ]
+      }
+    },
+    "s2-walk": {
+      "paragraphsEn": [
+        "Sofia walks to the office. The {{weather|clima|noun}} is nice. Then it starts to {{rain|llover|verb}}. She doesn't have an {{umbrella|paraguas|noun}}!",
+        "She arrives at 9:10. Her clothes are {{wet|mojadas|adjective}}, and she is ten minutes {{late|tarde|adjective}}."
+      ],
+      "question": {
+        "promptEn": "Why are Sofia's clothes wet?",
+        "options": ["It rains and she has no umbrella", "She falls into a river", "She drinks a lot of water", "She washes her clothes"],
+        "answer": "It rains and she has no umbrella",
+        "explanationEs": "El texto dice: “Then it starts to rain. She doesn't have an umbrella!”"
+      },
+      "decision": {
+        "promptEn": "Sofia is late and wet. What does she do?",
+        "options": [
+          { "textEn": "Go to her team and say sorry.", "next": "s3-sorry" },
+          { "textEn": "Go to the bathroom and dry her clothes.", "next": "s3-dry" }
+        ]
+      }
+    },
+    "s3-coffee": {
+      "paragraphsEn": [
+        "Tom and Sofia drink coffee in the {{kitchen|cocina|noun}}. Tom is very {{friendly|amable|adjective}}.",
+        "“Our {{team lead|líder del equipo|phrase}} is Maya,” he says. “She is nice, and she loves good {{bug reports|reportes de errores|phrase}}.”",
+        "At 9:00, Maya comes into the kitchen. “Are you Sofia? Welcome! Do you want to meet the team, or start working?”"
+      ],
+      "question": {
+        "promptEn": "What does Maya love, according to Tom?",
+        "options": ["Good bug reports", "Coffee in the morning", "Long meetings", "Funny emails"],
+        "answer": "Good bug reports",
+        "explanationEs": "Tom dice: “She is nice, and she loves good bug reports.”"
+      },
+      "decision": {
+        "promptEn": "What does Sofia say to Maya?",
+        "options": [
+          { "textEn": "“I want to meet the team.”", "next": "s4-team" },
+          { "textEn": "“I want to start working.”", "next": "s5-bug" }
+        ]
+      }
+    },
+    "s3-desk": {
+      "paragraphsEn": [
+        "Sofia goes up to the third floor. The office is {{quiet|silenciosa|adjective}}. Nobody is there.",
+        "On her desk, there is a new {{laptop|portátil|noun}} and a {{note|nota|noun}}: “Welcome, Sofia! The team meeting is at 9:30 in Room B. — Maya”"
+      ],
+      "question": {
+        "promptEn": "Where is the team meeting?",
+        "options": ["In Room B", "In the kitchen", "At the front desk", "On the bus"],
+        "answer": "In Room B",
+        "explanationEs": "La nota dice: “The team meeting is at 9:30 in Room B.”"
+      },
+      "decision": {
+        "promptEn": "It is 8:50. What does Sofia do?",
+        "options": [
+          { "textEn": "Open the laptop and start testing.", "next": "s5-bug" },
+          { "textEn": "Go to Room B and wait for the team.", "next": "s4-team" }
+        ]
+      }
+    },
+    "s3-sorry": {
+      "paragraphsEn": [
+        "Sofia goes up to the third floor. A woman with short hair says, “Hi! You are Sofia, right? I'm Maya, the team lead.”",
+        "“Yes. I'm so sorry I'm late,” says Sofia. “It's raining a lot.” Maya {{laughs|se ríe|verb}}. “{{Don't worry|No te preocupes|phrase}}! Here's a {{towel|toalla|noun}}.”",
+        "Then Maya gives her a laptop. “Do you have any questions?”"
+      ],
+      "decision": {
+        "promptEn": "What does Sofia say?",
+        "options": [
+          { "textEn": "“Yes. Can I meet the team?”", "next": "s4-team" },
+          { "textEn": "“No, thanks. I'm ready to start.”", "next": "s5-bug" }
+        ]
+      }
+    },
+    "s3-dry": {
+      "paragraphsEn": [
+        "Sofia goes to the {{bathroom|baño|noun}}. She dries her shirt with the {{hand dryer|secador de manos|phrase}}. It is very slow! Twenty minutes {{pass|pasan|verb}}.",
+        "Then her phone {{rings|suena|verb}}. It is Maya, her new boss."
+      ],
+      "question": {
+        "promptEn": "Who calls Sofia?",
+        "options": ["Maya, her new boss", "Tom, the man at the front desk", "Her mother", "The bus driver"],
+        "answer": "Maya, her new boss",
+        "explanationEs": "El texto dice: “It is Maya, her new boss.”"
+      },
+      "decision": {
+        "promptEn": "What does Sofia do?",
+        "options": [
+          { "textEn": "Answer the phone and go to her team.", "next": "s4-team" },
+          { "textEn": "Don't answer. Finish drying her shirt.", "next": "end-missed" }
+        ]
+      }
+    },
+    "s4-team": {
+      "paragraphsEn": [
+        "Sofia {{meets|conoce|verb}} the team in a small room. There are four people. Maya is the team lead. Lucas and Ana are {{developers|desarrolladores|noun}}. Ben is a {{designer|diseñador|noun}}.",
+        "Lucas says, “Welcome, Sofia! I have a new {{login page|página de inicio de sesión|phrase}}. Can you test it today?”"
+      ],
+      "question": {
+        "promptEn": "What is Ben's job?",
+        "options": ["He is a designer", "He is a developer", "He is the team lead", "He is a software tester"],
+        "answer": "He is a designer",
+        "explanationEs": "El texto dice: “Ben is a designer.”"
+      },
+      "decision": {
+        "promptEn": "What does Sofia say to Lucas?",
+        "options": [
+          { "textEn": "“Sure! I can test it now.”", "next": "s5-bug" },
+          { "textEn": "“Sorry, I need to set up my laptop first.”", "next": "end-calm" }
+        ]
+      }
+    },
+    "s5-bug": {
+      "paragraphsEn": [
+        "Sofia opens the new login page. She writes an {{email address|dirección de correo|phrase}}, but no {{password|contraseña|noun}}. She clicks “Log in”... and she is in!",
+        "This is a big {{bug|error (de software)|noun}}. With no password, anyone can open any {{account|cuenta|noun}}. Sofia looks around. Everyone is busy."
+      ],
+      "question": {
+        "promptEn": "What is the problem with the login page?",
+        "options": ["You can log in with no password", "The page is very slow", "The button is the wrong color", "The email address is wrong"],
+        "answer": "You can log in with no password",
+        "explanationEs": "Sofía escribe el correo pero no la contraseña, y aun así entra: “With no password, anyone can open any account.”"
+      },
+      "decision": {
+        "promptEn": "Sofia finds a big bug. What does she do?",
+        "options": [
+          { "textEn": "Write a clear bug report with all the steps.", "next": "end-great" },
+          { "textEn": "Say nothing. It's only her first day.", "next": "end-silent" }
+        ]
+      }
+    },
+    "end-great": {
+      "paragraphsEn": [
+        "Sofia writes the {{steps|pasos|noun}}: 1. Open the login page. 2. Write an email address. 3. Don't write a password. 4. Click “Log in”.",
+        "Maya reads the report. “Wow! This is clear and simple. Great job, Sofia!” Lucas {{fixes|arregla|verb}} the bug in ten minutes.",
+        "At lunch, the team takes Sofia out for pizza. She isn't nervous now. What a first day!"
+      ],
+      "ending": { "id": "great-day", "titleEs": "¡Un primer día genial!", "type": "good" }
+    },
+    "end-calm": {
+      "paragraphsEn": [
+        "Sofia {{installs|instala|verb}} programs on her laptop all day. Everything is very slow.",
+        "At 5 p.m., she is {{tired|cansada|adjective}}. Lucas says, “No problem. You can test my page tomorrow.” It is a quiet first day: not bad, but not very exciting."
+      ],
+      "ending": { "id": "quiet-day", "titleEs": "Un día tranquilo", "type": "neutral" }
+    },
+    "end-missed": {
+      "paragraphsEn": [
+        "At 10:00, Sofia goes up to the third floor. The meeting is {{over|terminada|adjective}}. Maya says, “We called you, Sofia!”",
+        "Sofia feels bad. Maya isn't angry, and she {{explains|explica|verb}} everything again. But Sofia learns two {{lessons|lecciones|noun}}: answer the boss's calls, and always carry an umbrella!"
+      ],
+      "ending": { "id": "missed-meeting", "titleEs": "La reunión perdida", "type": "neutral" }
+    },
+    "end-silent": {
+      "paragraphsEn": [
+        "Sofia says nothing. The next day, the new login page is {{live|en producción|adjective}}.",
+        "A {{customer|cliente|noun}} writes an angry email: “I can see other people's accounts!” Maya is very {{worried|preocupada|adjective}}, and the team works all night.",
+        "Sofia learns a hard lesson: a good tester never keeps a bug {{secret|en secreto|adjective}}."
+      ],
+      "ending": { "id": "hidden-bug", "titleEs": "El error escondido", "type": "bad" }
+    }
+  }
+}

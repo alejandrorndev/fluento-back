@@ -3,11 +3,17 @@ import { UserAchievement } from '../achievements/user-achievement.entity.js';
 import { buildDataSourceOptions } from './data-source.options.js';
 import { Topic } from '../content/topic.entity.js';
 import { Word } from '../content/word.entity.js';
+import { DialogueRun } from '../dialogues/dialogue-run.entity.js';
+import { Dialogue } from '../dialogues/dialogue.entity.js';
+import { UserDialogue } from '../dialogues/user-dialogue.entity.js';
 import { UserStats } from '../gamification/user-stats.entity.js';
 import { GrammarAttempt } from '../grammar/grammar-attempt.entity.js';
 import { GrammarLesson } from '../grammar/grammar-lesson.entity.js';
 import { UserGrammarLesson } from '../grammar/user-grammar-lesson.entity.js';
 import { UserWord } from '../review/user-word.entity.js';
+import { StoryRun } from '../stories/story-run.entity.js';
+import { Story } from '../stories/story.entity.js';
+import { UserStoryEnding } from '../stories/user-story-ending.entity.js';
 import { Attempt } from '../study/attempt.entity.js';
 import { StudySession } from '../study/study-session.entity.js';
 import { SurvivalRun } from '../survival/survival-run.entity.js';
@@ -53,6 +59,12 @@ describe('buildDataSourceOptions', () => {
       GrammarAttempt,
       UserGrammarLesson,
       UserAchievement,
+      Dialogue,
+      DialogueRun,
+      UserDialogue,
+      Story,
+      StoryRun,
+      UserStoryEnding,
     ]);
     expect(options.migrations).toBe(MIGRATIONS);
     expect(MIGRATIONS.map((m) => m.name)).toEqual([
@@ -64,6 +76,8 @@ describe('buildDataSourceOptions', () => {
       'MyWords1796940000000',
       'Grammar1796950000000',
       'Achievements1796960000000',
+      'Dialogues1796970000000',
+      'Stories1796980000000',
     ]);
   });
 

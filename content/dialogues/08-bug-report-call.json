@@ -1,0 +1,100 @@
+{
+  "slug": "bug-report-call",
+  "order": 8,
+  "title": "Explica un bug a un desarrollador",
+  "cefrLevel": "B1",
+  "category": "work",
+  "summaryEs": "Encontraste un bug en el checkout y llamas a un desarrollador para explicárselo.",
+  "goalEs": "Describe el bug con claridad: qué pasa, cómo reproducirlo y en qué entorno.",
+  "character": { "name": "Kenji", "roleEs": "Desarrollador backend", "avatar": "👨‍💻" },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "Hey, thanks for calling. I saw your message. What's going on?",
+      "textEs": "Hola, gracias por llamar. Vi tu mensaje. ¿Qué está pasando?",
+      "choices": [
+        { "textEn": "Hi Kenji! I found a bug on the checkout page. Do you have a few minutes to go over it?", "quality": "best", "feedbackEs": "Muy bien: dices qué encontraste y dónde, y preguntas con cortesía si tiene tiempo.", "next": "n2" },
+        { "textEn": "Hi. I find a bug in the checkout.", "quality": "ok", "feedbackEs": "Usaste el presente, pero ya lo encontraste: es pasado. Di: I found a bug on the checkout page.", "next": "n2" },
+        { "textEn": "Hi! Everything is broken. Nothing works!", "quality": "wrong", "feedbackEs": "Exagerar alarma al equipo y no ayuda a encontrar el problema. Di qué parte concreta falla.", "next": "n1b" }
+      ]
+    },
+    "n1b": {
+      "textEn": "Whoa, everything? Can you be more specific? Which part isn't working?",
+      "textEs": "Uy, ¿todo? ¿Puedes darme más detalles? ¿Qué parte no funciona?",
+      "choices": [
+        { "textEn": "Sorry, I exaggerated. It's just the checkout page. The payment button doesn't respond.", "quality": "best", "feedbackEs": "Bien: reconoces la exageración y das el dato concreto.", "next": "n2" },
+        { "textEn": "The checkout. The button of payment don't work.", "quality": "ok", "feedbackEs": "En inglés el sustantivo que describe va antes: the payment button. Y con tercera persona es doesn't, no don't.", "next": "n2" },
+        { "textEn": "I don't know, all the app.", "quality": "wrong", "feedbackEs": "Sigue siendo muy vago y all the app no es natural. Señala la pantalla concreta: the checkout page.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "textEn": "Okay. So what exactly happens when you try to pay?",
+      "textEs": "Vale. Entonces, ¿qué pasa exactamente cuando intentas pagar?",
+      "choices": [
+        { "textEn": "When I click \"Pay now\", the spinner keeps loading, and after about thirty seconds I get a timeout error.", "quality": "best", "feedbackEs": "Excelente: describes la acción, lo que ves y cuánto tarda, justo lo que un desarrollador necesita.", "next": "n3" },
+        { "textEn": "It stays charging and then appears an error.", "quality": "ok", "feedbackEs": "Charging es cargar una batería; para una página se dice loading. Además, el sujeto va antes del verbo: an error appears.", "next": "n3" },
+        { "textEn": "I think the developer forgot something in the code.", "quality": "wrong", "feedbackEs": "Culpar a alguien sin datos crea tensión y no describe el bug. Cuenta solo lo que observas.", "next": "n2b" }
+      ]
+    },
+    "n2b": {
+      "textEn": "Hmm, let's not guess yet. Just tell me what you actually see on the screen.",
+      "textEs": "Mmm, no adivinemos todavía. Solo dime qué ves realmente en la pantalla.",
+      "choices": [
+        { "textEn": "Fair enough. The spinner keeps loading, and then I get a timeout error.", "quality": "best", "feedbackEs": "Muy bien: fair enough acepta la corrección y pasas a los hechos.", "next": "n3" },
+        { "textEn": "I see a error of timeout.", "quality": "ok", "feedbackEs": "Antes de vocal se usa an, y el sustantivo descriptivo va primero. Di: I see a timeout error.", "next": "n3" },
+        { "textEn": "I see the bug.", "quality": "wrong", "feedbackEs": "No da ninguna información útil. Describe el mensaje o el comportamiento que ves.", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "textEn": "Got it. Can you reproduce it every time? What are the steps?",
+      "textEs": "Entendido. ¿Puedes reproducirlo siempre? ¿Cuáles son los pasos?",
+      "choices": [
+        { "textEn": "Yes, every time. I add any product to the cart, go to checkout, enter a test card, and click \"Pay now\".", "quality": "best", "feedbackEs": "Perfecto: pasos claros, en orden y fáciles de seguir.", "next": "n4" },
+        { "textEn": "Yes, always. First I put a product in the cart, after I go to checkout and I press pay.", "quality": "ok", "feedbackEs": "Para encadenar pasos se usa then, no after. Di: First I add a product, then I go to checkout.", "next": "n4" },
+        { "textEn": "Sometimes yes, sometimes no. I don't remember the steps.", "quality": "wrong", "feedbackEs": "Un reporte sin pasos es muy difícil de investigar. Antes de llamar, anota los pasos exactos.", "next": "n3b" }
+      ]
+    },
+    "n3b": {
+      "textEn": "That makes it tricky. Could you try again now, while we're on the call?",
+      "textEs": "Eso lo complica. ¿Podrías intentarlo otra vez ahora, mientras estamos en la llamada?",
+      "choices": [
+        { "textEn": "Sure, give me a second... Okay, it happened again. I'll write down the exact steps in the ticket.", "quality": "best", "feedbackEs": "Muy bien: colaboras en el momento y te comprometes a documentar los pasos.", "next": "n4" },
+        { "textEn": "OK, I try it now... yes, it passed again.", "quality": "ok", "feedbackEs": "Pasó se traduce como it happened, no it passed. Y para algo que vas a hacer ya, di: I'll try it now.", "next": "n4" },
+        { "textEn": "Can't you just try it yourself?", "quality": "wrong", "feedbackEs": "Suena poco colaborativo: reproducir el bug es parte de tu trabajo como QA. Ofrécete a probarlo durante la llamada.", "next": "end-stalled" }
+      ]
+    },
+    "n4": {
+      "textEn": "Thanks. Which environment are you testing in? And does it happen in every browser?",
+      "textEs": "Gracias. ¿En qué entorno estás probando? ¿Y pasa en todos los navegadores?",
+      "choices": [
+        { "textEn": "It's on staging. I've reproduced it in Chrome and Firefox, but it works fine in Safari.", "quality": "best", "feedbackEs": "Excelente: das el entorno y comparas navegadores, lo que ayuda a acotar el problema.", "next": "n5" },
+        { "textEn": "Is in staging. In Safari works, in Chrome and Firefox no.", "quality": "ok", "feedbackEs": "En inglés el sujeto no se omite: It's on staging. It works in Safari, but not in Chrome or Firefox.", "next": "n5" },
+        { "textEn": "On my computer.", "quality": "wrong", "feedbackEs": "No responde la pregunta: Kenji necesita el entorno (staging, producción) y los navegadores.", "next": "n5" }
+      ]
+    },
+    "n5": {
+      "textEn": "Okay, that helps. Did you check the browser console or the network tab for errors?",
+      "textEs": "Vale, eso ayuda. ¿Revisaste la consola del navegador o la pestaña de red para ver errores?",
+      "choices": [
+        { "textEn": "Yes, the payment request returns a 504 from the API. I'll attach a screenshot and the HAR file to the ticket.", "quality": "best", "feedbackEs": "Perfecto: das la evidencia técnica y dices cómo la vas a compartir.", "next": "end-good" },
+        { "textEn": "Yes, the API returns a 504. I will attach you the screenshot.", "quality": "ok", "feedbackEs": "Attach no lleva a la persona después del verbo. Di: I'll attach the screenshot to the ticket, o I'll send you the screenshot.", "next": "end-good" },
+        { "textEn": "No. What is the network tab?", "quality": "wrong", "feedbackEs": "Como QA, revisar la consola y la red es básico para un buen reporte. Hazlo antes de llamar y adjunta lo que encuentres.", "next": "end-handover" }
+      ]
+    },
+    "end-good": {
+      "textEn": "Perfect, a 504 points to the payment service. Send me the ticket and I'll start on it right away. Great report!",
+      "textEs": "Perfecto, un 504 apunta al servicio de pagos. Envíame el ticket y empiezo con él de inmediato. ¡Gran reporte!",
+      "end": true
+    },
+    "end-handover": {
+      "textEn": "No worries, I'll check the logs myself. Next time, take a look at the console and the network tab first. It saves us both a lot of time.",
+      "textEs": "No te preocupes, revisaré los logs yo mismo. La próxima vez, mira primero la consola y la pestaña de red. Nos ahorra mucho tiempo a los dos.",
+      "end": true
+    },
+    "end-stalled": {
+      "textEn": "Uh, sure... Just send me a ticket with whatever you have, and I'll look at it when I can.",
+      "textEs": "Eh, claro... Solo envíame un ticket con lo que tengas y lo miraré cuando pueda.",
+      "end": true
+    }
+  }
+}

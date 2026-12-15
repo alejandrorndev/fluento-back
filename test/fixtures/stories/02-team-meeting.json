@@ -1,0 +1,113 @@
+{
+  "slug": "team-meeting",
+  "order": 2,
+  "title": "La reunión del equipo (prueba)",
+  "cefrLevel": "B1",
+  "summaryEs": "Marta presenta una demo a su equipo.",
+  "cover": "📊",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "paragraphsEn": [
+        "Marta has a {{demo|demostración|noun}} for her team {{tomorrow|mañana|adverb}}."
+      ],
+      "question": {
+        "promptEn": "When is the demo?",
+        "options": ["Tomorrow", "Today", "Next week", "Yesterday"],
+        "answer": "Tomorrow",
+        "explanationEs": "El texto dice: for her team tomorrow."
+      },
+      "decision": {
+        "promptEn": "How does Marta prepare?",
+        "options": [
+          { "textEn": "Prepare slides.", "next": "s2" },
+          { "textEn": "Write notes.", "next": "s2b" }
+        ]
+      }
+    },
+    "s2": {
+      "paragraphsEn": [
+        "The slides take {{longer than expected|más de lo esperado|phrase}}."
+      ],
+      "question": {
+        "promptEn": "What happens with the slides?",
+        "options": [
+          "They take a long time",
+          "They are lost",
+          "They are perfect",
+          "They are in Spanish"
+        ],
+        "answer": "They take a long time",
+        "explanationEs": "El texto dice: The slides take longer than expected."
+      },
+      "decision": {
+        "promptEn": "What does Marta do?",
+        "options": [
+          { "textEn": "Ask a teammate for help.", "next": "s3" },
+          { "textEn": "Work alone.", "next": "s2b" }
+        ]
+      }
+    },
+    "s2b": {
+      "paragraphsEn": [
+        "It is the day of the meeting. Marta feels {{ready|lista|adjective}}."
+      ],
+      "decision": {
+        "promptEn": "Does Marta start on time?",
+        "options": [
+          { "textEn": "Start the meeting.", "next": "s3" },
+          { "textEn": "Ask for more time.", "next": "s3-late" }
+        ]
+      }
+    },
+    "s3": {
+      "paragraphsEn": [
+        "The {{laptop|portátil|noun}} works. Everyone is {{listening|escuchando|verb}}."
+      ],
+      "question": {
+        "promptEn": "Does the laptop work?",
+        "options": [
+          "Yes, it works",
+          "No, it is broken",
+          "There is no laptop",
+          "It has no battery"
+        ],
+        "answer": "Yes, it works",
+        "explanationEs": "El texto dice: The laptop works."
+      },
+      "decision": {
+        "promptEn": "Show the demo?",
+        "options": [
+          { "textEn": "Show the demo.", "next": "end-success" },
+          { "textEn": "Skip the demo.", "next": "end-fail" }
+        ]
+      }
+    },
+    "s3-late": {
+      "paragraphsEn": [
+        "The team waits ten minutes. The {{manager|jefe|noun}} is not happy."
+      ],
+      "question": {
+        "promptEn": "How long does the team wait?",
+        "options": ["Ten minutes", "One hour", "Two minutes", "All day"],
+        "answer": "Ten minutes",
+        "explanationEs": "El texto dice: The team waits ten minutes."
+      },
+      "decision": {
+        "promptEn": "What does Marta say?",
+        "options": [
+          { "textEn": "Apologize.", "next": "end-success" },
+          { "textEn": "Blame the laptop.", "next": "end-fail" }
+        ]
+      }
+    },
+    "end-success": {
+      "paragraphsEn": ["The team loves the {{feature|funcionalidad|noun}}."],
+      "ending": { "id": "success", "titleEs": "Un éxito", "type": "good" }
+    },
+    "end-fail": {
+      "paragraphsEn": ["The meeting ends {{badly|mal|adverb}}."],
+      "ending": { "id": "fail", "titleEs": "Una mala reunión", "type": "bad" }
+    }
+  }
+}

@@ -2,7 +2,9 @@ import { ApiProperty } from '@nestjs/swagger';
 import { DashboardAchievementsDto } from '../../achievements/dto/achievement.dto.js';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { MeStatsDto } from '../../gamification/dto/stats.dto.js';
+import { DashboardDialoguesDto } from '../../dialogues/dto/dialogues.dto.js';
 import { DashboardGrammarDto } from '../../grammar/dto/grammar.dto.js';
+import { DashboardStoriesDto } from '../../stories/dto/stories.dto.js';
 
 /** El usuario actual, resumido para el saludo. */
 export class DashboardUserDto {
@@ -118,6 +120,18 @@ export class DashboardDto {
     description: 'Gramática: próxima lección para practicar y avance.',
   })
   grammar: DashboardGrammarDto;
+
+  @ApiProperty({
+    type: DashboardDialoguesDto,
+    description: 'Diálogos: el siguiente para jugar y el avance.',
+  })
+  dialogues: DashboardDialoguesDto;
+
+  @ApiProperty({
+    type: DashboardStoriesDto,
+    description: 'Historias: finales descubiertos y la siguiente para leer.',
+  })
+  stories: DashboardStoriesDto;
 
   @ApiProperty({
     type: DashboardAchievementsDto,

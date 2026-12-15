@@ -1,0 +1,95 @@
+{
+  "slug": "coffee-order",
+  "order": 1,
+  "title": "Pide un café",
+  "cefrLevel": "A1",
+  "category": "daily",
+  "summaryEs": "Entras a una cafetería y la barista te atiende.",
+  "goalEs": "Pide un café de forma amable, elige el tamaño y paga.",
+  "character": { "name": "Maya", "roleEs": "Barista", "avatar": "👩🏽‍🍳" },
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "textEn": "Hi there! What can I get you?",
+      "textEs": "¡Hola! ¿Qué te sirvo?",
+      "choices": [
+        { "textEn": "Hi! Can I have a coffee, please?", "quality": "best", "feedbackEs": "Perfecto: saludas y pides con Can I have... please?, que es lo más natural.", "next": "n2" },
+        { "textEn": "I want a coffee.", "quality": "ok", "feedbackEs": "Se entiende, pero I want suena brusco al pedir. Mejor: Can I have a coffee, please?", "next": "n2" },
+        { "textEn": "I am a coffee.", "quality": "wrong", "feedbackEs": "Dijiste «soy un café». Para pedir algo usa Can I have a coffee, please?", "next": "n1r" }
+      ]
+    },
+    "n1r": {
+      "textEn": "Ha! You're a coffee? Do you mean you want a coffee?",
+      "textEs": "¡Ja! ¿Eres un café? ¿Quieres decir que quieres un café?",
+      "choices": [
+        { "textEn": "Oops, sorry! Yes, a coffee, please.", "quality": "best", "feedbackEs": "Bien: te disculpas con humor y corriges con a coffee, please.", "next": "n2" },
+        { "textEn": "Yes, coffee.", "quality": "ok", "feedbackEs": "Se entiende, pero suena seco. Agrega el artículo y please: Yes, a coffee, please.", "next": "n2" },
+        { "textEn": "Yes, I am.", "quality": "wrong", "feedbackEs": "Con Yes, I am confirmas que eres un café. Responde Yes, a coffee, please.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "textEn": "Sure! What size? Small, medium or large?",
+      "textEs": "¡Claro! ¿De qué tamaño? ¿Pequeño, mediano o grande?",
+      "choices": [
+        { "textEn": "Medium, please.", "quality": "best", "feedbackEs": "Corto, claro y amable: el tamaño y please.", "next": "n3" },
+        { "textEn": "Median, please.", "quality": "ok", "feedbackEs": "Casi: median es la mediana en estadística. El tamaño mediano es medium.", "next": "n3" },
+        { "textEn": "Yes, please.", "quality": "wrong", "feedbackEs": "Te preguntan un tamaño, no si quieres algo. Responde, por ejemplo, Medium, please.", "next": "n2r" }
+      ]
+    },
+    "n2r": {
+      "textEn": "Sorry, which size? Small, medium or large?",
+      "textEs": "Perdona, ¿qué tamaño? ¿Pequeño, mediano o grande?",
+      "choices": [
+        { "textEn": "Oh, sorry. Small, please.", "quality": "best", "feedbackEs": "Bien: te disculpas y dices el tamaño con please.", "next": "n3" },
+        { "textEn": "The small.", "quality": "ok", "feedbackEs": "Se entiende, pero aquí no va the y falta please: Small, please.", "next": "n3" },
+        { "textEn": "Is good size.", "quality": "wrong", "feedbackEs": "La frase no tiene sujeto y no dice qué tamaño quieres. Di Small, please.", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "textEn": "Great. Would you like milk in it?",
+      "textEs": "Perfecto. ¿Lo quieres con leche?",
+      "choices": [
+        { "textEn": "Yes, please. Just a little.", "quality": "best", "feedbackEs": "Muy natural: Just a little indica que quieres un poco.", "next": "n4" },
+        { "textEn": "Yes, with much milk.", "quality": "ok", "feedbackEs": "En frases afirmativas no se usa much, sino a lot of: Yes, with a lot of milk.", "next": "n4" },
+        { "textEn": "Yes, with leche, please.", "quality": "wrong", "feedbackEs": "Usaste la palabra en español y la barista no la entiende. Leche en inglés es milk.", "next": "n4" }
+      ]
+    },
+    "n4": {
+      "textEn": "Anything to eat? Our croissants are fresh today.",
+      "textEs": "¿Algo de comer? Hoy los croissants están recién hechos.",
+      "choices": [
+        { "textEn": "Ooh, yes! A croissant, please.", "quality": "best", "feedbackEs": "Natural y amable: a croissant, please.", "next": "n5" },
+        { "textEn": "No, only the coffee.", "quality": "ok", "feedbackEs": "Se entiende, pero en inglés se dice just: No, just the coffee, thanks.", "next": "n6" },
+        { "textEn": "Yes, give me croissant.", "quality": "wrong", "feedbackEs": "Give me suena a orden y falta el artículo. Di Yes, a croissant, please.", "next": "n5" }
+      ]
+    },
+    "n5": {
+      "textEn": "Good choice! Do you want it warm?",
+      "textEs": "¡Buena elección! ¿Lo quieres calentito?",
+      "choices": [
+        { "textEn": "Yes, please. That sounds great.", "quality": "best", "feedbackEs": "Perfecto: aceptas con please y muestras entusiasmo.", "next": "n6" },
+        { "textEn": "Yes, hot.", "quality": "ok", "feedbackEs": "Hot es muy caliente; para comida tibia se dice warm. Mejor: Yes, please.", "next": "n6" },
+        { "textEn": "Yes, I'm warm.", "quality": "wrong", "feedbackEs": "Dijiste «tengo calor». Para aceptar basta con Yes, please.", "next": "n6" }
+      ]
+    },
+    "n6": {
+      "textEn": "Here you go! Cash or card?",
+      "textEs": "¡Aquí tienes! ¿Efectivo o tarjeta?",
+      "choices": [
+        { "textEn": "Card, please. Thank you!", "quality": "best", "feedbackEs": "Claro y amable: eliges una opción y das las gracias.", "next": "end-good" },
+        { "textEn": "With card.", "quality": "ok", "feedbackEs": "Es un calco de «con tarjeta». Se dice By card o simplemente Card, please.", "next": "end-good" },
+        { "textEn": "Yes.", "quality": "wrong", "feedbackEs": "La pregunta ofrece dos opciones y Yes no elige ninguna. Di Card, please o Cash, please.", "next": "end-soso" }
+      ]
+    },
+    "end-good": {
+      "textEn": "Perfect. Have a great day!",
+      "textEs": "Perfecto. ¡Que tengas un gran día!",
+      "end": true
+    },
+    "end-soso": {
+      "textEn": "Um... okay. I'll just give you the card machine. Here's your order.",
+      "textEs": "Eh... bueno. Te paso el datáfono. Aquí está tu pedido.",
+      "end": true
+    }
+  }
+}

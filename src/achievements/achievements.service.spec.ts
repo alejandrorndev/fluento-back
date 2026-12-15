@@ -19,6 +19,12 @@ const SNAPSHOT_ROW = {
   grammarTotal: 0,
   grammarA1Passed: 0,
   grammarA1Total: 0,
+  dialoguesCompleted: 0,
+  dialoguesPerfect: 0,
+  dialoguesTotal: 12,
+  storiesFinished: 0,
+  storiesAllEndings: 0,
+  storiesTotal: 6,
 };
 
 /** `manager.query` falso: responde según la consulta. */
@@ -82,7 +88,7 @@ describe('AchievementsService.evaluate', () => {
 });
 
 describe('AchievementsService.snapshot', () => {
-  it('arma los pares de gramática y el tema', async () => {
+  it('arma los pares de gramática, el tema, los diálogos y las historias', async () => {
     const { manager } = fakeManager([]);
     await expect(service().snapshot(manager, 'user-1')).resolves.toEqual({
       completedSessions: 1,
@@ -97,6 +103,12 @@ describe('AchievementsService.snapshot', () => {
       grammarA1: { done: 0, total: 0 },
       grammarAll: { done: 0, total: 0 },
       topic: { done: 3, total: 7 },
+      dialoguesCompleted: 0,
+      dialoguesPerfect: 0,
+      dialoguesAll: { done: 0, total: 12 },
+      storiesFinished: 0,
+      storiesAllEndings: 0,
+      storiesAll: { done: 0, total: 6 },
     });
   });
 });
