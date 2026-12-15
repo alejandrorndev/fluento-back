@@ -1,11 +1,16 @@
 import type { DataSourceOptions } from 'typeorm';
+import { UserAchievement } from '../achievements/user-achievement.entity.js';
 import { buildDataSourceOptions } from './data-source.options.js';
 import { Topic } from '../content/topic.entity.js';
 import { Word } from '../content/word.entity.js';
 import { UserStats } from '../gamification/user-stats.entity.js';
+import { GrammarAttempt } from '../grammar/grammar-attempt.entity.js';
+import { GrammarLesson } from '../grammar/grammar-lesson.entity.js';
+import { UserGrammarLesson } from '../grammar/user-grammar-lesson.entity.js';
 import { UserWord } from '../review/user-word.entity.js';
 import { Attempt } from '../study/attempt.entity.js';
 import { StudySession } from '../study/study-session.entity.js';
+import { SurvivalRun } from '../survival/survival-run.entity.js';
 import { User } from '../users/user.entity.js';
 import { MIGRATIONS } from './migrations.js';
 import { SnakeNamingStrategy } from './snake-naming.strategy.js';
@@ -43,6 +48,11 @@ describe('buildDataSourceOptions', () => {
       StudySession,
       Attempt,
       UserStats,
+      SurvivalRun,
+      GrammarLesson,
+      GrammarAttempt,
+      UserGrammarLesson,
+      UserAchievement,
     ]);
     expect(options.migrations).toBe(MIGRATIONS);
     expect(MIGRATIONS.map((m) => m.name)).toEqual([
@@ -50,6 +60,10 @@ describe('buildDataSourceOptions', () => {
       'StudySessions1796920542160',
       'UserStats1796922577635',
       'UserLevelChoice1796924795045',
+      'SurvivalRuns1796930000000',
+      'MyWords1796940000000',
+      'Grammar1796950000000',
+      'Achievements1796960000000',
     ]);
   });
 

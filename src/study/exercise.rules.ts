@@ -77,12 +77,23 @@ export function normalizeAnswer(text: string): string {
   return text.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
+/** Lo que necesita la corrección de un `write`. */
+export interface WrittenWord {
+  term: string;
+  /** Frase con `{{…}}`; `null` en una palabra propia sin ejemplo. */
+  exampleEn: string | null;
+}
+
 /**
- * Respuesta esperada de un `write`: el texto dentro de `{{…}}`. Devuelve `''`
- * si la frase no tiene marcador (el seed lo impide).
+ * Respuesta esperada de un `write`: el texto dentro de `{{…}}` del ejemplo
+ * (puede ser una forma de `term`, p. ej. "postponed"). Sin ejemplo, o sin
+ * marcador, es `term`.
  */
-export function expectedWrittenAnswer(exampleEn: string): string {
-  return markerText(exampleEn) ?? '';
+export function expectedWrittenAnswer({
+  term,
+  exampleEn,
+}: WrittenWord): string {
+  return (exampleEn === null ? null : markerText(exampleEn)) ?? term;
 }
 
 /** Frase con el hueco: reemplaza `{{…}}` por `____`. */
@@ -90,12 +101,17 @@ export function blankExample(exampleEn: string): string {
   return blankMarkers(exampleEn, '____');
 }
 
+/** Consigna de un `write` sin ejemplo: "Escribe en inglés: {meaningEs}". */
+export function writeInstruction(meaningEs: string): string {
+  return `Escribe en inglés: ${meaningEs}`;
+}
+
 /** Compara con la respuesta esperada ignorando mayúsculas y espacios. */
 export function isWriteAnswerCorrect(
   given: string,
-  exampleEn: string,
+  word: WrittenWord,
 ): boolean {
-  const expected = normalizeAnswer(expectedWrittenAnswer(exampleEn));
+  const expected = normalizeAnswer(expectedWrittenAnswer(word));
   return expected !== '' && normalizeAnswer(given) === expected;
 }
 

@@ -154,7 +154,9 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await dataSource.query('TRUNCATE attempts, study_sessions, user_words');
+    await dataSource.query(
+      'TRUNCATE attempts, study_sessions, user_words, user_achievements',
+    );
     await dataSource.query(`DELETE FROM users WHERE id <> $1`, [userId]);
     await setStats({});
     await setNewWordsPerDay(10);

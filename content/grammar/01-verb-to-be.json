@@ -1,0 +1,185 @@
+{
+  "slug": "verb-to-be",
+  "order": 1,
+  "title": "El verbo to be",
+  "cefrLevel": "A1",
+  "summaryEs": "Úsalo para decir quién eres, cómo estás, dónde estás y cuántos años tienes.",
+  "explanationEs": [
+    "El verbo to be significa ser o estar. En inglés es un solo verbo, así que lo usas para decir quién eres, cómo te sientes, dónde estás o qué edad tienes.",
+    "En presente tiene tres formas: am con I; is con he, she e it; y are con you, we y they. Al hablar se suele contraer: I'm, she's, they're.",
+    "Para negar, agrega not después del verbo: I am not, she isn't. Para preguntar, pon el verbo antes del sujeto: Are you ready? Is he at home?",
+    "Error típico: la edad se dice con to be, no con have. Di I am 25 years old, nunca I have 25 years. Tampoco omitas el verbo: She is tired, no She tired."
+  ],
+  "table": {
+    "headers": [
+      "Sujeto",
+      "Afirmativo",
+      "Negativo",
+      "Contracción"
+    ],
+    "rows": [
+      [
+        "I",
+        "am",
+        "am not",
+        "I'm"
+      ],
+      [
+        "He / She / It",
+        "is",
+        "is not (isn't)",
+        "she's"
+      ],
+      [
+        "You / We / They",
+        "are",
+        "are not (aren't)",
+        "they're"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "She {{is}} a developer.",
+      "es": "Ella es desarrolladora."
+    },
+    {
+      "en": "I {{am}} 28 years old.",
+      "es": "Tengo 28 años."
+    },
+    {
+      "en": "We {{are}} in a meeting right now.",
+      "es": "Estamos en una reunión ahora mismo."
+    },
+    {
+      "en": "The server {{is not}} available.",
+      "es": "El servidor no está disponible."
+    },
+    {
+      "en": "{{Are}} you hungry?",
+      "es": "¿Tienes hambre?"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "I ___ a software tester.",
+      "options": [
+        "am",
+        "is",
+        "are",
+        "be"
+      ],
+      "answer": "am",
+      "explanationEs": "Con I siempre se usa am."
+    },
+    {
+      "type": "choice",
+      "promptEn": "My sister ___ a nurse in Medellín.",
+      "options": [
+        "be",
+        "is",
+        "am",
+        "are"
+      ],
+      "answer": "is",
+      "explanationEs": "My sister equivale a she, así que va is."
+    },
+    {
+      "type": "choice",
+      "promptEn": "Juan and Ana ___ my coworkers.",
+      "options": [
+        "am",
+        "be",
+        "are",
+        "is"
+      ],
+      "answer": "are",
+      "explanationEs": "Dos personas equivalen a they, así que va are."
+    },
+    {
+      "type": "choice",
+      "promptEn": "The coffee ___ very hot.",
+      "options": [
+        "are",
+        "am",
+        "be",
+        "is"
+      ],
+      "answer": "is",
+      "explanationEs": "The coffee equivale a it, así que va is."
+    },
+    {
+      "type": "choice",
+      "promptEn": "He ___ 30 years old.",
+      "options": [
+        "is",
+        "has",
+        "have",
+        "are"
+      ],
+      "answer": "is",
+      "explanationEs": "La edad se dice con to be: he is 30 years old, no he has."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We ___ not ready for the demo yet.",
+      "options": [
+        "be",
+        "are",
+        "is",
+        "am"
+      ],
+      "answer": "are",
+      "explanationEs": "Con we se usa are, también en negativo."
+    },
+    {
+      "type": "choice",
+      "promptEn": "___ the meeting at 3 p.m.?",
+      "options": [
+        "Am",
+        "Does",
+        "Is",
+        "Are"
+      ],
+      "answer": "Is",
+      "explanationEs": "En la pregunta el verbo va primero; the meeting equivale a it: Is."
+    },
+    {
+      "type": "choice",
+      "promptEn": "My parents ___ at home right now.",
+      "options": [
+        "isn't",
+        "don't",
+        "doesn't",
+        "aren't"
+      ],
+      "answer": "aren't",
+      "explanationEs": "My parents equivale a they: la negación de are es aren't."
+    },
+    {
+      "type": "order",
+      "words": [
+        "tired",
+        "very",
+        "is",
+        "she"
+      ],
+      "answer": "she is very tired",
+      "promptEs": "Ordena: Ella está muy cansada."
+    },
+    {
+      "type": "order",
+      "words": [
+        "ready",
+        "you",
+        "the",
+        "for",
+        "are",
+        "meeting"
+      ],
+      "answer": "are you ready for the meeting",
+      "promptEs": "Ordena: ¿Estás listo para la reunión?"
+    }
+  ]
+}

@@ -47,6 +47,10 @@ export class UserStats {
   @Column({ type: 'date', nullable: true })
   lastStudyOn: string | null;
 
+  /** Aciertos de la mejor partida de Supervivencia (fase 2, corte 6). */
+  @Column({ type: 'integer', default: 0 })
+  bestSurvivalScore: number;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 

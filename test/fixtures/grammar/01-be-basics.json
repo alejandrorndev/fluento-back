@@ -1,0 +1,166 @@
+{
+  "slug": "be-basics",
+  "order": 1,
+  "title": "El verbo to be (prueba)",
+  "cefrLevel": "A1",
+  "summaryEs": "Resumen de la lección 1.",
+  "explanationEs": [
+    "Primer párrafo de la lección 1.",
+    "Segundo párrafo de la lección 1."
+  ],
+  "table": {
+    "headers": [
+      "Sujeto",
+      "Verbo"
+    ],
+    "rows": [
+      [
+        "I",
+        "am"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "I {{am}} example 1.",
+      "es": "Ejemplo 1."
+    },
+    {
+      "en": "I {{am}} example 2.",
+      "es": "Ejemplo 2."
+    },
+    {
+      "en": "I {{am}} example 3.",
+      "es": "Ejemplo 3."
+    },
+    {
+      "en": "I {{am}} example 4.",
+      "es": "Ejemplo 4."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "I ___ near home.",
+      "options": [
+        "am",
+        "is",
+        "are",
+        "be"
+      ],
+      "answer": "am",
+      "explanationEs": "Aquí va am."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ at work.",
+      "options": [
+        "am",
+        "is",
+        "are",
+        "be"
+      ],
+      "answer": "am",
+      "explanationEs": "Aquí va am."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ near school.",
+      "options": [
+        "am",
+        "is",
+        "are",
+        "be"
+      ],
+      "answer": "am",
+      "explanationEs": "Aquí va am."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ at the office.",
+      "options": [
+        "am",
+        "is",
+        "are",
+        "be"
+      ],
+      "answer": "am",
+      "explanationEs": "Aquí va am."
+    },
+    {
+      "type": "order",
+      "promptEs": "Ordena: Ella está cansada.",
+      "words": [
+        "tired",
+        "is",
+        "she"
+      ],
+      "answer": "She is tired.",
+      "explanationEs": "Sujeto, verbo y adjetivo."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ near the park.",
+      "options": [
+        "am",
+        "is",
+        "are",
+        "be"
+      ],
+      "answer": "am",
+      "explanationEs": "Aquí va am."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ at the gym.",
+      "options": [
+        "am",
+        "is",
+        "are",
+        "be"
+      ],
+      "answer": "am",
+      "explanationEs": "Aquí va am."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ near the bank.",
+      "options": [
+        "am",
+        "is",
+        "are",
+        "be"
+      ],
+      "answer": "am",
+      "explanationEs": "Aquí va am."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ at the store.",
+      "options": [
+        "am",
+        "is",
+        "are",
+        "be"
+      ],
+      "answer": "am",
+      "explanationEs": "Aquí va am."
+    },
+    {
+      "type": "order",
+      "promptEs": "Ordena: Aprobarás si estudias.",
+      "words": [
+        "study",
+        "pass",
+        "if",
+        "will",
+        "you",
+        "you"
+      ],
+      "answer": "you will pass if you study",
+      "alsoAccepted": [
+        "if you study you will pass"
+      ]
+    }
+  ]
+}

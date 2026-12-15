@@ -8,6 +8,7 @@ import {
   pickDistractors,
   shuffle,
   type WordLike,
+  writeInstruction,
 } from './exercise.rules.js';
 
 /** Generador determinista (mulberry32) para las pruebas de azar. */
@@ -188,16 +189,33 @@ describe('normalizeAnswer', () => {
 
 describe('expectedWrittenAnswer', () => {
   it('devuelve el texto del marcador', () => {
-    expect(expectedWrittenAnswer('We had to {{postpone}} the meeting.')).toBe(
-      'postpone',
-    );
-    expect(expectedWrittenAnswer('Let me {{follow up}} on that.')).toBe(
-      'follow up',
-    );
+    expect(
+      expectedWrittenAnswer({
+        term: 'postpone',
+        exampleEn: 'We {{postponed}} the meeting.',
+      }),
+    ).toBe('postponed');
+    expect(
+      expectedWrittenAnswer({
+        term: 'follow up',
+        exampleEn: 'Let me {{follow up}} on that.',
+      }),
+    ).toBe('follow up');
   });
 
-  it('devuelve vacío sin marcador', () => {
-    expect(expectedWrittenAnswer('No marker.')).toBe('');
+  it('sin ejemplo o sin marcador devuelve term', () => {
+    expect(expectedWrittenAnswer({ term: 'kettle', exampleEn: null })).toBe(
+      'kettle',
+    );
+    expect(
+      expectedWrittenAnswer({ term: 'kettle', exampleEn: 'No marker.' }),
+    ).toBe('kettle');
+  });
+});
+
+describe('writeInstruction', () => {
+  it('pide escribir en inglés el significado', () => {
+    expect(writeInstruction('tetera')).toBe('Escribe en inglés: tetera');
   });
 });
 
@@ -216,23 +234,32 @@ describe('blankExample', () => {
 });
 
 describe('isWriteAnswerCorrect', () => {
-  const example = 'Let me {{follow up}} on that.';
+  const word = {
+    term: 'follow up',
+    exampleEn: 'Let me {{follow up}} on that.',
+  };
 
   it('acepta la respuesta exacta', () => {
-    expect(isWriteAnswerCorrect('follow up', example)).toBe(true);
+    expect(isWriteAnswerCorrect('follow up', word)).toBe(true);
   });
 
   it('ignora mayúsculas y espacios', () => {
-    expect(isWriteAnswerCorrect('  Follow   UP ', example)).toBe(true);
+    expect(isWriteAnswerCorrect('  Follow   UP ', word)).toBe(true);
   });
 
   it('rechaza otra palabra o espacios dentro que separan distinto', () => {
-    expect(isWriteAnswerCorrect('follow', example)).toBe(false);
-    expect(isWriteAnswerCorrect('followup', example)).toBe(false);
+    expect(isWriteAnswerCorrect('follow', word)).toBe(false);
+    expect(isWriteAnswerCorrect('followup', word)).toBe(false);
   });
 
-  it('rechaza todo si la frase no tiene marcador', () => {
-    expect(isWriteAnswerCorrect('', 'No marker.')).toBe(false);
+  it('sin ejemplo compara con term', () => {
+    const own = { term: 'Kettle', exampleEn: null };
+    expect(isWriteAnswerCorrect(' kettle ', own)).toBe(true);
+    expect(isWriteAnswerCorrect('tetera', own)).toBe(false);
+  });
+
+  it('rechaza una respuesta vacía', () => {
+    expect(isWriteAnswerCorrect('', word)).toBe(false);
   });
 });
 

@@ -1,0 +1,178 @@
+{
+  "slug": "present-simple",
+  "order": 3,
+  "title": "Presente simple",
+  "cefrLevel": "A1",
+  "summaryEs": "Habla de hábitos, rutinas y verdades generales.",
+  "explanationEs": [
+    "Usa el presente simple para hábitos, rutinas y verdades generales: I work from home on Fridays, Water boils at 100 degrees.",
+    "Con he, she e it el verbo lleva -s o -es: she works, he watches, it goes. Have cambia a has. Muchos hispanohablantes olvidan esta -s, ¡ojo con ella!",
+    "Para negar usa don't o doesn't más el verbo en forma base: She doesn't work on Sundays (no doesn't works). Para preguntar, pon do o does al inicio: Do you like tea?",
+    "Las palabras de frecuencia como always, usually, sometimes y never van antes del verbo principal: I usually start at eight."
+  ],
+  "table": {
+    "headers": [
+      "Sujeto",
+      "Afirmativo",
+      "Negativo",
+      "Pregunta"
+    ],
+    "rows": [
+      [
+        "I / You / We / They",
+        "work",
+        "don't work",
+        "Do … work?"
+      ],
+      [
+        "He / She / It",
+        "works",
+        "doesn't work",
+        "Does … work?"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "I {{work}} from home on Fridays.",
+      "es": "Trabajo desde casa los viernes."
+    },
+    {
+      "en": "She {{drinks}} coffee every morning.",
+      "es": "Ella toma café todas las mañanas."
+    },
+    {
+      "en": "My boss {{doesn't like}} long meetings.",
+      "es": "A mi jefe no le gustan las reuniones largas."
+    },
+    {
+      "en": "{{Do}} you use Git at work?",
+      "es": "¿Usas Git en el trabajo?"
+    },
+    {
+      "en": "We usually {{have}} lunch at noon.",
+      "es": "Normalmente almorzamos al mediodía."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "I ___ in Bogotá.",
+      "options": [
+        "live",
+        "lives",
+        "living",
+        "am live"
+      ],
+      "answer": "live",
+      "explanationEs": "Con I el verbo va en forma base: I live."
+    },
+    {
+      "type": "choice",
+      "promptEn": "My sister ___ in a bank.",
+      "options": [
+        "is work",
+        "works",
+        "work",
+        "working"
+      ],
+      "answer": "works",
+      "explanationEs": "My sister equivale a she: el verbo lleva -s."
+    },
+    {
+      "type": "choice",
+      "promptEn": "He ___ TV every night.",
+      "options": [
+        "watch",
+        "watching",
+        "watches",
+        "watchs"
+      ],
+      "answer": "watches",
+      "explanationEs": "Los verbos terminados en -ch agregan -es: watches."
+    },
+    {
+      "type": "choice",
+      "promptEn": "Laura ___ two cats.",
+      "options": [
+        "have",
+        "haves",
+        "having",
+        "has"
+      ],
+      "answer": "has",
+      "explanationEs": "Con he o she, have cambia a has."
+    },
+    {
+      "type": "choice",
+      "promptEn": "They ___ work on Sundays.",
+      "options": [
+        "don't",
+        "doesn't",
+        "aren't",
+        "isn't"
+      ],
+      "answer": "don't",
+      "explanationEs": "Con they la negación del presente simple es don't."
+    },
+    {
+      "type": "choice",
+      "promptEn": "The app ___ work without internet.",
+      "options": [
+        "aren't",
+        "doesn't",
+        "don't",
+        "isn't"
+      ],
+      "answer": "doesn't",
+      "explanationEs": "The app equivale a it: la negación es doesn't."
+    },
+    {
+      "type": "choice",
+      "promptEn": "___ your brother play soccer?",
+      "options": [
+        "Is",
+        "Are",
+        "Does",
+        "Do"
+      ],
+      "answer": "Does",
+      "explanationEs": "Your brother equivale a he: la pregunta empieza con does."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She doesn't ___ meat.",
+      "options": [
+        "eats",
+        "eating",
+        "ate",
+        "eat"
+      ],
+      "answer": "eat",
+      "explanationEs": "Después de doesn't el verbo va en forma base, sin -s."
+    },
+    {
+      "type": "order",
+      "words": [
+        "meat",
+        "eat",
+        "doesn't",
+        "she"
+      ],
+      "answer": "she doesn't eat meat",
+      "promptEs": "Ordena: Ella no come carne."
+    },
+    {
+      "type": "order",
+      "words": [
+        "work",
+        "Saturdays",
+        "he",
+        "does",
+        "on"
+      ],
+      "answer": "does he work on Saturdays",
+      "promptEs": "Ordena: ¿Él trabaja los sábados?"
+    }
+  ]
+}

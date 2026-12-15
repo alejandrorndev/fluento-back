@@ -1,4 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
+import {
+  AchievementDto,
+  NEW_ACHIEVEMENTS_PROPERTY,
+} from '../../achievements/dto/achievement.dto.js';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { PARTS_OF_SPEECH, type PartOfSpeech } from '../content.enums.js';
 
@@ -61,10 +65,22 @@ export class WordDto {
   meaningEs: string;
 
   @ApiProperty({
-    description: 'Frase de ejemplo, sin marcas.',
+    type: String,
+    nullable: true,
+    description:
+      'Frase de ejemplo, sin marcas. Siempre presente en las palabras del seed; null en una palabra propia sin ejemplo.',
     example: 'We had to postpone the meeting until Friday.',
   })
-  exampleEn: string;
+  exampleEn: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Traducción del ejemplo. Siempre presente en las palabras del seed; null en una palabra propia sin ella.',
+    example: 'Tuvimos que posponer la reunión hasta el viernes.',
+  })
+  exampleEs: string | null;
 
   @ApiProperty({ enum: PARTS_OF_SPEECH, example: 'verb' })
   partOfSpeech: PartOfSpeech;
@@ -74,6 +90,13 @@ export class WordDto {
 
   @ApiProperty({ type: WordTopicDto })
   topic: WordTopicDto;
+
+  @ApiProperty({
+    description:
+      'Palabra propia del usuario actual (tema `my-words`); se puede editar y borrar en `/my-words`.',
+    example: false,
+  })
+  isMine: boolean;
 
   @ApiProperty({
     type: WordProgressDto,
@@ -100,4 +123,10 @@ export class WordPageDto {
 
   @ApiProperty({ example: 20 })
   pageSize: number;
+}
+
+/** Respuesta de `POST /my-words`: la palabra creada. */
+export class CreatedMyWordDto extends WordDto {
+  @ApiProperty(NEW_ACHIEVEMENTS_PROPERTY)
+  newAchievements: AchievementDto[];
 }

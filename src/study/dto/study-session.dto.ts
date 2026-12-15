@@ -1,4 +1,8 @@
 import { ApiExtraModels, ApiProperty, getSchemaPath } from '@nestjs/swagger';
+import {
+  AchievementDto,
+  NEW_ACHIEVEMENTS_PROPERTY,
+} from '../../achievements/dto/achievement.dto.js';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import {
   PARTS_OF_SPEECH,
@@ -23,13 +27,21 @@ export class AnswerWordDto {
   meaningEs: string;
 
   @ApiProperty({
-    description: 'Frase de ejemplo, sin marcas.',
+    type: String,
+    nullable: true,
+    description:
+      'Frase de ejemplo, sin marcas; null en una palabra propia sin ejemplo.',
     example: 'We had to postpone the meeting.',
   })
-  exampleEn: string;
+  exampleEn: string | null;
 
-  @ApiProperty({ example: 'Tuvimos que posponer la reunión.' })
-  exampleEs: string;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Traducción del ejemplo; null en una palabra propia sin ella.',
+    example: 'Tuvimos que posponer la reunión.',
+  })
+  exampleEs: string | null;
 }
 
 /** Puntos de una respuesta (spec 4.5). */
@@ -104,7 +116,7 @@ export class ExerciseResultDto {
 
   @ApiProperty({
     description:
-      'En `choice`, el significado correcto; en `write`, el texto esperado.',
+      'En `choice`, el significado correcto; en `write`, el texto esperado: el marcado en el ejemplo, o `term` si la palabra no tiene ejemplo.',
     example: 'posponer',
   })
   correctAnswer: string;
@@ -132,11 +144,22 @@ export class PresentationDto {
   @ApiProperty({ example: 'posponer' })
   meaningEs: string;
 
-  @ApiProperty({ example: 'We had to postpone the meeting.' })
-  exampleEn: string;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Frase de ejemplo, sin marcas; null en una palabra propia sin ejemplo.',
+    example: 'We had to postpone the meeting.',
+  })
+  exampleEn: string | null;
 
-  @ApiProperty({ example: 'Tuvimos que posponer la reunión.' })
-  exampleEs: string;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Traducción del ejemplo; null en una palabra propia sin ella.',
+    example: 'Tuvimos que posponer la reunión.',
+  })
+  exampleEs: string | null;
 }
 
 export class ExerciseOptionDto {
@@ -179,21 +202,41 @@ export class WriteExerciseWordDto {
 
 export class ChoicePromptDto {
   @ApiProperty({
-    description: 'Frase de ejemplo, sin marcas.',
+    type: String,
+    nullable: true,
+    description:
+      'Frase de ejemplo, sin marcas; null en una palabra propia sin ejemplo (se muestra solo `word.term`).',
     example: 'We had to postpone the meeting.',
   })
-  exampleEn: string;
+  exampleEn: string | null;
 }
 
+/**
+ * Consigna de un `write`. Con ejemplo: la frase con hueco (`exampleEnWithBlank`)
+ * e `instruction` null. Sin ejemplo (palabra propia): `exampleEnWithBlank`
+ * null e `instruction` "Escribe en inglés: {meaningEs}".
+ */
 export class WritePromptDto {
   @ApiProperty({
-    description: 'Frase con la palabra reemplazada por `____`.',
+    type: String,
+    nullable: true,
+    description:
+      'Frase con la palabra reemplazada por `____`; null si la palabra no tiene ejemplo (ver `instruction`).',
     example: 'The ____ is on Friday.',
   })
-  exampleEnWithBlank: string;
+  exampleEnWithBlank: string | null;
 
   @ApiProperty({ description: 'Pista en español.', example: 'fecha límite' })
   meaningEs: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Solo si la palabra no tiene ejemplo (`exampleEnWithBlank` null): "Escribe en inglés: {meaningEs}". La respuesta se compara con `term`. null cuando hay frase con hueco.',
+    example: null,
+  })
+  instruction: string | null;
 }
 
 const exerciseCommon = {
@@ -250,7 +293,10 @@ export class ChoiceExerciseDto {
   result: ExerciseResultDto | null;
 }
 
-/** Escritura: completar la frase (cajas 3–5). */
+/**
+ * Escritura (cajas 3–5): completar la frase o, si la palabra no tiene ejemplo,
+ * escribirla a partir de su significado (`prompt.instruction`).
+ */
 export class WriteExerciseDto {
   @ApiProperty(exerciseCommon.exerciseId)
   exerciseId: string;
@@ -423,6 +469,13 @@ export class SessionSummaryDto {
 export class CompleteSessionResponseDto {
   @ApiProperty({ type: SessionSummaryDto })
   summary: SessionSummaryDto;
+
+  @ApiProperty({
+    ...NEW_ACHIEVEMENTS_PROPERTY,
+    description:
+      'Logros que desbloqueó completar la sesión, en el orden del catálogo. Vacío si ninguno, y siempre vacío si la sesión ya estaba completada.',
+  })
+  newAchievements: AchievementDto[];
 }
 
 /** Una sesión de estudio con sus ejercicios. */

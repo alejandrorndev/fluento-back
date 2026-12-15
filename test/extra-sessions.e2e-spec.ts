@@ -129,7 +129,9 @@ describe('Sesión extra (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await dataSource.query('TRUNCATE attempts, study_sessions, user_words');
+    await dataSource.query(
+      'TRUNCATE attempts, study_sessions, user_words, user_achievements',
+    );
     await dataSource.query(`DELETE FROM users WHERE id <> $1`, [userId]);
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1, current_streak = 0,

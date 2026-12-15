@@ -1,0 +1,183 @@
+{
+  "slug": "passive-voice",
+  "order": 12,
+  "title": "Voz pasiva",
+  "cefrLevel": "B1",
+  "summaryEs": "Pon el foco en la acción y no en quién la hace.",
+  "explanationEs": [
+    "La voz pasiva pone el foco en la acción o en lo que la recibe, no en quién la hace: The app was updated yesterday. Es muy común en textos técnicos, noticias y avisos.",
+    "Se forma con el verbo to be en el tiempo que necesites + participio: is made (presente), was built (pasado), will be sent (futuro). El participio no cambia; lo que cambia es be.",
+    "Si quieres decir quién hizo la acción, usa by: The book was written by García Márquez. Si no importa o no se sabe, omítelo.",
+    "Error típico: traducir palabra por palabra el \"se\" del español. \"Aquí se habla inglés\" es English is spoken here, no Here speaks English."
+  ],
+  "table": {
+    "headers": [
+      "Tiempo",
+      "Activa",
+      "Pasiva"
+    ],
+    "rows": [
+      [
+        "Presente",
+        "They make cars here.",
+        "Cars are made here."
+      ],
+      [
+        "Pasado",
+        "Someone stole my bike.",
+        "My bike was stolen."
+      ],
+      [
+        "Futuro",
+        "We will send the report.",
+        "The report will be sent."
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "English {{is spoken}} in many countries.",
+      "es": "El inglés se habla en muchos países."
+    },
+    {
+      "en": "The bug {{was fixed}} yesterday.",
+      "es": "El error se corrigió ayer."
+    },
+    {
+      "en": "This house {{was built}} in 1950.",
+      "es": "Esta casa fue construida en 1950."
+    },
+    {
+      "en": "The results {{will be sent}} by email.",
+      "es": "Los resultados se enviarán por correo."
+    },
+    {
+      "en": "One Hundred Years of Solitude {{was written}} by García Márquez.",
+      "es": "Cien años de soledad fue escrita por García Márquez."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "Coffee ___ grown in Colombia.",
+      "options": [
+        "is",
+        "are",
+        "does",
+        "be"
+      ],
+      "answer": "is",
+      "explanationEs": "Coffee es singular: is + participio."
+    },
+    {
+      "type": "choice",
+      "promptEn": "These phones ___ made in China.",
+      "options": [
+        "be",
+        "are",
+        "is",
+        "does"
+      ],
+      "answer": "are",
+      "explanationEs": "These phones es plural: are + participio."
+    },
+    {
+      "type": "choice",
+      "promptEn": "My bike was ___ last night.",
+      "options": [
+        "steal",
+        "stealing",
+        "stolen",
+        "stole"
+      ],
+      "answer": "stolen",
+      "explanationEs": "En la pasiva va el participio: stolen."
+    },
+    {
+      "type": "choice",
+      "promptEn": "The email ___ sent yesterday.",
+      "options": [
+        "is",
+        "were",
+        "has",
+        "was"
+      ],
+      "answer": "was",
+      "explanationEs": "Pasado y sujeto singular: was sent."
+    },
+    {
+      "type": "choice",
+      "promptEn": "The new office will ___ opened next month.",
+      "options": [
+        "be",
+        "been",
+        "is",
+        "being"
+      ],
+      "answer": "be",
+      "explanationEs": "Pasiva en futuro: will be + participio."
+    },
+    {
+      "type": "choice",
+      "promptEn": "This song was written ___ my favorite singer.",
+      "options": [
+        "from",
+        "by",
+        "of",
+        "with"
+      ],
+      "answer": "by",
+      "explanationEs": "Quien hace la acción se introduce con by."
+    },
+    {
+      "type": "choice",
+      "promptEn": "Hamlet ___ by Shakespeare.",
+      "options": [
+        "was wrote",
+        "is writing",
+        "was written",
+        "wrote"
+      ],
+      "answer": "was written",
+      "explanationEs": "Hamlet recibe la acción: was + participio written."
+    },
+    {
+      "type": "choice",
+      "promptEn": "Spanish ___ here.",
+      "options": [
+        "speaks",
+        "is speaking",
+        "spoken",
+        "is spoken"
+      ],
+      "answer": "is spoken",
+      "explanationEs": "\"Aquí se habla español\" se dice con pasiva: is spoken."
+    },
+    {
+      "type": "order",
+      "words": [
+        "Laura",
+        "was",
+        "by",
+        "app",
+        "designed",
+        "the"
+      ],
+      "answer": "the app was designed by Laura",
+      "promptEs": "Ordena: La aplicación fue diseñada por Laura."
+    },
+    {
+      "type": "order",
+      "words": [
+        "made",
+        "Mexico",
+        "cars",
+        "in",
+        "are",
+        "these"
+      ],
+      "answer": "these cars are made in Mexico",
+      "promptEs": "Ordena: Estos carros se fabrican en México."
+    }
+  ]
+}

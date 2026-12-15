@@ -4,8 +4,16 @@ import { Word } from '../word.entity.js';
 import type { SeedTopic } from './content-validation.js';
 
 /**
+ * Predicado del índice único parcial `words_term_topic_id_key`: solo las
+ * palabras del seed. Las palabras propias (`source = 'user'`) nunca chocan
+ * con el seed ni se tocan aquí.
+ */
+const SEED_WORDS_PREDICATE = `"source" = 'seed'`;
+
+/**
  * Inserta o actualiza los temas por `slug` y sus palabras por (`term`, tema),
- * con `source = seed`. Una fila que no cambió no se toca, así que correrlo de
+ * con `source = seed`. No borra nada ni toca las palabras propias de los
+ * usuarios ni el tema "Mis palabras". Una fila que no cambió no se toca, así que correrlo de
  * nuevo con el mismo contenido no modifica nada. Debe correr dentro de una
  * transacción (`manager` de `dataSource.transaction`).
  */
@@ -62,7 +70,10 @@ export async function upsertContent(
         'source',
       ],
       ['term', 'topic_id'],
-      { skipUpdateIfNoValuesChanged: true },
+      {
+        skipUpdateIfNoValuesChanged: true,
+        indexPredicate: SEED_WORDS_PREDICATE,
+      },
     )
     .execute();
 }

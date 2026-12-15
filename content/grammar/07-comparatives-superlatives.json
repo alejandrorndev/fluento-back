@@ -1,0 +1,200 @@
+{
+  "slug": "comparatives-superlatives",
+  "order": 7,
+  "title": "Comparativos y superlativos",
+  "cefrLevel": "A2",
+  "summaryEs": "Compara cosas y di cuál es la más, o la menos, de un grupo.",
+  "explanationEs": [
+    "Para comparar dos cosas, los adjetivos cortos agregan -er y van seguidos de than: cheap → cheaper than, big → bigger than. Los que terminan en -y cambian a -ier: easy → easier.",
+    "Los adjetivos largos usan more: more expensive than, more interesting than. Error típico: more cheaper. Se usa una forma o la otra, nunca las dos juntas.",
+    "Para decir que algo es el máximo de un grupo, usa el superlativo: the + -est (the cheapest) o the most + adjetivo (the most important). No olvides el the.",
+    "Hay irregulares que toca memorizar: good → better → the best, bad → worse → the worst, far → farther → the farthest."
+  ],
+  "table": {
+    "headers": [
+      "Adjetivo",
+      "Comparativo",
+      "Superlativo"
+    ],
+    "rows": [
+      [
+        "cheap",
+        "cheaper",
+        "the cheapest"
+      ],
+      [
+        "big",
+        "bigger",
+        "the biggest"
+      ],
+      [
+        "easy",
+        "easier",
+        "the easiest"
+      ],
+      [
+        "expensive",
+        "more expensive",
+        "the most expensive"
+      ],
+      [
+        "good",
+        "better",
+        "the best"
+      ],
+      [
+        "bad",
+        "worse",
+        "the worst"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "Bogotá is {{bigger}} than Cali.",
+      "es": "Bogotá es más grande que Cali."
+    },
+    {
+      "en": "This laptop is {{more expensive}} than mine.",
+      "es": "Este portátil es más caro que el mío."
+    },
+    {
+      "en": "Python is {{easier}} than C++ for beginners.",
+      "es": "Python es más fácil que C++ para principiantes."
+    },
+    {
+      "en": "She is {{the best}} developer on the team.",
+      "es": "Ella es la mejor desarrolladora del equipo."
+    },
+    {
+      "en": "Today was {{the hottest}} day of the year.",
+      "es": "Hoy fue el día más caluroso del año."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "My car is ___ than yours.",
+      "options": [
+        "faster",
+        "fast",
+        "fastest",
+        "more fast"
+      ],
+      "answer": "faster",
+      "explanationEs": "Fast es corto: el comparativo es faster."
+    },
+    {
+      "type": "choice",
+      "promptEn": "Juan is ___ than his brother.",
+      "options": [
+        "tall",
+        "taller",
+        "more tall",
+        "tallest"
+      ],
+      "answer": "taller",
+      "explanationEs": "Tall es corto: el comparativo es taller."
+    },
+    {
+      "type": "choice",
+      "promptEn": "This hotel is ___ than the other one.",
+      "options": [
+        "expensive",
+        "most expensive",
+        "more expensive",
+        "expensiver"
+      ],
+      "answer": "more expensive",
+      "explanationEs": "Expensive es largo: se usa more expensive."
+    },
+    {
+      "type": "choice",
+      "promptEn": "This task is ___ than I thought.",
+      "options": [
+        "easyer",
+        "more easier",
+        "easy",
+        "easier"
+      ],
+      "answer": "easier",
+      "explanationEs": "Easy termina en -y: cambia a easier. Nunca more + -er."
+    },
+    {
+      "type": "choice",
+      "promptEn": "My English is ___ than last year.",
+      "options": [
+        "better",
+        "gooder",
+        "more good",
+        "best"
+      ],
+      "answer": "better",
+      "explanationEs": "Good es irregular: su comparativo es better."
+    },
+    {
+      "type": "choice",
+      "promptEn": "Mount Everest is ___ mountain in the world.",
+      "options": [
+        "highest",
+        "the highest",
+        "higher",
+        "the higher"
+      ],
+      "answer": "the highest",
+      "explanationEs": "Es el máximo del grupo: superlativo con the, the highest."
+    },
+    {
+      "type": "choice",
+      "promptEn": "This is ___ important meeting of the week.",
+      "options": [
+        "most",
+        "the more",
+        "the most",
+        "more"
+      ],
+      "answer": "the most",
+      "explanationEs": "Important es largo: el superlativo es the most important."
+    },
+    {
+      "type": "choice",
+      "promptEn": "That was ___ movie I have ever seen.",
+      "options": [
+        "the worse",
+        "worse",
+        "the most bad",
+        "the worst"
+      ],
+      "answer": "the worst",
+      "explanationEs": "Bad es irregular: su superlativo es the worst."
+    },
+    {
+      "type": "order",
+      "words": [
+        "older",
+        "me",
+        "brother",
+        "than",
+        "is",
+        "my"
+      ],
+      "answer": "my brother is older than me",
+      "promptEs": "Ordena: Mi hermano es mayor que yo."
+    },
+    {
+      "type": "order",
+      "words": [
+        "team",
+        "best",
+        "is",
+        "the",
+        "player",
+        "on",
+        "she",
+        "the"
+      ],
+      "answer": "she is the best player on the team",
+      "promptEs": "Ordena: Ella es la mejor jugadora del equipo."
+    }
+  ]
+}

@@ -85,7 +85,9 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await dataSource.query('TRUNCATE attempts, study_sessions, user_words');
+    await dataSource.query(
+      'TRUNCATE attempts, study_sessions, user_words, user_achievements',
+    );
     await dataSource.query(
       `UPDATE users SET cefr_level = 'B1', level_chosen_at = NULL,
          new_words_per_day = 10

@@ -1,11 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { DataSource, type EntityManager, In, QueryFailedError } from 'typeorm';
+import { DataSource, type EntityManager, In } from 'typeorm';
+import { AchievementsService } from '../achievements/achievements.service.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { localDateIn } from '../common/clock/local-date.js';
 import { gameConfig } from '../common/game.config.js';
 import { TopicsService } from '../content/topics.service.js';
+import { isUniqueViolation } from '../database/unique-violation.js';
 import { Word } from '../content/word.entity.js';
+import { visibleWordsWhere } from '../content/word-visibility.js';
 import { GamificationService } from '../gamification/gamification.service.js';
 import { displayedStreak } from '../gamification/streak.rules.js';
 import { ReviewService } from '../review/review.service.js';
@@ -18,7 +21,8 @@ import type {
   StudySessionDto,
 } from './dto/study-session.dto.js';
 import type { SubmitAnswerDto } from './dto/study-requests.dto.js';
-import { isWriteAnswerCorrect, type Random } from './exercise.rules.js';
+import { gradeAnswer } from './answer-grading.js';
+import type { Random } from './exercise.rules.js';
 import { pointsForAnswer } from './points.rules.js';
 import { RANDOM } from './random.js';
 import {
@@ -45,16 +49,6 @@ import { StudyErrors } from './study.errors.js';
 const OPEN_SESSION_INDEX = 'study_sessions_user_id_open_key';
 const ATTEMPT_UNIQUE_INDEX = 'attempts_session_id_exercise_id_key';
 
-/** `true` si el error es una violación del índice único `constraint`. */
-function isUniqueViolation(error: unknown, constraint: string): boolean {
-  if (!(error instanceof QueryFailedError)) return false;
-  const driverError = error.driverError as {
-    code?: string;
-    constraint?: string;
-  };
-  return driverError.code === '23505' && driverError.constraint === constraint;
-}
-
 export interface StartSessionOptions {
   /** Tema del que salen las palabras nuevas. */
   topicId?: string;
@@ -76,6 +70,7 @@ export class StudySessionsService {
     private readonly review: ReviewService,
     private readonly topics: TopicsService,
     private readonly gamification: GamificationService,
+    private readonly achievements: AchievementsService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
@@ -152,20 +147,7 @@ export class StudySessionsService {
       }
 
       const word = await manager.findOneByOrFail(Word, { id: item.wordId });
-      let answerGiven = answer;
-      let isCorrect: boolean;
-      if (item.type === 'choice') {
-        answerGiven = answer.trim().toLowerCase();
-        const chosen = item.options?.find(
-          (option) => option.optionId === answerGiven,
-        );
-        if (!chosen) {
-          throw StudyErrors.invalidOption();
-        }
-        isCorrect = chosen.wordId === word.id;
-      } else {
-        isCorrect = isWriteAnswerCorrect(answer, word.exampleEn);
-      }
+      const { answerGiven, isCorrect } = gradeAnswer(item, word, answer);
 
       const now = this.clock.now();
       const outcome = item.isRetry
@@ -260,7 +242,10 @@ export class StudySessionsService {
     return this.dataSource.transaction(async (manager) => {
       const session = await this.lockSession(manager, user.id, sessionId);
       if (session.status === 'completed') {
-        return { summary: await this.summaryOf(manager, session, user) };
+        return {
+          summary: await this.summaryOf(manager, session, user),
+          newAchievements: [],
+        };
       }
       if (session.plan.some((item) => !item.answered)) {
         throw StudyErrors.sessionNotFinished();
@@ -285,7 +270,11 @@ export class StudySessionsService {
       const summary = buildSummary(session, attempts, words, outcome);
       session.summary = summary;
       await manager.save(session);
-      return { summary };
+      const newAchievements = await this.achievements.evaluate(
+        manager,
+        user.id,
+      );
+      return { summary, newAchievements };
     });
   }
 
@@ -384,7 +373,11 @@ export class StudySessionsService {
       seenToday,
     });
 
-    const allWords = await manager.find(Word, { order: { id: 'ASC' } });
+    // Solo las palabras que ve el usuario: las del seed y las suyas.
+    const allWords = await manager.find(Word, {
+      where: visibleWordsWhere(user.id),
+      order: { id: 'ASC' },
+    });
     const words = new Map(allWords.map((word) => [word.id, word]));
     const started = await this.review.startedWordIds(manager, user.id);
     const candidates = allWords.filter(
@@ -396,6 +389,7 @@ export class StudySessionsService {
       user.cefrLevel,
       newQuota,
       this.random,
+      (word) => word.source === 'user',
     );
     const reviews = due.flatMap((userWord): DueReview<Word>[] => {
       const word = words.get(userWord.wordId);

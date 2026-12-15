@@ -1,6 +1,6 @@
 import { gameConfig } from '../common/game.config.js';
 import { stripMarkers } from '../content/example-text.js';
-import type { Word } from '../content/word.entity.js';
+import { Word } from '../content/word.entity.js';
 import type { CompletionOutcome } from '../gamification/stats.rules.js';
 import type { Attempt } from './attempt.entity.js';
 import type {
@@ -10,19 +10,45 @@ import type {
   SessionSummaryDto,
   StudySessionDto,
 } from './dto/study-session.dto.js';
-import { blankExample, expectedWrittenAnswer } from './exercise.rules.js';
+import {
+  blankExample,
+  expectedWrittenAnswer,
+  writeInstruction,
+} from './exercise.rules.js';
 import type { PlanItem } from './session-plan.js';
 import type { StudySession } from './study-session.entity.js';
 
-/** Palabras por id; deben estar todas las del plan y sus opciones. */
+/** Palabras por id: las del plan y sus opciones que siguen existiendo. */
 export type WordsById = ReadonlyMap<string, Word>;
 
+/** Texto con que se muestra una palabra propia que se borró. */
+export const DELETED_WORD_TEXT = '(palabra borrada)';
+
+/**
+ * Palabra del plan. Una palabra propia borrada después de completar la sesión
+ * ya no existe (borrarla con una sesión abierta que la use está prohibido):
+ * para que la sesión se siga pudiendo leer, se muestra como
+ * `DELETED_WORD_TEXT`, sin ejemplo.
+ */
 function wordOf(words: WordsById, id: string): Word {
-  const word = words.get(id);
-  if (!word) {
-    throw new Error(`Palabra ${id} del plan no encontrada`);
-  }
-  return word;
+  return (
+    words.get(id) ??
+    Object.assign(new Word(), {
+      id,
+      term: DELETED_WORD_TEXT,
+      meaningEs: DELETED_WORD_TEXT,
+      exampleEn: null,
+      exampleEs: null,
+      partOfSpeech: 'noun',
+      cefrLevel: 'A1',
+      source: 'user' as const,
+    })
+  );
+}
+
+/** Frase de ejemplo para mostrar (sin marcas), o `null` si no tiene. */
+function shownExample(word: Word): string | null {
+  return word.exampleEn === null ? null : stripMarkers(word.exampleEn);
 }
 
 /** Ids de todas las palabras que aparecen en el plan (objetivo y opciones). */
@@ -37,9 +63,7 @@ export function planWordIds(plan: readonly PlanItem[]): string[] {
 
 /** Respuesta correcta para mostrar: el significado o el texto esperado. */
 export function correctAnswerFor(item: PlanItem, word: Word): string {
-  return item.type === 'choice'
-    ? word.meaningEs
-    : expectedWrittenAnswer(word.exampleEn);
+  return item.type === 'choice' ? word.meaningEs : expectedWrittenAnswer(word);
 }
 
 /** Resultado de un ejercicio a partir de su intento guardado. */
@@ -57,7 +81,7 @@ export function toExerciseResult(
       id: word.id,
       term: word.term,
       meaningEs: word.meaningEs,
-      exampleEn: stripMarkers(word.exampleEn),
+      exampleEn: shownExample(word),
       exampleEs: word.exampleEs,
     },
     points: {
@@ -92,7 +116,7 @@ export function toExerciseDto(
       item.isNew && !item.isRetry
         ? {
             meaningEs: word.meaningEs,
-            exampleEn: stripMarkers(word.exampleEn),
+            exampleEn: shownExample(word),
             exampleEs: word.exampleEs,
           }
         : null,
@@ -112,7 +136,7 @@ export function toExerciseDto(
         partOfSpeech: word.partOfSpeech,
         cefrLevel: word.cefrLevel,
       },
-      prompt: { exampleEn: stripMarkers(word.exampleEn) },
+      prompt: { exampleEn: shownExample(word) },
       // Solo el id opaco de la opción: nunca el id de la palabra.
       options: (item.options ?? []).map((option) => ({
         id: option.optionId,
@@ -132,10 +156,20 @@ export function toExerciseDto(
       partOfSpeech: word.partOfSpeech,
       cefrLevel: word.cefrLevel,
     },
-    prompt: {
-      exampleEnWithBlank: blankExample(word.exampleEn),
-      meaningEs: word.meaningEs,
-    },
+    // Sin ejemplo (palabra propia) no hay frase con hueco: se pide escribir
+    // la palabra a partir de su significado.
+    prompt:
+      word.exampleEn === null
+        ? {
+            exampleEnWithBlank: null,
+            meaningEs: word.meaningEs,
+            instruction: writeInstruction(word.meaningEs),
+          }
+        : {
+            exampleEnWithBlank: blankExample(word.exampleEn),
+            meaningEs: word.meaningEs,
+            instruction: null,
+          },
     options: null,
     ...tail,
   };

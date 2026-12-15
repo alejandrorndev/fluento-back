@@ -1,0 +1,186 @@
+{
+  "slug": "articles",
+  "order": 2,
+  "title": "Artículos a / an / the",
+  "cefrLevel": "A1",
+  "summaryEs": "Aprende cuándo usar a, an, the o ningún artículo.",
+  "explanationEs": [
+    "Usa a o an para hablar de algo no específico o que mencionas por primera vez. Solo van con sustantivos contables en singular: a laptop, an email.",
+    "La elección depende del sonido, no de la letra: an antes de sonido vocal (an hour, an idea) y a antes de sonido consonante (a university, a user).",
+    "Usa the cuando los dos saben de qué cosa hablas, cuando ya la mencionaste o cuando es única: the sun, the meeting de hoy.",
+    "Errores típicos: la profesión lleva artículo (She is a designer, no She is designer). Y para hablar en general no uses the: I like coffee, no I like the coffee."
+  ],
+  "table": {
+    "headers": [
+      "Artículo",
+      "Cuándo",
+      "Ejemplo"
+    ],
+    "rows": [
+      [
+        "a",
+        "sonido consonante, algo no específico",
+        "a phone, a user"
+      ],
+      [
+        "an",
+        "sonido vocal, algo no específico",
+        "an app, an hour"
+      ],
+      [
+        "the",
+        "algo específico o único",
+        "the client, the moon"
+      ],
+      [
+        "(sin artículo)",
+        "plurales o incontables en general",
+        "Dogs are loyal. Water is important."
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "I need {{a}} new laptop.",
+      "es": "Necesito un portátil nuevo."
+    },
+    {
+      "en": "She sent me {{an}} email this morning.",
+      "es": "Ella me envió un correo esta mañana."
+    },
+    {
+      "en": "{{The}} meeting starts at ten.",
+      "es": "La reunión empieza a las diez."
+    },
+    {
+      "en": "My brother is {{an}} engineer.",
+      "es": "Mi hermano es ingeniero."
+    },
+    {
+      "en": "We waited for {{an}} hour.",
+      "es": "Esperamos una hora."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "I need ___ new laptop for work.",
+      "options": [
+        "a",
+        "an",
+        "much",
+        "few"
+      ],
+      "answer": "a",
+      "explanationEs": "Laptop es contable, singular y no específico; new empieza con sonido consonante: a."
+    },
+    {
+      "type": "choice",
+      "promptEn": "My brother is ___ engineer.",
+      "options": [
+        "any",
+        "an",
+        "a",
+        "much"
+      ],
+      "answer": "an",
+      "explanationEs": "Engineer empieza con sonido vocal y las profesiones llevan artículo: an."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She eats ___ apple every day.",
+      "options": [
+        "much",
+        "few",
+        "an",
+        "a"
+      ],
+      "answer": "an",
+      "explanationEs": "Apple empieza con sonido vocal: an apple."
+    },
+    {
+      "type": "choice",
+      "promptEn": "___ sun is very strong today.",
+      "options": [
+        "A",
+        "An",
+        "Much",
+        "The"
+      ],
+      "answer": "The",
+      "explanationEs": "El sol es único, por eso va the."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We waited for ___ hour at the bank.",
+      "options": [
+        "an",
+        "a",
+        "much",
+        "few"
+      ],
+      "answer": "an",
+      "explanationEs": "En hour la h no suena; empieza con sonido vocal: an hour."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She studies at ___ university in Bogotá.",
+      "options": [
+        "any",
+        "a",
+        "an",
+        "much"
+      ],
+      "answer": "a",
+      "explanationEs": "University suena \"yu\", un sonido consonante: a university."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I bought a book and a pen. ___ book is about Python.",
+      "options": [
+        "An",
+        "Much",
+        "The",
+        "A"
+      ],
+      "answer": "The",
+      "explanationEs": "El libro ya se mencionó, así que ahora es específico: the."
+    },
+    {
+      "type": "choice",
+      "promptEn": "In general, ___ are very loyal animals.",
+      "options": [
+        "the dogs",
+        "a dogs",
+        "an dogs",
+        "dogs"
+      ],
+      "answer": "dogs",
+      "explanationEs": "Para hablar en general en plural no se usa artículo: dogs."
+    },
+    {
+      "type": "order",
+      "words": [
+        "architect",
+        "an",
+        "she",
+        "is"
+      ],
+      "answer": "she is an architect",
+      "promptEs": "Ordena: Ella es arquitecta."
+    },
+    {
+      "type": "order",
+      "words": [
+        "table",
+        "the",
+        "is",
+        "phone",
+        "on",
+        "the"
+      ],
+      "answer": "the phone is on the table",
+      "promptEs": "Ordena: El teléfono está sobre la mesa."
+    }
+  ]
+}

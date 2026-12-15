@@ -1,0 +1,187 @@
+{
+  "slug": "conditionals-0-1",
+  "order": 11,
+  "title": "Condicionales cero y primero",
+  "cefrLevel": "B1",
+  "summaryEs": "Habla de verdades generales y de lo que pasará si se cumple una condición.",
+  "explanationEs": [
+    "El condicional cero habla de verdades generales y resultados que siempre pasan: If you heat ice, it melts. Las dos partes van en presente simple, y if se puede cambiar por when.",
+    "El primer condicional habla de situaciones posibles en el futuro y su resultado probable: If it rains, I will stay home. Estructura: if + presente simple, will + verbo base.",
+    "Error típico: poner will después de if. Di If I have time, I will call you, no If I will have time. Después de if va presente aunque hables del futuro.",
+    "El orden puede cambiar: I will call you if I have time. Si if va primero, separa las partes con coma; si va en medio, no hace falta."
+  ],
+  "table": {
+    "headers": [
+      "Tipo",
+      "Parte con if",
+      "Resultado",
+      "Ejemplo"
+    ],
+    "rows": [
+      [
+        "Cero",
+        "presente simple",
+        "presente simple",
+        "If you press this button, the app closes."
+      ],
+      [
+        "Primero",
+        "presente simple",
+        "will + verbo base",
+        "If you study, you will pass."
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "If you heat water to 100 °C, it {{boils}}.",
+      "es": "Si calientas agua a 100 °C, hierve."
+    },
+    {
+      "en": "If it rains, we {{will stay}} at home.",
+      "es": "Si llueve, nos quedaremos en casa."
+    },
+    {
+      "en": "If I {{have}} time, I will call you.",
+      "es": "Si tengo tiempo, te llamo."
+    },
+    {
+      "en": "Plants die if they {{don't get}} water.",
+      "es": "Las plantas mueren si no reciben agua."
+    },
+    {
+      "en": "If the tests pass, we {{will deploy}} today.",
+      "es": "Si las pruebas pasan, desplegamos hoy."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "If you heat ice, it ___.",
+      "options": [
+        "melts",
+        "melt",
+        "will melts",
+        "melting"
+      ],
+      "answer": "melts",
+      "explanationEs": "Verdad general: condicional cero con presente simple, it melts."
+    },
+    {
+      "type": "choice",
+      "promptEn": "If you mix red and white, you ___ pink.",
+      "options": [
+        "got",
+        "get",
+        "will gets",
+        "gets"
+      ],
+      "answer": "get",
+      "explanationEs": "Resultado que siempre pasa: presente simple, you get."
+    },
+    {
+      "type": "choice",
+      "promptEn": "If the server ___ down, users can't log in.",
+      "options": [
+        "will goes",
+        "going",
+        "goes",
+        "go"
+      ],
+      "answer": "goes",
+      "explanationEs": "The server equivale a it: goes, en presente simple."
+    },
+    {
+      "type": "choice",
+      "promptEn": "If it ___ tomorrow, we will stay home.",
+      "options": [
+        "will rain",
+        "rain",
+        "rained",
+        "rains"
+      ],
+      "answer": "rains",
+      "explanationEs": "Después de if va presente simple, aunque se hable del futuro."
+    },
+    {
+      "type": "choice",
+      "promptEn": "If you study hard, you ___ the exam.",
+      "options": [
+        "will pass",
+        "passed",
+        "will passing",
+        "passing"
+      ],
+      "answer": "will pass",
+      "explanationEs": "Resultado futuro probable: will + verbo base."
+    },
+    {
+      "type": "choice",
+      "promptEn": "If I have time, I ___ you later.",
+      "options": [
+        "called",
+        "will call",
+        "call to",
+        "calling"
+      ],
+      "answer": "will call",
+      "explanationEs": "Primer condicional: will + verbo base en el resultado."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ you a message if I need help.",
+      "options": [
+        "sending",
+        "sended",
+        "will send",
+        "send to"
+      ],
+      "answer": "will send",
+      "explanationEs": "El resultado va con will + verbo base, aunque if vaya en medio."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We will miss the flight if we ___ now.",
+      "options": [
+        "won't leave",
+        "didn't leave",
+        "not leave",
+        "don't leave"
+      ],
+      "answer": "don't leave",
+      "explanationEs": "En la parte con if va presente simple, nunca will: don't leave."
+    },
+    {
+      "type": "order",
+      "words": [
+        "rains",
+        "stay",
+        "if",
+        "I'll",
+        "home",
+        "it"
+      ],
+      "answer": "I'll stay home if it rains",
+      "promptEs": "Ordena: Me quedaré en casa si llueve.",
+      "alsoAccepted": [
+        "if it rains I'll stay home"
+      ]
+    },
+    {
+      "type": "order",
+      "words": [
+        "study",
+        "pass",
+        "if",
+        "will",
+        "you",
+        "you"
+      ],
+      "answer": "you will pass if you study",
+      "promptEs": "Ordena: Aprobarás si estudias.",
+      "alsoAccepted": [
+        "if you study you will pass"
+      ]
+    }
+  ]
+}

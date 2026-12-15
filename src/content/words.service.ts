@@ -8,6 +8,7 @@ import type { WordDto, WordPageDto } from './dto/word.dto.js';
 import { stripMarkers } from './example-text.js';
 import { TopicsService } from './topics.service.js';
 import { Word } from './word.entity.js';
+import { visibleWordsWhere, whereVisibleTo } from './word-visibility.js';
 
 @Injectable()
 export class WordsService {
@@ -19,10 +20,15 @@ export class WordsService {
   ) {}
 
   /**
-   * Palabras filtradas por tema, nivel y caja, ordenadas por `term`, con el
-   * progreso de `userId` en cada una.
+   * Palabras que ve `userId` (las del seed y las suyas), filtradas por tema,
+   * nivel y caja, ordenadas por `term`, con su progreso en cada una. Con
+   * `onlyMine`, solo sus palabras propias.
    */
-  async list(userId: string, query: ListWordsQueryDto): Promise<WordPageDto> {
+  async list(
+    userId: string,
+    query: ListWordsQueryDto,
+    { onlyMine = false }: { onlyMine?: boolean } = {},
+  ): Promise<WordPageDto> {
     const { topicId, cefrLevel, box, page, pageSize } = query;
     if (topicId && !(await this.topics.exists(topicId))) {
       throw new AppError(
@@ -43,6 +49,13 @@ export class WordsService {
         'userWord.wordId = word.id AND userWord.userId = :userId',
         { userId },
       );
+    if (onlyMine) {
+      builder.andWhere("word.source = 'user' AND word.createdById = :ownerId", {
+        ownerId: userId,
+      });
+    } else {
+      whereVisibleTo(builder, 'word', userId);
+    }
     if (topicId) {
       builder.andWhere('word.topicId = :topicId', { topicId });
     }
@@ -76,12 +89,13 @@ export class WordsService {
     };
   }
 
-  /** Total de palabras del contenido. */
-  count(): Promise<number> {
-    return this.words.count();
+  /** Total de palabras que ve `userId`: las del seed y las suyas. */
+  count(userId: string): Promise<number> {
+    return this.words.countBy(visibleWordsWhere(userId));
   }
 
-  private async progressByWord(
+  /** Progreso de `userId` en cada una de `wordIds`. */
+  async progressByWord(
     userId: string,
     wordIds: string[],
   ): Promise<Map<string, UserWord>> {
@@ -98,10 +112,13 @@ export function toWordDto(word: Word, progress: UserWord | null): WordDto {
     id: word.id,
     term: word.term,
     meaningEs: word.meaningEs,
-    exampleEn: stripMarkers(word.exampleEn),
+    exampleEn: word.exampleEn === null ? null : stripMarkers(word.exampleEn),
+    exampleEs: word.exampleEs,
     partOfSpeech: word.partOfSpeech,
     cefrLevel: word.cefrLevel,
     topic: { id: word.topic.id, slug: word.topic.slug, name: word.topic.name },
+    // Un usuario solo ve sus propias palabras `user`, nunca las de otro.
+    isMine: word.source === 'user',
     progress: progress
       ? {
           box: progress.box,

@@ -1,0 +1,317 @@
+import type { Random } from '../study/exercise.rules.js';
+import {
+  buildAttemptExercises,
+  gradeAttempt,
+  grammarPoints,
+  isOrderCorrect,
+  isPassed,
+  lessonStatuses,
+  normalizeSentence,
+  sameWords,
+  sentenceWords,
+} from './grammar.rules.js';
+import type {
+  AttemptChoiceExercise,
+  AttemptOrderExercise,
+  GrammarChoiceContent,
+  GrammarOrderContent,
+} from './grammar.types.js';
+
+/** Con este azar, `shuffle` no cambia el orden. */
+const IDENTITY: Random = () => 0.999999;
+
+function ids(): () => string {
+  let next = 0;
+  return () => `id-${++next}`;
+}
+
+const choice: GrammarChoiceContent = {
+  type: 'choice',
+  promptEn: 'They ___ at the office.',
+  options: ['is', 'are', 'am', 'be'],
+  answer: 'are',
+  explanationEs: 'Con they se usa are.',
+};
+
+const order: GrammarOrderContent = {
+  type: 'order',
+  promptEs: 'Ordena: Aprobarás si estudias.',
+  words: ['study', 'pass', 'if', 'will', 'you', 'you'],
+  answer: 'you will pass if you study',
+  alsoAccepted: ['if you study you will pass'],
+  explanationEs: null,
+};
+
+describe('normalizeSentence', () => {
+  it('pasa a minúsculas, colapsa espacios y quita la puntuación final', () => {
+    expect(normalizeSentence('  She   is  Tired?! ')).toBe('she is tired');
+    expect(normalizeSentence('I am here.')).toBe('i am here');
+  });
+
+  it('conserva la puntuación interna', () => {
+    expect(normalizeSentence("I'll stay, OK.")).toBe("i'll stay, ok");
+  });
+
+  it('sentenceWords separa por espacios; vacía si no hay texto', () => {
+    expect(sentenceWords('She is tired.')).toEqual(['she', 'is', 'tired']);
+    expect(sentenceWords('  .')).toEqual([]);
+  });
+});
+
+describe('sameWords', () => {
+  it('compara multiconjuntos sin mirar mayúsculas', () => {
+    expect(sameWords(['You', 'you', 'pass'], ['pass', 'you', 'YOU'])).toBe(
+      true,
+    );
+    expect(sameWords(['you', 'pass'], ['you', 'you'])).toBe(false);
+    expect(sameWords(['a'], ['a', 'a'])).toBe(false);
+  });
+});
+
+describe('isOrderCorrect', () => {
+  it('acepta la respuesta y los otros órdenes, normalizados', () => {
+    expect(isOrderCorrect('You will pass if you study.', order)).toBe(true);
+    expect(isOrderCorrect('if  you study you will PASS', order)).toBe(true);
+    expect(isOrderCorrect('you will study if you pass', order)).toBe(false);
+  });
+});
+
+describe('buildAttemptExercises', () => {
+  it('asigna ids opacos, guarda la respuesta y empieza sin resultado', () => {
+    const [c, o] = buildAttemptExercises([choice, order], IDENTITY, ids());
+    expect(c).toEqual({
+      exerciseId: 'id-1',
+      type: 'choice',
+      promptEn: choice.promptEn,
+      options: [
+        { optionId: 'id-2', text: 'is' },
+        { optionId: 'id-3', text: 'are' },
+        { optionId: 'id-4', text: 'am' },
+        { optionId: 'id-5', text: 'be' },
+      ],
+      answer: 'are',
+      explanationEs: 'Con they se usa are.',
+      outcome: null,
+    });
+    expect(o).toMatchObject({
+      exerciseId: 'id-6',
+      type: 'order',
+      answer: order.answer,
+      alsoAccepted: ['if you study you will pass'],
+      explanationEs: null,
+      outcome: null,
+    });
+    expect((o as AttemptOrderExercise).words.map((w) => w.text)).toEqual([
+      'study',
+      'pass',
+      'if',
+      'will',
+      'you',
+      'you',
+    ]);
+  });
+
+  it('baraja las opciones con el azar dado', () => {
+    const [c] = buildAttemptExercises([choice], () => 0, ids());
+    expect((c as AttemptChoiceExercise).options.map((o) => o.text)).toEqual([
+      'are',
+      'am',
+      'be',
+      'is',
+    ]);
+  });
+
+  it('vuelve a barajar un order que salió ya resuelto', () => {
+    const solved: GrammarOrderContent = {
+      ...order,
+      words: ['you', 'will', 'pass', 'if', 'you', 'study'],
+    };
+    // Primero identidad (sale resuelto) y después siempre 0.
+    let calls = 0;
+    const random: Random = () => (calls++ < 5 ? 0.999999 : 0);
+    const [o] = buildAttemptExercises([solved], random, ids());
+    const sentence = (o as AttemptOrderExercise).words
+      .map((w) => w.text)
+      .join(' ');
+    expect(sentence).toBe('will pass if you study you');
+    expect(isOrderCorrect(sentence, order)).toBe(false);
+  });
+});
+
+describe('gradeAttempt', () => {
+  const [c, o] = buildAttemptExercises([choice, order], IDENTITY, ids()) as [
+    AttemptChoiceExercise,
+    AttemptOrderExercise,
+  ];
+  const optionId = (text: string) =>
+    c.options.find((option) => option.text === text)!.optionId;
+  /** Ids de las fichas para armar `sentence` (las repetidas, en orden). */
+  const wordIdsFor = (sentence: string) => {
+    const left = [...o.words];
+    return sentence.split(' ').map((text) => {
+      const index = left.findIndex((w) => w.text === text);
+      return left.splice(index, 1)[0].wordId;
+    });
+  };
+
+  it('corrige choice y order, en el orden de los ejercicios', () => {
+    const result = gradeAttempt(
+      [c, o],
+      [
+        {
+          exerciseId: o.exerciseId,
+          wordIds: wordIdsFor('if you study you will pass'),
+        },
+        { exerciseId: c.exerciseId, optionId: optionId('is') },
+      ],
+    );
+    expect(result).toEqual({
+      ok: true,
+      outcomes: [
+        { answerGiven: 'is', correct: false },
+        { answerGiven: 'if you study you will pass', correct: true },
+      ],
+    });
+  });
+
+  it('un order mal armado es incorrecto', () => {
+    const result = gradeAttempt(
+      [c, o],
+      [
+        { exerciseId: c.exerciseId, optionId: optionId('are') },
+        {
+          exerciseId: o.exerciseId,
+          wordIds: wordIdsFor('you will study if you pass'),
+        },
+      ],
+    );
+    expect(result).toEqual({
+      ok: true,
+      outcomes: [
+        { answerGiven: 'are', correct: true },
+        { answerGiven: 'you will study if you pass', correct: false },
+      ],
+    });
+  });
+
+  it('rechaza respuestas que faltan, sobran o no son del intento', () => {
+    const result = gradeAttempt(
+      [c, o],
+      [
+        { exerciseId: c.exerciseId, optionId: optionId('are') },
+        { exerciseId: c.exerciseId, optionId: optionId('is') },
+        { exerciseId: 'otro', optionId: optionId('is') },
+      ],
+    );
+    expect(result).toEqual({
+      ok: false,
+      problems: [
+        {
+          field: 'answers[1].exerciseId',
+          message: 'el ejercicio ya tiene una respuesta',
+        },
+        {
+          field: 'answers[2].exerciseId',
+          message: 'no es un ejercicio del intento',
+        },
+        {
+          field: 'answers',
+          message: `falta la respuesta del ejercicio 2 (${o.exerciseId})`,
+        },
+      ],
+    });
+  });
+
+  it('rechaza campos que no corresponden al tipo o ids ajenos', () => {
+    const result = gradeAttempt(
+      [c, o],
+      [
+        { exerciseId: c.exerciseId, optionId: 'nope', wordIds: [] },
+        { exerciseId: o.exerciseId, optionId: optionId('is') },
+      ],
+    );
+    expect(result.ok).toBe(false);
+    expect(!result.ok && result.problems.map((p) => p.field)).toEqual([
+      'answers[0].wordIds',
+      'answers[0].optionId',
+      'answers[1].optionId',
+      'answers[1].wordIds',
+    ]);
+  });
+
+  it('un order debe usar cada ficha exactamente una vez', () => {
+    const all = o.words.map((w) => w.wordId);
+    for (const wordIds of [
+      all.slice(1),
+      [...all.slice(1), all[1]],
+      [...all.slice(1), 'ajeno'],
+    ]) {
+      const result = gradeAttempt([o], [{ exerciseId: o.exerciseId, wordIds }]);
+      expect(result).toEqual({
+        ok: false,
+        problems: [
+          {
+            field: 'answers[0].wordIds',
+            message: 'debe usar cada palabra del ejercicio exactamente una vez',
+          },
+        ],
+      });
+    }
+  });
+
+  it('choice sin optionId es un problema', () => {
+    expect(gradeAttempt([c], [{ exerciseId: c.exerciseId }])).toEqual({
+      ok: false,
+      problems: [
+        {
+          field: 'answers[0].optionId',
+          message: 'es obligatorio en un ejercicio choice',
+        },
+      ],
+    });
+  });
+});
+
+describe('isPassed y grammarPoints', () => {
+  it('aprueba con 70 % o más', () => {
+    expect(isPassed(7, 10)).toBe(true);
+    expect(isPassed(6, 10)).toBe(false);
+    expect(isPassed(10, 10)).toBe(true);
+    expect(isPassed(0, 0)).toBe(false);
+  });
+
+  it('5 por acierto y 20 de bono la primera vez', () => {
+    expect(grammarPoints(8, true)).toBe(60);
+    expect(grammarPoints(8, false)).toBe(40);
+    expect(grammarPoints(0, false)).toBe(0);
+  });
+});
+
+describe('lessonStatuses', () => {
+  const lessons = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+
+  it('solo la primera está abierta al empezar', () => {
+    expect(lessonStatuses(lessons, new Set())).toEqual([
+      'available',
+      'locked',
+      'locked',
+    ]);
+  });
+
+  it('aprobar una abre la siguiente', () => {
+    expect(lessonStatuses(lessons, new Set(['a']))).toEqual([
+      'passed',
+      'available',
+      'locked',
+    ]);
+    expect(lessonStatuses(lessons, new Set(['a', 'b', 'c']))).toEqual([
+      'passed',
+      'passed',
+      'passed',
+    ]);
+  });
+
+  it('sin lecciones, lista vacía', () => {
+    expect(lessonStatuses([], new Set())).toEqual([]);
+  });
+});

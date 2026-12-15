@@ -17,6 +17,7 @@ Este repositorio contiene la API (NestJS), las migraciones, el contenido precarg
 - [API](#api)
 - [Scripts](#scripts)
 - [Estructura del proyecto](#estructura-del-proyecto)
+- [Lecciones de gramática](#lecciones-de-gramática)
 - [Pruebas y calidad](#pruebas-y-calidad)
 - [Flujo de trabajo](#flujo-de-trabajo)
 
@@ -28,23 +29,27 @@ Este repositorio contiene la API (NestJS), las migraciones, el contenido precarg
 - **Sesiones extra:** cumplida la meta del día, se puede seguir aprendiendo con más palabras nuevas.
 - **Dos tipos de ejercicio:** opción múltiple (elegir el significado entre 4 opciones) y escritura (completar la frase con la palabra que falta). Un fallo agrega un reintento al final de la sesión.
 - **Juego:** puntos por acierto, bono cada 5 aciertos seguidos, bono por la primera sesión del día, nivel de juego, racha diaria y récord de racha.
-- **Panel:** resumen del día, progreso del vocabulario y estadísticas de juego.
+- **Panel:** resumen del día, progreso del vocabulario, estadísticas de juego, próxima lección de gramática y logros desbloqueados.
 - **Elegir nivel:** el usuario elige su nivel de inglés (A1–B2), que ordena las palabras nuevas que se le proponen.
 - **Mi vocabulario:** listado de palabras con su progreso y filtros por tema, nivel y caja.
+- **Supervivencia:** se desbloquea con 20 palabras empezadas. Partida con 5 vidas y ejercicios al azar, sin repetir, de las palabras ya empezadas; cada error quita una vida. 5 puntos por acierto (se suman al terminar) y récord de la mejor partida. No toca el repaso espaciado. Una sola partida abierta a la vez, que se puede abandonar.
+- **Palabras propias:** el usuario agrega, edita y borra sus palabras (hasta 500), que van al tema "Mis palabras", solo las ve él y entran al estudio antes que las palabras nuevas del seed. Si no tienen ejemplo, el ejercicio de escritura pide escribir la palabra a partir de su significado.
+- **Gramática:** 12 lecciones de A1 a B1 (`content/grammar/`), cada una con explicación en español, tabla opcional, ejemplos y 10 ejercicios de opción múltiple (`choice`) y de ordenar palabras (`order`). Se aprueba con 70 % de aciertos o más, y aprobar una lección desbloquea la siguiente. 5 puntos por acierto en cada intento, más 20 la primera vez que se aprueba.
+- **Logros:** 20 logros (sesiones, palabras empezadas y dominadas, racha, nivel, Supervivencia, palabras propias, gramática, tema completo). Se evalúan al completar una sesión, terminar una partida de Supervivencia, enviar un intento de gramática y crear una palabra propia; esas respuestas traen `newAchievements`. `GET /achievements` desbloquea también los que el usuario ya merecía (retroactivos). Los logros no dan puntos.
 
 ## Hoja de ruta
 
-| Fase | Qué se construye                                                                   | Estado      |
-| ---- | ---------------------------------------------------------------------------------- | ----------- |
-| 0    | Cimientos: repositorios, base de datos, migraciones, pruebas, usuario fijo         | ✅ Hecha    |
-| 1    | Núcleo de aprendizaje: vocabulario, repaso espaciado, puntos, nivel, racha, panel  | ✅ Hecha    |
-| 2    | Más asignaturas sin IA: Supervivencia, palabras propias, Gramática, logros         | 🚧 En curso |
-| 3    | Capa de IA: corrección de redacción, ejercicios según errores, prueba de ubicación | Pendiente   |
-| 4    | Diálogos e historias: juego de rol con personajes, historias con decisiones        | Pendiente   |
-| 5    | Voz: listening y pronunciación                                                     | Pendiente   |
-| 6    | Producto: registro, login, varios usuarios, despliegue                             | Pendiente   |
+| Fase | Qué se construye                                                                   | Estado    |
+| ---- | ---------------------------------------------------------------------------------- | --------- |
+| 0    | Cimientos: repositorios, base de datos, migraciones, pruebas, usuario fijo         | ✅ Hecha  |
+| 1    | Núcleo de aprendizaje: vocabulario, repaso espaciado, puntos, nivel, racha, panel  | ✅ Hecha  |
+| 2    | Más asignaturas sin IA: Supervivencia, palabras propias, Gramática, logros         | ✅ Hecha  |
+| 3    | Capa de IA: corrección de redacción, ejercicios según errores, prueba de ubicación | Pendiente |
+| 4    | Diálogos e historias: juego de rol con personajes, historias con decisiones        | Pendiente |
+| 5    | Voz: listening y pronunciación                                                     | Pendiente |
+| 6    | Producto: registro, login, varios usuarios, despliegue                             | Pendiente |
 
-Detalle en [`docs/specs/2026-12-10-vision-general.md`](docs/specs/2026-12-10-vision-general.md).
+Detalle en [`docs/specs/2026-12-10-vision-general.md`](docs/specs/2026-12-10-vision-general.md); el diseño de la fase 2, en [`docs/specs/2026-12-10-fase-2-design.md`](docs/specs/2026-12-10-fase-2-design.md).
 
 ## Stack
 
@@ -107,13 +112,13 @@ El contrato entre ambos es el documento OpenAPI que publica esta API; el front g
 
    Con `DB_MIGRATIONS_RUN=true` en `.env` no hace falta: la app las aplica al arrancar.
 
-4. Cargar el contenido inicial (12 temas, 420 palabras de `content/seed/`) y crear el usuario de `DEFAULT_USER_ID`:
+4. Cargar el contenido inicial (12 temas y 420 palabras de `content/seed/`, 12 lecciones de gramática de `content/grammar/`) y crear el usuario de `DEFAULT_USER_ID`:
 
    ```bash
    pnpm seed
    ```
 
-   Valida todos los archivos antes de escribir y, si algo está mal, indica archivo, palabra y campo. Se puede correr las veces que haga falta: no duplica nada.
+   Valida todos los archivos antes de escribir y, si algo está mal, indica archivo, palabra o ejercicio y campo. Se puede correr las veces que haga falta: no duplica nada.
 
 5. Levantar la API en modo desarrollo:
 
@@ -136,15 +141,32 @@ El contrato entre ambos es el documento OpenAPI que publica esta API; el front g
 
 Todas las rutas llevan el prefijo `/api/v1`; Swagger documenta cada cuerpo, respuesta y código de error. Mientras no hay inicio de sesión, todas actúan sobre el usuario de `DEFAULT_USER_ID`.
 
-| Grupo            | Rutas                                                                                                                      | Para qué                                                                 |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `health`         | `GET /health`                                                                                                              | Estado de la API y de la base de datos                                   |
-| `topics`         | `GET /topics`                                                                                                              | Temas disponibles                                                        |
-| `words`          | `GET /words`                                                                                                               | Palabras con el progreso del usuario, con filtros por tema, nivel y caja |
-| `study-sessions` | `POST /study-sessions`, `GET /study-sessions/:id`, `POST /study-sessions/:id/answers`, `POST /study-sessions/:id/complete` | Crear (diaria o extra) o retomar una sesión, responder y completarla     |
-| `me`             | `PATCH /me`                                                                                                                | Elegir el nivel de inglés del usuario                                    |
-| `me/stats`       | `GET /me/stats`                                                                                                            | Puntos, nivel de juego y racha                                           |
-| `dashboard`      | `GET /dashboard`                                                                                                           | Datos del panel: el día, el progreso y el juego                          |
+| Grupo            | Rutas                                                                                                                      | Para qué                                                                                                               |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `health`         | `GET /health`                                                                                                              | Estado de la API y de la base de datos                                                                                 |
+| `topics`         | `GET /topics`                                                                                                              | Temas disponibles (incluye "Mis palabras" si el usuario tiene alguna)                                                  |
+| `words`          | `GET /words`                                                                                                               | Palabras con el progreso del usuario (las del seed y las propias), con filtros por tema, nivel y caja                  |
+| `my-words`       | `GET /my-words`, `POST /my-words`, `PATCH /my-words/:id`, `DELETE /my-words/:id`                                           | Listar, agregar, editar y borrar palabras propias                                                                      |
+| `study-sessions` | `POST /study-sessions`, `GET /study-sessions/:id`, `POST /study-sessions/:id/answers`, `POST /study-sessions/:id/complete` | Crear (diaria o extra) o retomar una sesión, responder y completarla                                                   |
+| `survival`       | `GET /survival`                                                                                                            | Estado de Supervivencia: desbloqueo, récord y partida abierta                                                          |
+| `survival-runs`  | `POST /survival-runs`, `GET /survival-runs/:id`, `POST /survival-runs/:id/answers`, `POST /survival-runs/:id/abandon`      | Empezar (o retomar la abierta) una partida, responder y abandonarla                                                    |
+| `grammar`        | `GET /grammar/lessons`, `GET /grammar/lessons/:slug`                                                                       | Camino de lecciones con su estado (`locked`, `available`, `passed`) y una lección con su explicación, tabla y ejemplos |
+| `grammar`        | `POST /grammar/lessons/:slug/attempts`, `POST /grammar/attempts/:id/submit`                                                | Empezar un intento (ejercicios sin respuestas, con ids opacos) y enviarlo para corregirlo                              |
+| `achievements`   | `GET /achievements`                                                                                                        | Catálogo de logros con el estado y el avance del usuario; antes desbloquea los retroactivos                            |
+| `me`             | `PATCH /me`                                                                                                                | Elegir el nivel de inglés del usuario                                                                                  |
+| `me/stats`       | `GET /me/stats`                                                                                                            | Puntos, nivel de juego y racha                                                                                         |
+| `dashboard`      | `GET /dashboard`                                                                                                           | Datos del panel: el día, el progreso, el juego, la gramática y los logros                                              |
+
+### Logros en las respuestas
+
+Las acciones que pueden desbloquear logros agregan `newAchievements` (los desbloqueados en esa acción, vacío si ninguno): `POST /study-sessions/:id/complete`, `POST /survival-runs/:id/answers`, `POST /survival-runs/:id/abandon`, `POST /grammar/attempts/:id/submit` y `POST /my-words`.
+
+### Panel
+
+`GET /dashboard` devuelve los bloques `user`, `stats` (lo mismo que `GET /me/stats`), `today`, `vocabulary`, y además:
+
+- `grammar`: `{ nextLesson, passed, total }`. `nextLesson` (`slug`, `title`, `cefrLevel`, `order`) es la primera lección disponible sin aprobar; `null` si las aprobó todas o no hay lecciones.
+- `achievements`: `{ unlocked, total }`. Solo lee: no evalúa ni desbloquea logros.
 
 ### Formato de error
 
@@ -162,34 +184,37 @@ Todos los errores tienen la misma forma `{ statusCode, code, message, details? }
 
 ## Scripts
 
-| Script                             | Qué hace                                                                                                                                                |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm start`                       | Compila y arranca la API                                                                                                                                |
-| `pnpm start:dev`                   | Arranca la API y la reinicia al guardar cambios; con `DB_MIGRATIONS_RUN=true` aplica también las migraciones nuevas                                     |
-| `pnpm start:debug`                 | Como `start:dev`, con el inspector de Node activo                                                                                                       |
-| `pnpm start:prod`                  | Arranca la API ya compilada (`dist/main.js`)                                                                                                            |
-| `pnpm build`                       | Compila a `dist/`                                                                                                                                       |
-| `pnpm lint`                        | ESLint sobre `src/` y `test/`                                                                                                                           |
-| `pnpm format`                      | Formatea `src/` y `test/` con Prettier                                                                                                                  |
-| `pnpm test`                        | Pruebas unitarias (`src/**/*.spec.ts`)                                                                                                                  |
-| `pnpm test:watch`                  | Pruebas unitarias en modo observación                                                                                                                   |
-| `pnpm test:cov`                    | Pruebas unitarias con cobertura (en `coverage/`)                                                                                                        |
-| `pnpm test:debug`                  | Pruebas unitarias en serie con el inspector de Node                                                                                                     |
-| `pnpm test:e2e`                    | Pruebas de integración (`test/**/*.e2e-spec.ts`) contra `DATABASE_URL_TEST`; aplican las migraciones pendientes al iniciar                              |
-| `pnpm migration:generate <Nombre>` | Compila y genera en `src/migrations/` una migración a partir de las entidades                                                                           |
-| `pnpm migration:run`               | Compila y aplica las migraciones pendientes en `DATABASE_URL`                                                                                           |
-| `pnpm migration:revert`            | Compila y revierte la última migración aplicada                                                                                                         |
-| `pnpm migration:show`              | Compila y lista las migraciones indicando cuáles están aplicadas                                                                                        |
-| `pnpm seed`                        | Compila y carga en `DATABASE_URL` el contenido de `content/seed/` (o de otra carpeta con `pnpm seed --dir <carpeta>`) y el usuario fijo; es idempotente |
-| `pnpm deploy`                      | `nest deploy`, incluido por el generador de Nest (sin uso en el entorno local)                                                                          |
+| Script                             | Qué hace                                                                                                                                                                                                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm start`                       | Compila y arranca la API                                                                                                                                                                                                                                                                    |
+| `pnpm start:dev`                   | Arranca la API y la reinicia al guardar cambios; con `DB_MIGRATIONS_RUN=true` aplica también las migraciones nuevas                                                                                                                                                                         |
+| `pnpm start:debug`                 | Como `start:dev`, con el inspector de Node activo                                                                                                                                                                                                                                           |
+| `pnpm start:prod`                  | Arranca la API ya compilada (`dist/main.js`)                                                                                                                                                                                                                                                |
+| `pnpm build`                       | Compila a `dist/`                                                                                                                                                                                                                                                                           |
+| `pnpm lint`                        | ESLint sobre `src/` y `test/`                                                                                                                                                                                                                                                               |
+| `pnpm format`                      | Formatea `src/` y `test/` con Prettier                                                                                                                                                                                                                                                      |
+| `pnpm test`                        | Pruebas unitarias (`src/**/*.spec.ts`)                                                                                                                                                                                                                                                      |
+| `pnpm test:watch`                  | Pruebas unitarias en modo observación                                                                                                                                                                                                                                                       |
+| `pnpm test:cov`                    | Pruebas unitarias con cobertura (en `coverage/`)                                                                                                                                                                                                                                            |
+| `pnpm test:debug`                  | Pruebas unitarias en serie con el inspector de Node                                                                                                                                                                                                                                         |
+| `pnpm test:e2e`                    | Pruebas de integración (`test/**/*.e2e-spec.ts`) contra `DATABASE_URL_TEST`; aplican las migraciones pendientes al iniciar                                                                                                                                                                  |
+| `pnpm migration:generate <Nombre>` | Compila y genera en `src/migrations/` una migración a partir de las entidades                                                                                                                                                                                                               |
+| `pnpm migration:run`               | Compila y aplica las migraciones pendientes en `DATABASE_URL`                                                                                                                                                                                                                               |
+| `pnpm migration:revert`            | Compila y revierte la última migración aplicada                                                                                                                                                                                                                                             |
+| `pnpm migration:show`              | Compila y lista las migraciones indicando cuáles están aplicadas                                                                                                                                                                                                                            |
+| `pnpm seed`                        | Compila y carga en `DATABASE_URL` el contenido de `content/seed/` (u otra carpeta con `--dir <carpeta>`), las lecciones de `content/grammar/` (u otra carpeta con `--grammar-dir <carpeta>`) y el usuario fijo con sus estadísticas; es idempotente y exige no tener migraciones pendientes |
+| `pnpm deploy`                      | `nest deploy`, incluido por el generador de Nest (sin uso en el entorno local)                                                                                                                                                                                                              |
 
 ## Estructura del proyecto
 
 ```
-content/seed/       contenido precargado: un JSON por tema
+content/
+  seed/             vocabulario precargado: un JSON por tema
+  grammar/          lecciones de gramática: un JSON por lección (NN-slug.json)
 docs/
   specs/            visión general y diseño de cada fase
   plans/            planes de implementación por corte y ajustes
+  bitacora/         bitácora de cada sesión de trabajo
 scripts/            utilidades de la CLI (generar migraciones)
 src/
   main.ts           arranque de la app
@@ -200,16 +225,67 @@ src/
   migrations/       migraciones versionadas
   health/           salud de la API y la base
   users/            usuario actual (@CurrentUser) y elección de nivel
-  content/          temas, palabras y validación del contenido
+  content/          temas, palabras, palabras propias y validación del contenido
   review/           repaso espaciado (cajas de Leitner)
   study/            sesiones de estudio: armado, ejercicios y calificación
+  survival/         modo Supervivencia: partidas, vidas y récord
+  grammar/          lecciones, intentos y desbloqueo; validación y seed de la gramática
+  achievements/     catálogo de logros (en código) y su evaluación
   gamification/     puntos, nivel de juego y racha
   progress/         consultas del panel
   seed/             carga del contenido inicial
 test/               pruebas e2e, su configuración y contenido de prueba
 ```
 
-Las reglas del juego (cajas, puntos, nivel, racha) son funciones puras en archivos `*.rules.ts`, probadas sin base de datos; los servicios las aplican y persisten. Los valores del juego viven en `src/common/game.config.ts`.
+Las reglas del juego (cajas, puntos, nivel, racha, Supervivencia, gramática, logros) son funciones puras en archivos `*.rules.ts`, probadas sin base de datos; los servicios las aplican y persisten. Los valores del juego viven en `src/common/game.config.ts` y el catálogo de logros en `src/achievements/achievements.catalog.ts`.
+
+## Lecciones de gramática
+
+Cada lección es un JSON en `content/grammar/` llamado `NN-slug.json` (por ejemplo `01-verb-to-be.json`). Para cambiar una lección se edita su archivo y se vuelve a correr `pnpm seed`: inserta o actualiza las lecciones por `slug`, sin borrar lecciones ni tocar el progreso ni los intentos de los usuarios.
+
+```json
+{
+  "slug": "verb-to-be",
+  "order": 1,
+  "title": "El verbo to be",
+  "cefrLevel": "A1",
+  "summaryEs": "Úsalo para decir quién eres, cómo estás y dónde estás.",
+  "explanationEs": ["Párrafo corto 1", "Párrafo corto 2"],
+  "table": {
+    "headers": ["Sujeto", "Afirmativo", "Negativo"],
+    "rows": [["I", "am", "am not"]]
+  },
+  "examples": [
+    { "en": "She {{is}} a developer.", "es": "Ella es desarrolladora." }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "They ___ at the office.",
+      "options": ["is", "are", "am", "be"],
+      "answer": "are",
+      "explanationEs": "Con they se usa are."
+    },
+    {
+      "type": "order",
+      "words": ["pass", "if", "you", "will", "study", "you"],
+      "answer": "you will pass if you study",
+      "alsoAccepted": ["if you study you will pass"],
+      "promptEs": "Ordena: Aprobarás si estudias."
+    }
+  ]
+}
+```
+
+El seed valida todas las lecciones antes de escribir (`src/grammar/seed/grammar-validation.ts`) y, si algo falla, indica archivo, ejercicio y campo:
+
+- `slug` en minúsculas con guiones, único e igual al del nombre del archivo; `order` de 1 a N sin huecos ni repetidos.
+- `title`, `summaryEs` y `cefrLevel` obligatorios; 2–4 párrafos de explicación de 60 palabras como máximo; `table` opcional, con filas del largo de los encabezados.
+- 4–6 ejemplos, cada uno con exactamente una parte resaltada `{{…}}`.
+- 10 ejercicios: 7–8 `choice` (un solo `___` en `promptEn`, 4 opciones distintas con la respuesta incluida y `explanationEs`) y 2–3 `order` (3–8 palabras sueltas en `words` y `promptEs`; `explanationEs` opcional).
+- En `order`, `answer` y cada frase de `alsoAccepted` usan exactamente las palabras de `words` (sin contar mayúsculas ni la puntuación final), y ninguna frase de `alsoAccepted` repite `answer` ni otra aceptada. `alsoAccepted` es opcional y sirve para otros órdenes válidos de la misma frase.
+
+Al corregir, un `order` es correcto si la frase armada (en minúsculas, con espacios simples y sin puntuación final) coincide con `answer` o con alguna de `alsoAccepted`. La prueba `src/grammar/seed/real-grammar-content.spec.ts` comprueba que el contenido real pasa la validación.
 
 ## Pruebas y calidad
 

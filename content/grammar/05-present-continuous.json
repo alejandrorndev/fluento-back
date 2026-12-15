@@ -1,0 +1,180 @@
+{
+  "slug": "present-continuous",
+  "order": 5,
+  "title": "Presente continuo",
+  "cefrLevel": "A2",
+  "summaryEs": "Describe lo que está pasando ahora o en esta temporada.",
+  "explanationEs": [
+    "Usa el presente continuo para acciones que pasan ahora mismo o en esta temporada: I'm working on a new feature this week.",
+    "Se forma con am, is o are más el verbo con -ing: she is cooking, they are playing. Si el verbo termina en -e, se quita (write → writing), y algunos duplican la consonante (run → running).",
+    "Error típico: olvidar el verbo to be. Di I am eating, no I eating. Tampoco lo uses con verbos de estado como know, want o like: I know the answer, no I'm knowing.",
+    "Compáralo con el presente simple: I work in a bank (siempre) frente a I'm working from home today (solo ahora)."
+  ],
+  "table": {
+    "headers": [
+      "Sujeto",
+      "Afirmativo",
+      "Negativo"
+    ],
+    "rows": [
+      [
+        "I",
+        "am working",
+        "am not working"
+      ],
+      [
+        "He / She / It",
+        "is working",
+        "isn't working"
+      ],
+      [
+        "You / We / They",
+        "are working",
+        "aren't working"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "I {{am writing}} an email right now.",
+      "es": "Estoy escribiendo un correo ahora mismo."
+    },
+    {
+      "en": "They {{are playing}} soccer in the park.",
+      "es": "Ellos están jugando fútbol en el parque."
+    },
+    {
+      "en": "She {{isn't working}} today; she's sick.",
+      "es": "Ella no está trabajando hoy; está enferma."
+    },
+    {
+      "en": "What are you {{doing}}?",
+      "es": "¿Qué estás haciendo?"
+    },
+    {
+      "en": "We {{are testing}} the new version this week.",
+      "es": "Estamos probando la nueva versión esta semana."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "Look! It ___ raining.",
+      "options": [
+        "is",
+        "are",
+        "am",
+        "be"
+      ],
+      "answer": "is",
+      "explanationEs": "It va con is: it is raining."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ cooking dinner right now.",
+      "options": [
+        "be",
+        "am",
+        "is",
+        "are"
+      ],
+      "answer": "am",
+      "explanationEs": "Con I se usa am más el verbo con -ing."
+    },
+    {
+      "type": "choice",
+      "promptEn": "They are ___ a movie at the moment.",
+      "options": [
+        "watches",
+        "watched",
+        "watching",
+        "watch"
+      ],
+      "answer": "watching",
+      "explanationEs": "Después de are va el verbo con -ing."
+    },
+    {
+      "type": "choice",
+      "promptEn": "He is ___ in the park right now.",
+      "options": [
+        "runing",
+        "runs",
+        "run",
+        "running"
+      ],
+      "answer": "running",
+      "explanationEs": "Run duplica la n: running."
+    },
+    {
+      "type": "choice",
+      "promptEn": "The developers ___ not working today; it's a holiday.",
+      "options": [
+        "are",
+        "is",
+        "do",
+        "does"
+      ],
+      "answer": "are",
+      "explanationEs": "The developers equivale a they: are not working."
+    },
+    {
+      "type": "choice",
+      "promptEn": "___ you listening to me?",
+      "options": [
+        "Does",
+        "Are",
+        "Do",
+        "Is"
+      ],
+      "answer": "Are",
+      "explanationEs": "La pregunta del presente continuo empieza con am, is o are; con you va are."
+    },
+    {
+      "type": "choice",
+      "promptEn": "Right now, Ana ___ a presentation to the client.",
+      "options": [
+        "give",
+        "giving",
+        "is giving",
+        "gives"
+      ],
+      "answer": "is giving",
+      "explanationEs": "Right now indica que pasa en este momento: is giving."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ what you mean.",
+      "options": [
+        "am knowing",
+        "knowing",
+        "knows",
+        "know"
+      ],
+      "answer": "know",
+      "explanationEs": "Know es un verbo de estado: no se usa en continuo."
+    },
+    {
+      "type": "order",
+      "words": [
+        "writing",
+        "report",
+        "is",
+        "a",
+        "she"
+      ],
+      "answer": "she is writing a report",
+      "promptEs": "Ordena: Ella está escribiendo un informe."
+    },
+    {
+      "type": "order",
+      "words": [
+        "you",
+        "doing",
+        "what",
+        "are"
+      ],
+      "answer": "what are you doing",
+      "promptEs": "Ordena: ¿Qué estás haciendo?"
+    }
+  ]
+}

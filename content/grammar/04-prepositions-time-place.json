@@ -1,0 +1,180 @@
+{
+  "slug": "prepositions-time-place",
+  "order": 4,
+  "title": "Preposiciones in / on / at",
+  "cefrLevel": "A1",
+  "summaryEs": "Elige bien in, on y at para hablar de tiempo y lugar.",
+  "explanationEs": [
+    "Para el tiempo, piensa en una pirámide: in para periodos largos (in July, in 2025, in the morning), on para días y fechas (on Monday, on May 5th) y at para horas exactas (at 3 p.m., at night).",
+    "Para lugares: in para espacios cerrados o áreas (in the room, in Colombia), on para superficies (on the table, on the wall) y at para puntos o sitios concretos (at the office, at the bus stop).",
+    "Errores típicos: decir in Monday en vez de on Monday, o in the night en vez de at night. Además, con this, next, last y every no se usa preposición: next Friday, no on next Friday."
+  ],
+  "table": {
+    "headers": [
+      "Preposición",
+      "Tiempo",
+      "Lugar"
+    ],
+    "rows": [
+      [
+        "in",
+        "meses, años, partes del día: in June, in the morning",
+        "ciudades, países, espacios: in Lima, in the box"
+      ],
+      [
+        "on",
+        "días y fechas: on Friday, on March 3rd",
+        "superficies: on the desk, on the screen"
+      ],
+      [
+        "at",
+        "horas y momentos: at 9 a.m., at night",
+        "puntos y sitios: at home, at work"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "The meeting is {{on}} Monday.",
+      "es": "La reunión es el lunes."
+    },
+    {
+      "en": "I was born {{in}} 1995.",
+      "es": "Nací en 1995."
+    },
+    {
+      "en": "Let's meet {{at}} 4 p.m.",
+      "es": "Veámonos a las 4 p. m."
+    },
+    {
+      "en": "My keys are {{on}} the table.",
+      "es": "Mis llaves están sobre la mesa."
+    },
+    {
+      "en": "She is {{at}} the office now.",
+      "es": "Ella está en la oficina ahora."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "My birthday is ___ June.",
+      "options": [
+        "in",
+        "on",
+        "at",
+        "to"
+      ],
+      "answer": "in",
+      "explanationEs": "Con meses se usa in."
+    },
+    {
+      "type": "choice",
+      "promptEn": "The daily meeting is ___ 9:30 a.m.",
+      "options": [
+        "to",
+        "at",
+        "in",
+        "on"
+      ],
+      "answer": "at",
+      "explanationEs": "Con horas exactas se usa at."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I don't work ___ Sundays.",
+      "options": [
+        "at",
+        "to",
+        "on",
+        "in"
+      ],
+      "answer": "on",
+      "explanationEs": "Con días de la semana se usa on."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I live ___ Colombia.",
+      "options": [
+        "on",
+        "at",
+        "to",
+        "in"
+      ],
+      "answer": "in",
+      "explanationEs": "Con países y ciudades se usa in."
+    },
+    {
+      "type": "choice",
+      "promptEn": "There is a picture of my family ___ the wall.",
+      "options": [
+        "on",
+        "in",
+        "at",
+        "to"
+      ],
+      "answer": "on",
+      "explanationEs": "La pared es una superficie: on the wall."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I usually read ___ night.",
+      "options": [
+        "to",
+        "at",
+        "in",
+        "on"
+      ],
+      "answer": "at",
+      "explanationEs": "Se dice at night, no in the night."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She is ___ home today because she's sick.",
+      "options": [
+        "on",
+        "to",
+        "at",
+        "in"
+      ],
+      "answer": "at",
+      "explanationEs": "La expresión fija es at home."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We released the new version ___ May 5th.",
+      "options": [
+        "in",
+        "at",
+        "to",
+        "on"
+      ],
+      "answer": "on",
+      "explanationEs": "Con fechas concretas se usa on."
+    },
+    {
+      "type": "order",
+      "words": [
+        "is",
+        "10",
+        "meeting",
+        "at",
+        "the"
+      ],
+      "answer": "the meeting is at 10",
+      "promptEs": "Ordena: La reunión es a las 10."
+    },
+    {
+      "type": "order",
+      "words": [
+        "in",
+        "my",
+        "live",
+        "Medellín",
+        "parents"
+      ],
+      "answer": "my parents live in Medellín",
+      "promptEs": "Ordena: Mis papás viven en Medellín."
+    }
+  ]
+}

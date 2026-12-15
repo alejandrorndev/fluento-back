@@ -20,6 +20,29 @@ export const gameConfig = {
     streakEvery: 5,
     dailyBonus: 30,
   },
+  /** Modo Supervivencia (fase 2, corte 6). */
+  survival: {
+    /** Vidas al empezar una partida. */
+    lives: 5,
+    /** Palabras empezadas (filas en `user_words`) para desbloquear el modo. */
+    unlockStartedWords: 20,
+    /** Puntos por acierto; se suman al terminar la partida. */
+    pointsPerCorrect: 5,
+  },
+  /** Palabras propias (fase 2, corte 7). */
+  myWords: {
+    /** Máximo de palabras propias por usuario. */
+    max: 500,
+  },
+  /** Gramática (fase 2, corte 8). */
+  grammar: {
+    /** Porcentaje mínimo de aciertos para aprobar una lección. */
+    passPercent: 70,
+    /** Puntos por acierto en cada intento. */
+    pointsPerCorrect: 5,
+    /** Bono la primera vez que se aprueba una lección. */
+    firstPassBonus: 20,
+  },
 } as const;
 
 /** Tipo de ejercicio de la sesión de estudio. */

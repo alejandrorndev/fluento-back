@@ -1,0 +1,195 @@
+{
+  "slug": "past-simple",
+  "order": 6,
+  "title": "Pasado simple (regulares e irregulares)",
+  "cefrLevel": "A2",
+  "summaryEs": "Cuenta lo que pasó y ya terminó: ayer, la semana pasada, en 2020.",
+  "explanationEs": [
+    "Usa el pasado simple para acciones terminadas en un momento del pasado: yesterday, last week, in 2020. La forma es igual para todos los sujetos: I worked, she worked.",
+    "Los verbos regulares agregan -ed: work → worked, study → studied, stop → stopped. Los irregulares tienen su propia forma y toca memorizarlos: go → went, have → had, buy → bought, see → saw.",
+    "Para negar y preguntar usa did y el verbo en forma base: I didn't go, Did you see it? Error típico: I didn't went. Después de did, el verbo vuelve a la forma base.",
+    "El verbo to be es especial: was con I, he, she e it, y were con you, we y they. No usa did: I wasn't tired, Were you there?"
+  ],
+  "table": {
+    "headers": [
+      "Base",
+      "Pasado",
+      "Ejemplo"
+    ],
+    "rows": [
+      [
+        "work",
+        "worked",
+        "I worked late."
+      ],
+      [
+        "study",
+        "studied",
+        "She studied English."
+      ],
+      [
+        "go",
+        "went",
+        "We went to Cartagena."
+      ],
+      [
+        "have",
+        "had",
+        "They had a meeting."
+      ],
+      [
+        "buy",
+        "bought",
+        "I bought a new phone."
+      ],
+      [
+        "write",
+        "wrote",
+        "He wrote the code."
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "I {{worked}} late yesterday.",
+      "es": "Trabajé hasta tarde ayer."
+    },
+    {
+      "en": "We {{went}} to Cartagena last year.",
+      "es": "Fuimos a Cartagena el año pasado."
+    },
+    {
+      "en": "She {{didn't call}} me.",
+      "es": "Ella no me llamó."
+    },
+    {
+      "en": "{{Did}} you finish the report?",
+      "es": "¿Terminaste el informe?"
+    },
+    {
+      "en": "They {{were}} at the office on Monday.",
+      "es": "Ellos estuvieron en la oficina el lunes."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "Yesterday I ___ my grandmother.",
+      "options": [
+        "visited",
+        "visit",
+        "visits",
+        "visiting"
+      ],
+      "answer": "visited",
+      "explanationEs": "Visit es regular: en pasado agrega -ed."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We ___ to the beach last weekend.",
+      "options": [
+        "gone",
+        "went",
+        "goed",
+        "go"
+      ],
+      "answer": "went",
+      "explanationEs": "Go es irregular: su pasado es went."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She ___ a new laptop last month.",
+      "options": [
+        "buys",
+        "buy",
+        "bought",
+        "buyed"
+      ],
+      "answer": "bought",
+      "explanationEs": "Buy es irregular: su pasado es bought."
+    },
+    {
+      "type": "choice",
+      "promptEn": "They ___ at home last night.",
+      "options": [
+        "was",
+        "are",
+        "did",
+        "were"
+      ],
+      "answer": "were",
+      "explanationEs": "Con they el pasado de to be es were."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I didn't ___ the email.",
+      "options": [
+        "see",
+        "saw",
+        "seen",
+        "sees"
+      ],
+      "answer": "see",
+      "explanationEs": "Después de didn't el verbo va en forma base."
+    },
+    {
+      "type": "choice",
+      "promptEn": "___ you finish the tests yesterday?",
+      "options": [
+        "Was",
+        "Did",
+        "Do",
+        "Were"
+      ],
+      "answer": "Did",
+      "explanationEs": "Las preguntas en pasado con verbos normales usan did."
+    },
+    {
+      "type": "choice",
+      "promptEn": "He ___ the bug two days ago.",
+      "options": [
+        "fixes",
+        "has fixed",
+        "fixed",
+        "fix"
+      ],
+      "answer": "fixed",
+      "explanationEs": "Ago marca un momento terminado del pasado: pasado simple."
+    },
+    {
+      "type": "choice",
+      "promptEn": "The meeting ___ very long yesterday.",
+      "options": [
+        "were",
+        "did",
+        "is",
+        "was"
+      ],
+      "answer": "was",
+      "explanationEs": "The meeting equivale a it: el pasado de to be es was."
+    },
+    {
+      "type": "order",
+      "words": [
+        "eat",
+        "breakfast",
+        "didn't",
+        "I"
+      ],
+      "answer": "I didn't eat breakfast",
+      "promptEs": "Ordena: No desayuné."
+    },
+    {
+      "type": "order",
+      "words": [
+        "weekend",
+        "enjoy",
+        "the",
+        "you",
+        "did"
+      ],
+      "answer": "did you enjoy the weekend",
+      "promptEs": "Ordena: ¿Disfrutaste el fin de semana?"
+    }
+  ]
+}
