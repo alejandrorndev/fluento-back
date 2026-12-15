@@ -10,7 +10,9 @@ import { DialoguesModule } from './dialogues/dialogues.module.js';
 import { GamificationModule } from './gamification/gamification.module.js';
 import { GrammarModule } from './grammar/grammar.module.js';
 import { HealthModule } from './health/health.module.js';
+import { ListeningModule } from './listening/listening.module.js';
 import { ProgressModule } from './progress/progress.module.js';
+import { PronunciationModule } from './pronunciation/pronunciation.module.js';
 import { StoriesModule } from './stories/stories.module.js';
 import { StudyModule } from './study/study.module.js';
 import { SurvivalModule } from './survival/survival.module.js';
@@ -36,6 +38,8 @@ import { UsersModule } from './users/users.module.js';
     AchievementsModule,
     DialoguesModule,
     StoriesModule,
+    ListeningModule,
+    PronunciationModule,
   ],
 })
 export class AppModule {}

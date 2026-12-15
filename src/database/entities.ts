@@ -8,6 +8,8 @@ import { UserStats } from '../gamification/user-stats.entity.js';
 import { GrammarAttempt } from '../grammar/grammar-attempt.entity.js';
 import { GrammarLesson } from '../grammar/grammar-lesson.entity.js';
 import { UserGrammarLesson } from '../grammar/user-grammar-lesson.entity.js';
+import { ListeningSession } from '../listening/listening-session.entity.js';
+import { PronunciationSession } from '../pronunciation/pronunciation-session.entity.js';
 import { UserWord } from '../review/user-word.entity.js';
 import { StoryRun } from '../stories/story-run.entity.js';
 import { Story } from '../stories/story.entity.js';
@@ -41,4 +43,6 @@ export const ENTITIES = [
   Story,
   StoryRun,
   UserStoryEnding,
+  ListeningSession,
+  PronunciationSession,
 ];

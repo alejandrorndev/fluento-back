@@ -4,6 +4,8 @@ import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { MeStatsDto } from '../../gamification/dto/stats.dto.js';
 import { DashboardDialoguesDto } from '../../dialogues/dto/dialogues.dto.js';
 import { DashboardGrammarDto } from '../../grammar/dto/grammar.dto.js';
+import { DashboardListeningDto } from '../../listening/dto/listening.dto.js';
+import { DashboardPronunciationDto } from '../../pronunciation/dto/pronunciation.dto.js';
 import { DashboardStoriesDto } from '../../stories/dto/stories.dto.js';
 
 /** El usuario actual, resumido para el saludo. */
@@ -132,6 +134,18 @@ export class DashboardDto {
     description: 'Historias: finales descubiertos y la siguiente para leer.',
   })
   stories: DashboardStoriesDto;
+
+  @ApiProperty({
+    type: DashboardListeningDto,
+    description: 'Escuchar: sesiones completadas y mejor puntaje.',
+  })
+  listening: DashboardListeningDto;
+
+  @ApiProperty({
+    type: DashboardPronunciationDto,
+    description: 'Pronunciar: sesiones completadas e ítems excelentes.',
+  })
+  pronunciation: DashboardPronunciationDto;
 
   @ApiProperty({
     type: DashboardAchievementsDto,

@@ -48,7 +48,11 @@ const IDENTITY: Random = () => 0.999999;
  */
 const EXTRA_WORDS = 25;
 
-/** El catálogo, en su orden (corte 9: 20 logros; corte 10: 3 de diálogos). */
+/**
+ * El catálogo, en su orden (corte 9: 20 logros; corte 10: 3 de diálogos;
+ * corte 11: 3 de historias; corte 12: 3 de Escuchar; corte 13: 3 de
+ * Pronunciar).
+ */
 const CATALOG = [
   'first-session',
   'words-10',
@@ -76,6 +80,12 @@ const CATALOG = [
   'story-first',
   'story-all-endings',
   'stories-all',
+  'listening-first',
+  'listening-perfect',
+  'dictation-50',
+  'pronunciation-first',
+  'pronunciation-excellent-50',
+  'pronunciation-sessions-10',
 ];
 
 interface WordRow {
@@ -373,7 +383,8 @@ describe('Logros (e2e)', () => {
     await dataSource.query(
       `TRUNCATE user_achievements, survival_runs, attempts, study_sessions,
          user_words, grammar_attempts, user_grammar_lessons, dialogue_runs,
-         user_dialogues, story_runs, user_story_endings`,
+         user_dialogues, story_runs, user_story_endings, listening_sessions,
+         pronunciation_sessions`,
     );
     await dataSource.query(`DELETE FROM words WHERE source = 'user'`);
     await dataSource.query(
@@ -411,7 +422,7 @@ describe('Logros (e2e)', () => {
       const body = await achievements();
 
       expect(body.unlocked).toBe(0);
-      expect(CATALOG).toHaveLength(26);
+      expect(CATALOG).toHaveLength(32);
       expect(body.total).toBe(CATALOG.length);
       expect(body.items.map((item) => item.code)).toEqual(CATALOG);
       for (const item of body.items) {
@@ -478,6 +489,12 @@ describe('Logros (e2e)', () => {
         'story-all-endings': null,
         // Tres historias en los fixtures.
         'stories-all': { current: 0, target: 3 },
+        'listening-first': null,
+        'listening-perfect': null,
+        'dictation-50': { current: 0, target: 50 },
+        'pronunciation-first': null,
+        'pronunciation-excellent-50': { current: 0, target: 50 },
+        'pronunciation-sessions-10': { current: 0, target: 10 },
       });
       await expect(achievementRows()).resolves.toEqual([]);
     });
