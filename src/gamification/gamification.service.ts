@@ -7,9 +7,9 @@ import type { User } from '../users/user.entity.js';
 import type { MeStatsDto } from './dto/stats.dto.js';
 import { GamificationErrors } from './gamification.errors.js';
 import {
+  type ActivityOutcome,
   addPoints,
-  type CompletionOutcome,
-  completeSessionStats,
+  recordActivity,
   type StatsState,
   toStatsView,
 } from './stats.rules.js';
@@ -57,7 +57,10 @@ export class GamificationService {
     return stateOf(stats);
   }
 
-  /** Suma los puntos de una respuesta y recalcula el nivel. */
+  /**
+   * Suma puntos y recalcula el nivel, sin racha ni bono diario. Para puntuar
+   * respuestas usa `ProgressAwardService.award` (corte 5.1).
+   */
   async addPoints(
     manager: EntityManager,
     userId: string,
@@ -68,6 +71,30 @@ export class GamificationService {
       return stateOf(stats);
     }
     return this.save(manager, stats, addPoints(stateOf(stats), points));
+  }
+
+  /**
+   * Registra una actividad del usuario `today` (su zona): bloquea la fila,
+   * suma `points` y, si es la primera actividad del día, el bono diario y la
+   * racha. Idempotente el mismo día. Con `activity: false` solo suma puntos.
+   */
+  async recordActivity(
+    manager: EntityManager,
+    userId: string,
+    points: number,
+    today: string,
+    activity = true,
+  ): Promise<{ state: StatsState; outcome: ActivityOutcome }> {
+    const stats = await this.lock(manager, userId);
+    const result = recordActivity(stateOf(stats), points, today, activity);
+    if (
+      result.outcome.pointsAwarded > 0 ||
+      result.outcome.dailyBonus > 0 ||
+      result.outcome.streakExtended
+    ) {
+      await this.save(manager, stats, result.state);
+    }
+    return result;
   }
 
   /** Récord de Supervivencia (aciertos de la mejor partida), sin bloquear. */
@@ -98,26 +125,6 @@ export class GamificationService {
     stats.bestSurvivalScore = score;
     await manager.save(stats);
     return { bestScore: score, isNewRecord: true };
-  }
-
-  /**
-   * Cierre de una sesión completada `today`: bono de primera sesión del día,
-   * racha y nivel. `sessionPoints` son los puntos de la sesión sin el bono.
-   */
-  async completeSession(
-    manager: EntityManager,
-    userId: string,
-    sessionPoints: number,
-    today: string,
-  ): Promise<CompletionOutcome> {
-    const stats = await this.lock(manager, userId);
-    const { state, outcome } = completeSessionStats(
-      stateOf(stats),
-      sessionPoints,
-      today,
-    );
-    await this.save(manager, stats, state);
-    return outcome;
   }
 
   private async lock(

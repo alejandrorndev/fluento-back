@@ -1,14 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager, MoreThan } from 'typeorm';
-import { AchievementsService } from '../achievements/achievements.service.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
-import { GamificationService } from '../gamification/gamification.service.js';
+import { isUniqueViolation } from '../database/unique-violation.js';
+import { ProgressAwardService } from '../progress-award/progress-award.service.js';
 import type { Random } from '../study/exercise.rules.js';
 import { RANDOM } from '../study/random.js';
 import type { User } from '../users/user.entity.js';
 import type {
   DashboardGrammarDto,
+  GrammarAnswerResultDto,
   GrammarAttemptDto,
   GrammarAttemptResultDto,
   GrammarExerciseDto,
@@ -16,15 +17,23 @@ import type {
   GrammarLessonDto,
   GrammarLessonSummaryDto,
 } from './dto/grammar.dto.js';
-import type { SubmitGrammarAttemptDto } from './dto/grammar-requests.dto.js';
-import { GrammarAttempt } from './grammar-attempt.entity.js';
+import type {
+  GrammarAnswerDto,
+  SubmitGrammarAttemptDto,
+} from './dto/grammar-requests.dto.js';
+import {
+  GrammarAttempt,
+  OPEN_ATTEMPT_INDEX,
+} from './grammar-attempt.entity.js';
 import { GrammarLesson } from './grammar-lesson.entity.js';
 import type { GrammarLessonStatus } from './grammar.enums.js';
 import { GrammarErrors } from './grammar.errors.js';
 import {
+  answerPoints,
   buildAttemptExercises,
+  finishBonus,
+  gradeAnswer,
   gradeAttempt,
-  grammarPoints,
   isPassed,
   lessonStatuses,
 } from './grammar.rules.js';
@@ -36,18 +45,26 @@ interface LessonView {
   lesson: GrammarLesson;
   status: GrammarLessonStatus;
   bestScore: number | null;
+  openAttemptId: string | null;
+}
+
+/** Resultado de `startAttempt`: el intento y si se creó ahora. */
+export interface StartGrammarAttemptResult {
+  attempt: GrammarAttemptDto;
+  created: boolean;
 }
 
 /**
- * Lecciones e intentos de Gramática (fase 2, corte 8). Los puntos se suman
- * con `addPoints`; no toca la racha, el bono diario ni el repaso espaciado.
+ * Lecciones e intentos de Gramática (fase 2, corte 8; corte 5.1). Cada
+ * respuesta se guarda y puntúa al momento (`ProgressAwardService.award`:
+ * puntos, racha, bono diario y logros); terminar el intento solo suma el bono
+ * de primera aprobación. No toca el repaso espaciado.
  */
 @Injectable()
 export class GrammarService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly gamification: GamificationService,
-    private readonly achievements: AchievementsService,
+    private readonly progressAward: ProgressAwardService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
@@ -70,103 +87,198 @@ export class GrammarService {
   }
 
   /**
-   * Empieza un intento nuevo: ejercicios de la lección con ids opacos y las
-   * opciones y palabras barajadas. Cada llamada crea uno nuevo.
+   * Empieza un intento, o devuelve el abierto de esa lección (con lo ya
+   * respondido) para continuarlo. Uno nuevo lleva los ejercicios con ids
+   * opacos y las opciones y palabras barajadas.
    */
-  async startAttempt(user: User, slug: string): Promise<GrammarAttemptDto> {
+  async startAttempt(
+    user: User,
+    slug: string,
+  ): Promise<StartGrammarAttemptResult> {
     const manager = this.dataSource.manager;
     const { lesson } = await this.unlockedLesson(manager, user.id, slug);
+    const open = await this.findOpenAttempt(manager, user.id, lesson.id);
+    if (open) {
+      return { attempt: toAttemptDto(open, lesson.slug), created: false };
+    }
+
     const exercises = buildAttemptExercises(
       lesson.exercises,
       this.random,
       randomUUID,
     );
-    const attempt = await manager.save(
-      manager.create(GrammarAttempt, {
-        userId: user.id,
-        lessonId: lesson.id,
-        exercises,
-        status: 'open',
-        score: null,
-        total: exercises.length,
-        pointsAwarded: 0,
-        startedAt: this.clock.now(),
-        submittedAt: null,
-      }),
-    );
-    return {
-      id: attempt.id,
-      lessonSlug: lesson.slug,
-      total: attempt.total,
-      exercises: exercises.map(toExerciseDto),
-    };
+    try {
+      const attempt = await manager.save(
+        manager.create(GrammarAttempt, {
+          userId: user.id,
+          lessonId: lesson.id,
+          exercises,
+          status: 'open',
+          score: null,
+          total: exercises.length,
+          pointsAwarded: 0,
+          startedAt: this.clock.now(),
+          submittedAt: null,
+        }),
+      );
+      return { attempt: toAttemptDto(attempt, lesson.slug), created: true };
+    } catch (error) {
+      // Otra petición lo creó al mismo tiempo: se devuelve ese.
+      if (isUniqueViolation(error, OPEN_ATTEMPT_INDEX)) {
+        const existing = await this.findOpenAttempt(
+          manager,
+          user.id,
+          lesson.id,
+        );
+        if (existing) {
+          return {
+            attempt: toAttemptDto(existing, lesson.slug),
+            created: false,
+          };
+        }
+      }
+      throw error;
+    }
+  }
+
+  /** El intento con lo ya respondido, si es del usuario (para continuar). */
+  async getAttempt(user: User, attemptId: string): Promise<GrammarAttemptDto> {
+    const attempt = await this.dataSource.manager.findOne(GrammarAttempt, {
+      where: { id: attemptId, userId: user.id },
+      relations: { lesson: true },
+    });
+    if (!attempt) {
+      throw GrammarErrors.attemptNotFound();
+    }
+    return toAttemptDto(attempt, attempt.lesson.slug);
   }
 
   /**
-   * Corrige y cierra el intento. En una transacción, con el intento y el
-   * progreso de la lección bloqueados: resultado, mejor puntaje, aprobación,
-   * puntos (`addPoints`) y lección desbloqueada.
+   * Guarda y corrige la respuesta de un ejercicio y otorga sus puntos al
+   * momento. En una transacción con el intento bloqueado: cada ejercicio se
+   * responde una sola vez.
+   */
+  answer(
+    user: User,
+    attemptId: string,
+    answer: GrammarAnswerDto,
+  ): Promise<GrammarAnswerResultDto> {
+    return this.dataSource.transaction(async (manager) => {
+      const attempt = await this.lockOpenAttempt(manager, user.id, attemptId);
+      const index = attempt.exercises.findIndex(
+        (exercise) => exercise.exerciseId === answer.exerciseId,
+      );
+      if (index === -1) {
+        throw GrammarErrors.exerciseNotFound();
+      }
+      const exercise = attempt.exercises[index];
+      if (exercise.outcome !== null) {
+        throw GrammarErrors.exerciseAlreadyAnswered();
+      }
+      const graded = gradeAnswer(exercise, answer);
+      if (!graded.ok) {
+        throw GrammarErrors.invalidAnswers(graded.problems);
+      }
+
+      const points = answerPoints(graded.outcome.correct);
+      const answered: AttemptExercise = {
+        ...exercise,
+        outcome: graded.outcome,
+      };
+      attempt.exercises = attempt.exercises.map((current, i) =>
+        i === index ? answered : current,
+      );
+      attempt.pointsAwarded += points;
+      await manager.save(attempt);
+
+      const progress = await this.progressAward.award(manager, user, points);
+      return {
+        result: toResultDto(answered),
+        pointsAwarded: points,
+        answered: attempt.exercises.filter((e) => e.outcome !== null).length,
+        total: attempt.total,
+        attemptPoints: attempt.pointsAwarded,
+        progress,
+      };
+    });
+  }
+
+  /**
+   * Termina el intento con las respuestas guardadas. En una transacción, con
+   * el intento y el progreso de la lección bloqueados: resultado, mejor
+   * puntaje, aprobación, lección desbloqueada y solo el bono de primera
+   * aprobación. Por compatibilidad acepta en el cuerpo las respuestas de los
+   * ejercicios que aún no tienen una guardada; esos aciertos suman aquí.
    */
   submit(
     user: User,
     attemptId: string,
-    { answers }: SubmitGrammarAttemptDto,
+    body: SubmitGrammarAttemptDto = {},
   ): Promise<GrammarAttemptResultDto> {
     return this.dataSource.transaction(async (manager) => {
-      const attempt = await manager.findOne(GrammarAttempt, {
-        where: { id: attemptId, userId: user.id },
-        lock: { mode: 'pessimistic_write' },
-      });
-      if (!attempt) {
-        throw GrammarErrors.attemptNotFound();
-      }
-      if (attempt.status === 'submitted') {
-        throw GrammarErrors.attemptSubmitted();
-      }
+      const attempt = await this.lockOpenAttempt(manager, user.id, attemptId);
 
-      const graded = gradeAttempt(attempt.exercises, answers);
+      // Ejercicios sin respuesta guardada: se corrigen con las del cuerpo.
+      // Las del cuerpo para ejercicios ya respondidos se ignoran.
+      const pending = attempt.exercises.filter((e) => e.outcome === null);
+      const answeredIds = new Set(
+        attempt.exercises
+          .filter((e) => e.outcome !== null)
+          .map((e) => e.exerciseId),
+      );
+      const graded = gradeAttempt(
+        pending,
+        (body.answers ?? []).filter((a) => !answeredIds.has(a.exerciseId)),
+      );
       if (!graded.ok) {
         throw GrammarErrors.invalidAnswers(graded.problems);
       }
-      const exercises: AttemptExercise[] = attempt.exercises.map(
-        (exercise, index) => ({ ...exercise, outcome: graded.outcomes[index] }),
+      const outcomes = new Map(
+        pending.map((e, i) => [e.exerciseId, graded.outcomes[i]]),
       );
-      const score = graded.outcomes.filter((o) => o.correct).length;
+      const exercises: AttemptExercise[] = attempt.exercises.map(
+        (exercise) => ({
+          ...exercise,
+          outcome: exercise.outcome ?? outcomes.get(exercise.exerciseId)!,
+        }),
+      );
+      const newlyCorrect = graded.outcomes.filter((o) => o.correct).length;
+      const score = exercises.filter((e) => e.outcome!.correct).length;
       const passed = isPassed(score, attempt.total);
       const now = this.clock.now();
 
-      const progress = await this.lockProgress(
+      const lessonProgress = await this.lockProgress(
         manager,
         user.id,
         attempt.lessonId,
       );
-      const firstPass = passed && progress.passedAt === null;
-      progress.attempts += 1;
-      progress.bestScore = Math.max(progress.bestScore, score);
+      const firstPass = passed && lessonProgress.passedAt === null;
+      lessonProgress.attempts += 1;
+      lessonProgress.bestScore = Math.max(lessonProgress.bestScore, score);
       if (firstPass) {
-        progress.passedAt = now;
+        lessonProgress.passedAt = now;
       }
-      await manager.save(progress);
+      await manager.save(lessonProgress);
 
-      const pointsAwarded = grammarPoints(score, firstPass);
+      const pointsAwarded =
+        newlyCorrect * answerPoints(true) + finishBonus(firstPass);
       attempt.exercises = exercises;
       attempt.status = 'submitted';
       attempt.score = score;
-      attempt.pointsAwarded = pointsAwarded;
+      attempt.pointsAwarded += pointsAwarded;
       attempt.submittedAt = now;
       await manager.save(attempt);
 
-      const stats = await this.gamification.addPoints(
-        manager,
-        user.id,
-        pointsAwarded,
-      );
       const unlocked = firstPass
         ? await this.nextLesson(manager, attempt.lessonId)
         : null;
-      const newAchievements = await this.achievements.evaluate(
+      // Terminar no es responder: solo cuenta como actividad del día si se
+      // corrigieron respuestas en esta llamada (compatibilidad).
+      const progress = await this.progressAward.award(
         manager,
-        user.id,
+        user,
+        pointsAwarded,
+        { activity: pending.length > 0 },
       );
 
       return {
@@ -174,14 +286,19 @@ export class GrammarService {
         total: attempt.total,
         passed,
         pointsAwarded,
+        attemptPoints: attempt.pointsAwarded,
         firstPass,
-        bestScore: progress.bestScore,
+        bestScore: lessonProgress.bestScore,
         unlockedLesson: unlocked
           ? { slug: unlocked.slug, title: unlocked.title }
           : null,
         results: exercises.map(toResultDto),
-        stats: { totalPoints: stats.totalPoints, gameLevel: stats.gameLevel },
-        newAchievements,
+        stats: {
+          totalPoints: progress.totalPoints,
+          gameLevel: progress.gameLevel,
+        },
+        newAchievements: progress.newAchievements,
+        progress,
       };
     });
   }
@@ -209,10 +326,17 @@ export class GrammarService {
     manager: EntityManager,
     userId: string,
   ): Promise<LessonView[]> {
-    const [lessons, progress] = await Promise.all([
+    const [lessons, progress, open] = await Promise.all([
       manager.find(GrammarLesson, { order: { order: 'ASC' } }),
       manager.findBy(UserGrammarLesson, { userId }),
+      manager.find(GrammarAttempt, {
+        select: { id: true, lessonId: true },
+        where: { userId, status: 'open' },
+        order: { startedAt: 'ASC' },
+      }),
     ]);
+    // El más reciente gana si quedara más de uno (no debería, por el índice).
+    const openByLesson = new Map(open.map((row) => [row.lessonId, row.id]));
     const byLesson = new Map(progress.map((row) => [row.lessonId, row]));
     const passedIds = new Set(
       progress
@@ -224,6 +348,7 @@ export class GrammarService {
       lesson,
       status: statuses[index],
       bestScore: byLesson.get(lesson.id)?.bestScore ?? null,
+      openAttemptId: openByLesson.get(lesson.id) ?? null,
     }));
   }
 
@@ -243,6 +368,40 @@ export class GrammarService {
       throw GrammarErrors.lessonLocked();
     }
     return view;
+  }
+
+  /** El intento abierto del usuario en la lección, si hay. */
+  private findOpenAttempt(
+    manager: EntityManager,
+    userId: string,
+    lessonId: string,
+  ): Promise<GrammarAttempt | null> {
+    return manager.findOne(GrammarAttempt, {
+      where: { userId, lessonId, status: 'open' },
+      order: { startedAt: 'DESC' },
+    });
+  }
+
+  /**
+   * El intento del usuario, bloqueado: 404 si no existe o es de otro, 409 si
+   * ya se terminó.
+   */
+  private async lockOpenAttempt(
+    manager: EntityManager,
+    userId: string,
+    attemptId: string,
+  ): Promise<GrammarAttempt> {
+    const attempt = await manager.findOne(GrammarAttempt, {
+      where: { id: attemptId, userId },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!attempt) {
+      throw GrammarErrors.attemptNotFound();
+    }
+    if (attempt.status === 'submitted') {
+      throw GrammarErrors.attemptSubmitted();
+    }
+    return attempt;
   }
 
   /** Progreso del usuario en la lección, creado si falta y bloqueado. */
@@ -283,6 +442,7 @@ function toSummaryDto({
   lesson,
   status,
   bestScore,
+  openAttemptId,
 }: LessonView): GrammarLessonSummaryDto {
   return {
     slug: lesson.slug,
@@ -293,6 +453,25 @@ function toSummaryDto({
     status,
     bestScore,
     total: lesson.exercises.length,
+    openAttemptId,
+  };
+}
+
+/** El intento para el cliente: ejercicios sin respuesta y lo ya respondido. */
+function toAttemptDto(
+  attempt: GrammarAttempt,
+  lessonSlug: string,
+): GrammarAttemptDto {
+  return {
+    id: attempt.id,
+    lessonSlug,
+    total: attempt.total,
+    status: attempt.status,
+    exercises: attempt.exercises.map(toExerciseDto),
+    results: attempt.exercises
+      .filter((exercise) => exercise.outcome !== null)
+      .map(toResultDto),
+    attemptPoints: attempt.pointsAwarded,
   };
 }
 

@@ -267,7 +267,17 @@ describe('Sesiones de estudio (e2e)', () => {
           consecutiveCorrect: 1,
           pointsEarned: 10,
         },
-        stats: { totalPoints: 10, gameLevel: 1 },
+        // Primera respuesta del día: 10 más el bono diario (corte 5.1).
+        stats: { totalPoints: 40, gameLevel: 1 },
+        progress: {
+          pointsAwarded: 10,
+          dailyBonus: 30,
+          totalPoints: 40,
+          gameLevel: 1,
+          currentStreak: 1,
+          streakExtended: true,
+          newAchievements: [],
+        },
       });
       await expect(userWord(firstWord.term)).resolves.toMatchObject({
         box: 2,
@@ -284,6 +294,12 @@ describe('Sesiones de estudio (e2e)', () => {
         '  Agendas ',
       ).expect(201);
       const wrongBody = wrong.body as AnswerResultDto;
+      expect(wrongBody.progress).toMatchObject({
+        pointsAwarded: 0,
+        dailyBonus: 0,
+        totalPoints: 40,
+        streakExtended: false,
+      });
       expect(wrongBody).toMatchObject({
         isCorrect: false,
         answerGiven: '  Agendas ',
@@ -318,6 +334,7 @@ describe('Sesiones de estudio (e2e)', () => {
         retryExercise: _r,
         sessionProgress: _p,
         stats: _s,
+        progress: _pr,
         ...firstResult
       } = correct.body as AnswerResultDto;
       expect(midway.exercises[1]).toMatchObject({
@@ -336,6 +353,14 @@ describe('Sesiones de estudio (e2e)', () => {
         results.push(res.body as AnswerResultDto);
       }
       expect(results.map((r) => r.points.total)).toEqual([10, 10, 10, 10, 30]);
+      expect(results.map((r) => r.progress.pointsAwarded)).toEqual([
+        10, 10, 10, 10, 30,
+      ]);
+      // Con agenda, luggage, book y delay empezadas, el tema travel queda
+      // completo al responder (los logros se evalúan en cada respuesta).
+      expect(
+        results.flatMap((r) => r.progress.newAchievements.map((a) => a.code)),
+      ).toEqual(['topic-complete']);
       expect(results[4].points).toEqual({
         base: 10,
         streakBonus: 20,
@@ -374,29 +399,35 @@ describe('Sesiones de estudio (e2e)', () => {
       // Completar y leer.
       clock.set(new Date('2026-12-10T15:30:00Z'));
       const done = await complete(session.id).expect(200);
-      // 80 de las respuestas más el bono de primera sesión del día.
+      // 80 de las respuestas; el bono diario lo dio la primera respuesta y
+      // completar no da bono ni mueve la racha (corte 5.1).
       const summary = {
-        pointsEarned: 110,
-        dailyBonus: 30,
+        pointsEarned: 80,
+        dailyBonus: 0,
         correctCount: 6,
         wrongCount: 1,
         newWords: 6,
         levelBefore: 1,
         levelAfter: 2,
-        streakBefore: 0,
+        streakBefore: 1,
         streakAfter: 1,
-        isNewStreakRecord: true,
+        isNewStreakRecord: false,
         totalPoints: 110,
         missedWords: [{ term: 'agenda', meaningEs: 'orden del día' }],
       };
-      // Primera sesión y, con agenda, luggage, book y delay empezadas, el
-      // tema travel completo.
+      const firstSession = [expect.objectContaining({ code: 'first-session' })];
       expect(done.body).toEqual({
         summary,
-        newAchievements: [
-          expect.objectContaining({ code: 'first-session' }),
-          expect.objectContaining({ code: 'topic-complete' }),
-        ],
+        newAchievements: firstSession,
+        progress: {
+          pointsAwarded: 0,
+          dailyBonus: 0,
+          totalPoints: 110,
+          gameLevel: 2,
+          currentStreak: 1,
+          streakExtended: false,
+          newAchievements: firstSession,
+        },
       });
 
       const read = (await getSession(session.id).expect(200))
@@ -802,7 +833,12 @@ describe('Sesiones de estudio (e2e)', () => {
       const { newAchievements: firstNew, ...firstRest } =
         first.body as CompleteSessionResponseDto;
       expect(firstNew.length).toBeGreaterThan(0);
-      expect(second.body).toEqual({ ...firstRest, newAchievements: [] });
+      expect(firstRest.progress.newAchievements).toEqual(firstNew);
+      expect(second.body).toEqual({
+        ...firstRest,
+        newAchievements: [],
+        progress: { ...firstRest.progress, newAchievements: [] },
+      });
       await expect(
         dataSource.query(
           'SELECT completed_at, updated_at FROM study_sessions WHERE id = $1',

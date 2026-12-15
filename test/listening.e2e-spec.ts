@@ -13,6 +13,7 @@ import {
 import { levelForPoints } from '../src/gamification/level.rules.js';
 import type {
   DashboardListeningDto,
+  ListeningAnswerResponseDto,
   ListeningAnswerResultDto,
   ListeningCompleteResultDto,
   ListeningItemDto,
@@ -118,6 +119,15 @@ type AchievementItem = AchievementDto & {
   unlockedAt: string | null;
 };
 
+/** La respuesta sin `progress`: lo que queda guardado en el ítem. */
+function withoutProgress({
+  progress,
+  ...answer
+}: ListeningAnswerResponseDto): ListeningAnswerResultDto {
+  expect(progress).toBeDefined();
+  return answer;
+}
+
 /** Todas las claves de un JSON, a cualquier profundidad. */
 function keysDeep(value: unknown): string[] {
   if (Array.isArray(value)) return value.flatMap((item) => keysDeep(item));
@@ -162,8 +172,8 @@ describe('Escuchar (e2e)', () => {
   const answerOk = async (
     id: string,
     body: Record<string, unknown>,
-  ): Promise<ListeningAnswerResultDto> =>
-    (await answer(id, body).expect(200)).body as ListeningAnswerResultDto;
+  ): Promise<ListeningAnswerResponseDto> =>
+    (await answer(id, body).expect(200)).body as ListeningAnswerResponseDto;
   const complete = (id: string) =>
     http().post(`/api/v1/listening/sessions/${id}/complete`);
   const completeOk = async (id: string): Promise<ListeningCompleteResultDto> =>
@@ -231,8 +241,8 @@ describe('Escuchar (e2e)', () => {
   async function answerAll(
     session: ListeningSessionDto,
     correct: boolean[] = [],
-  ): Promise<ListeningAnswerResultDto[]> {
-    const results: ListeningAnswerResultDto[] = [];
+  ): Promise<ListeningAnswerResponseDto[]> {
+    const results: ListeningAnswerResponseDto[] = [];
     for (const [index, item] of session.items.entries()) {
       const right = correct[index] ?? true;
       const body =
@@ -283,10 +293,12 @@ describe('Escuchar (e2e)', () => {
     );
     await dataSource.query(`DELETE FROM users WHERE id <> $1`, [userId]);
     await setLevel('C1');
-    // Una racha de 2 (sin llegar a streak-3) para ver que no se toca.
+    // Ya estudió hoy (racha de 2, sin llegar a streak-3): responder no da
+    // bono diario ni mueve la racha, y los puntos se ven limpios. La prueba
+    // de actividad lo cambia.
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1,
-         current_streak = 2, longest_streak = 2, last_study_on = '2026-12-09'
+         current_streak = 2, longest_streak = 2, last_study_on = '2026-12-10'
        WHERE user_id = $1`,
       [userId],
     );
@@ -491,7 +503,7 @@ describe('Escuchar (e2e)', () => {
       );
     });
 
-    it('crear otra abandona la activa, sin puntos', async () => {
+    it('crear otra abandona la activa; lo ganado se conserva', async () => {
       const first = await createOk();
       await answerAll({ ...first, items: first.items.slice(0, 3) });
       const second = await createOk();
@@ -521,16 +533,17 @@ describe('Escuchar (e2e)', () => {
       expect(rows.find((r) => r.id === first.id)).toEqual({
         id: first.id,
         status: 'abandoned',
-        points: 0,
+        points: 15,
         finished_at: START,
       });
       expect(rows.map((r) => r.status).sort()).toEqual(['abandoned', 'active']);
-      expect((await statsRow()).total_points).toBe(0);
+      // Los 3 aciertos (5 c/u) se acreditaron al responder; abandonar no quita nada.
+      expect((await statsRow()).total_points).toBe(15);
     });
   });
 
   describe('responder', () => {
-    it('choose: correcta y equivocada; los puntos no se suman aún', async () => {
+    it('choose: correcta y equivocada; los puntos se acreditan al instante', async () => {
       const session = await createOk();
       const [first, second] = session.items;
       const rightId = optionFor(first, true);
@@ -549,7 +562,17 @@ describe('Escuchar (e2e)', () => {
         meaningEs: 'significado de negotiate',
         optionId: rightId,
         text: null,
+        progress: {
+          pointsAwarded: 5,
+          dailyBonus: 0,
+          totalPoints: 5,
+          gameLevel: 1,
+          currentStreak: 2,
+          streakExtended: false,
+          newAchievements: [],
+        },
       });
+      expect((await statsRow()).total_points).toBe(5);
 
       const wrongId = optionFor(second, false);
       const wrong = await answerOk(session.id, {
@@ -567,8 +590,12 @@ describe('Escuchar (e2e)', () => {
         meaningEs: 'significado de deadline',
         optionId: wrongId,
         text: null,
+        progress: expect.objectContaining({
+          pointsAwarded: 0,
+          totalPoints: 5,
+        }) as unknown,
       });
-      expect((await statsRow()).total_points).toBe(0);
+      expect((await statsRow()).total_points).toBe(5);
     });
 
     it('dictation: exacto, almost dentro de la tolerancia, equivocado y vacío', async () => {
@@ -592,6 +619,10 @@ describe('Escuchar (e2e)', () => {
         meaningEs: 'significado de keyboard',
         optionId: null,
         text: 'keybord',
+        progress: expect.objectContaining({
+          pointsAwarded: 8,
+          totalPoints: 8,
+        }) as unknown,
       });
       // cat (3) no acepta errores.
       await expect(dictation(first, 7, 'cats')).resolves.toMatchObject({
@@ -787,7 +818,7 @@ describe('Escuchar (e2e)', () => {
   });
 
   describe('completar', () => {
-    it('10/10: 5 por choose, 8 por dictation y +10, sumados solo al completar; sin tocar la racha', async () => {
+    it('10/10: 5 por choose y 8 por dictation al responder; completar suma solo el bono de +10', async () => {
       const wordsBefore = await dataSource.query<unknown[]>(
         'SELECT * FROM user_words',
       );
@@ -796,6 +827,10 @@ describe('Escuchar (e2e)', () => {
       expect(results.map((r) => r.pointsAwarded)).toEqual([
         5, 5, 5, 5, 5, 5, 8, 8, 8, 8,
       ]);
+      expect(results.map((r) => r.progress.pointsAwarded)).toEqual([
+        5, 5, 5, 5, 5, 5, 8, 8, 8, 8,
+      ]);
+      expect(results.at(-1)!.progress.totalPoints).toBe(62);
       expect(results.every((r) => r.correct && !r.almost)).toBe(true);
       await expect(getOk(session.id)).resolves.toMatchObject({
         status: 'active',
@@ -803,7 +838,7 @@ describe('Escuchar (e2e)', () => {
         correctCount: 10,
         summary: null,
       });
-      expect((await statsRow()).total_points).toBe(0);
+      expect((await statsRow()).total_points).toBe(62);
 
       const summary = {
         correct: 10,
@@ -822,14 +857,23 @@ describe('Escuchar (e2e)', () => {
       expect(done).toMatchObject({
         summary,
         stats: { totalPoints: 72, gameLevel: levelForPoints(72) },
+        progress: {
+          pointsAwarded: 10,
+          dailyBonus: 0,
+          totalPoints: 72,
+          gameLevel: levelForPoints(72),
+          currentStreak: 2,
+          streakExtended: false,
+        },
       });
+      expect(done.newAchievements).toEqual(done.progress.newAchievements);
 
       await expect(statsRow()).resolves.toEqual({
         total_points: 72,
         game_level: levelForPoints(72),
         current_streak: 2,
         longest_streak: 2,
-        last_study_on: '2026-12-09',
+        last_study_on: '2026-12-10',
       });
       await expect(
         dataSource.query('SELECT * FROM user_words'),
@@ -908,11 +952,12 @@ describe('Escuchar (e2e)', () => {
       await expect(completeOk(session.id)).resolves.toMatchObject({
         summary,
         stats: { totalPoints: 18, gameLevel: 1 },
+        progress: { pointsAwarded: 0, totalPoints: 18 },
       });
       await expect(statsRow()).resolves.toMatchObject({
         total_points: 18,
         current_streak: 2,
-        last_study_on: '2026-12-09',
+        last_study_on: '2026-12-10',
       });
       const [row] = await dataSource.query<unknown[]>(
         `SELECT correct_count, dictation_correct, perfect, points
@@ -931,6 +976,7 @@ describe('Escuchar (e2e)', () => {
       await expect(completeOk(empty.id)).resolves.toMatchObject({
         summary: { correct: 0, points: 0, pointsAwarded: 0, perfect: false },
         stats: { totalPoints: 18 },
+        progress: { pointsAwarded: 0, totalPoints: 18 },
       });
 
       const missing = await complete(MISSING_ID).expect(404);
@@ -938,6 +984,44 @@ describe('Escuchar (e2e)', () => {
         code: 'LISTENING_SESSION_NOT_FOUND',
       });
       await complete('not-a-uuid').expect(400);
+    });
+  });
+
+  it('actividad: la primera respuesta del día, aunque sea incorrecta, mueve la racha y da el bono diario una vez', async () => {
+    await dataSource.query(
+      `UPDATE user_stats SET last_study_on = '2026-12-09' WHERE user_id = $1`,
+      [userId],
+    );
+    const session = await createOk();
+    const [c0, c1] = session.items;
+    const wrong = await answerOk(session.id, {
+      itemId: c0.itemId,
+      optionId: optionFor(c0, false),
+    });
+    expect(wrong.progress).toMatchObject({
+      pointsAwarded: 0,
+      dailyBonus: 30,
+      totalPoints: 30,
+      currentStreak: 3,
+      streakExtended: true,
+    });
+    const right = await answerOk(session.id, {
+      itemId: c1.itemId,
+      optionId: optionFor(c1, true),
+    });
+    expect(right.progress).toMatchObject({
+      pointsAwarded: 5,
+      dailyBonus: 0,
+      totalPoints: 35,
+      currentStreak: 3,
+      streakExtended: false,
+    });
+    await expect(statsRow()).resolves.toEqual({
+      total_points: 35,
+      game_level: 1,
+      current_streak: 3,
+      longest_streak: 3,
+      last_study_on: '2026-12-10',
     });
   });
 
@@ -960,7 +1044,12 @@ describe('Escuchar (e2e)', () => {
       correctCount: 1,
       items: session.items.map((item, index) => ({
         ...item,
-        answer: index === 0 ? result : index === 8 ? almost : null,
+        answer:
+          index === 0
+            ? withoutProgress(result)
+            : index === 8
+              ? withoutProgress(almost)
+              : null,
       })),
     });
     // Los ítems sin responder siguen sin delatar la respuesta.
@@ -1012,7 +1101,7 @@ describe('Escuchar (e2e)', () => {
       progress: { current: 0, target: 50 },
     });
 
-    // Responder no da logros: solo completar.
+    // Los logros de Escuchar salen al completar (cuentan sesiones completadas).
     const first = await createOk();
     await answerAll(first, [false]);
     const firstDone = await completeOk(first.id);
@@ -1051,7 +1140,7 @@ describe('Escuchar (e2e)', () => {
       unlockedAt: null,
       progress: { current: 49, target: 50 },
     });
-    // Responder no cuenta: los dictados se suman al completar (3 más).
+    // Los dictados cuentan al completar la sesión (3 más), no al responder.
     const none = await createOk();
     await answerAll(none, [true, true, true, true, true, true, false]);
     expect((await achievements()).get('dictation-50')).toMatchObject({
@@ -1089,14 +1178,16 @@ describe('Escuchar (e2e)', () => {
     await expect(dashboard()).resolves.toEqual({
       sessionsCompleted: 0,
       bestScore: null,
+      activeSessionId: null,
     });
-    // Ni activas ni abandonadas cuentan.
+    // Ni activas ni abandonadas cuentan; la activa sale para "Continuar".
     const abandoned = await createOk();
     await answerAll(abandoned);
     const active = await createOk();
     await expect(dashboard()).resolves.toEqual({
       sessionsCompleted: 0,
       bestScore: null,
+      activeSessionId: active.id,
     });
 
     await answerAll({ ...active, items: active.items.slice(0, 3) });
@@ -1104,6 +1195,7 @@ describe('Escuchar (e2e)', () => {
     await expect(dashboard()).resolves.toEqual({
       sessionsCompleted: 1,
       bestScore: 3,
+      activeSessionId: null,
     });
 
     const perfect = await createOk();
@@ -1114,6 +1206,7 @@ describe('Escuchar (e2e)', () => {
     await expect(dashboard()).resolves.toEqual({
       sessionsCompleted: 3,
       bestScore: 10,
+      activeSessionId: null,
     });
   });
 
@@ -1193,6 +1286,16 @@ describe('Escuchar (e2e)', () => {
     expect(schemas.ListeningAnswerResultDto.properties).toHaveProperty(
       'feedbackEs',
     );
+    expect(required('ListeningAnswerResponseDto')).toEqual(
+      [...required('ListeningAnswerResultDto')!, 'progress'].sort(),
+    );
+    expect(
+      (
+        paths[`${base}/{id}/answers`].post.responses['200'] as {
+          content: Record<string, { schema: { $ref: string } }>;
+        }
+      ).content['application/json'].schema.$ref,
+    ).toBe('#/components/schemas/ListeningAnswerResponseDto');
     expect(required('ListeningSummaryDto')).toEqual(
       [
         'almostCount',
@@ -1209,7 +1312,7 @@ describe('Escuchar (e2e)', () => {
       ].sort(),
     );
     expect(required('ListeningCompleteResultDto')).toEqual(
-      ['newAchievements', 'stats', 'summary'].sort(),
+      ['newAchievements', 'progress', 'stats', 'summary'].sort(),
     );
     expect(required('SubmitListeningAnswerDto')).toEqual(['itemId']);
     expect(schemas.SubmitListeningAnswerDto.properties.text).toMatchObject({
@@ -1217,11 +1320,15 @@ describe('Escuchar (e2e)', () => {
     });
     expect(schemas.DashboardDto.required).toContain('listening');
     expect(required('DashboardListeningDto')).toEqual([
+      'activeSessionId',
       'bestScore',
       'sessionsCompleted',
     ]);
     expect(schemas.DashboardListeningDto.properties.bestScore).toMatchObject({
       nullable: true,
     });
+    expect(
+      schemas.DashboardListeningDto.properties.activeSessionId,
+    ).toMatchObject({ nullable: true, format: 'uuid' });
   });
 });

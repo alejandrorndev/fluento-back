@@ -158,66 +158,107 @@ export function gradeAttempt(
       });
       return;
     }
-    const { answer, index } = entry;
-    if (exercise.type === 'choice') {
-      const field = `answers[${index}].optionId`;
-      if (answer.wordIds !== undefined) {
-        problems.push({
-          field: `answers[${index}].wordIds`,
-          message: 'no aplica a un ejercicio choice',
-        });
-      }
-      const option = exercise.options.find(
-        (candidate) => candidate.optionId === answer.optionId,
-      );
-      if (answer.optionId === undefined) {
-        problems.push({
-          field,
-          message: 'es obligatorio en un ejercicio choice',
-        });
-      } else if (!option) {
-        problems.push({ field, message: 'no es una opción del ejercicio' });
-      } else {
-        outcomes.push({
-          answerGiven: option.text,
-          correct: option.text === exercise.answer,
-        });
-      }
-      return;
+    const graded = gradeAnswer(
+      exercise,
+      entry.answer,
+      `answers[${entry.index}].`,
+    );
+    if (graded.ok) {
+      outcomes.push(graded.outcome);
+    } else {
+      problems.push(...graded.problems);
     }
-
-    const field = `answers[${index}].wordIds`;
-    if (answer.optionId !== undefined) {
-      problems.push({
-        field: `answers[${index}].optionId`,
-        message: 'no aplica a un ejercicio order',
-      });
-    }
-    if (answer.wordIds === undefined) {
-      problems.push({ field, message: 'es obligatorio en un ejercicio order' });
-      return;
-    }
-    const texts = new Map(exercise.words.map((w) => [w.wordId, w.text]));
-    const unique = new Set(answer.wordIds);
-    if (
-      answer.wordIds.length !== exercise.words.length ||
-      unique.size !== answer.wordIds.length ||
-      answer.wordIds.some((id) => !texts.has(id))
-    ) {
-      problems.push({
-        field,
-        message: 'debe usar cada palabra del ejercicio exactamente una vez',
-      });
-      return;
-    }
-    const sentence = answer.wordIds.map((id) => texts.get(id)!).join(' ');
-    outcomes.push({
-      answerGiven: sentence,
-      correct: isOrderCorrect(sentence, exercise),
-    });
   });
 
   return problems.length > 0 ? { ok: false, problems } : { ok: true, outcomes };
+}
+
+export type AnswerGradeResult =
+  | { ok: true; outcome: GrammarExerciseOutcome }
+  | { ok: false; problems: AnswerProblem[] };
+
+/**
+ * Corrige una respuesta de `exercise`: en `choice`, `optionId` es una de sus
+ * opciones; en `order`, `wordIds` usa cada palabra exactamente una vez. Los
+ * campos de los problemas llevan el prefijo `prefix` (p. ej. `answers[2].`).
+ */
+export function gradeAnswer(
+  exercise: AttemptExercise,
+  answer: GrammarAnswerInput,
+  prefix = '',
+): AnswerGradeResult {
+  const problems: AnswerProblem[] = [];
+  if (exercise.type === 'choice') {
+    const field = `${prefix}optionId`;
+    if (answer.wordIds !== undefined) {
+      problems.push({
+        field: `${prefix}wordIds`,
+        message: 'no aplica a un ejercicio choice',
+      });
+    }
+    const option = exercise.options.find(
+      (candidate) => candidate.optionId === answer.optionId,
+    );
+    if (answer.optionId === undefined) {
+      problems.push({
+        field,
+        message: 'es obligatorio en un ejercicio choice',
+      });
+    } else if (!option) {
+      problems.push({ field, message: 'no es una opción del ejercicio' });
+    }
+    if (problems.length > 0 || !option) return { ok: false, problems };
+    return {
+      ok: true,
+      outcome: {
+        answerGiven: option.text,
+        correct: option.text === exercise.answer,
+      },
+    };
+  }
+
+  const field = `${prefix}wordIds`;
+  if (answer.optionId !== undefined) {
+    problems.push({
+      field: `${prefix}optionId`,
+      message: 'no aplica a un ejercicio order',
+    });
+  }
+  if (answer.wordIds === undefined) {
+    problems.push({ field, message: 'es obligatorio en un ejercicio order' });
+    return { ok: false, problems };
+  }
+  const texts = new Map(exercise.words.map((w) => [w.wordId, w.text]));
+  const unique = new Set(answer.wordIds);
+  if (
+    answer.wordIds.length !== exercise.words.length ||
+    unique.size !== answer.wordIds.length ||
+    answer.wordIds.some((id) => !texts.has(id))
+  ) {
+    problems.push({
+      field,
+      message: 'debe usar cada palabra del ejercicio exactamente una vez',
+    });
+  }
+  if (problems.length > 0) return { ok: false, problems };
+  const sentence = answer.wordIds.map((id) => texts.get(id)!).join(' ');
+  return {
+    ok: true,
+    outcome: {
+      answerGiven: sentence,
+      correct: isOrderCorrect(sentence, exercise),
+    },
+  };
+}
+
+/** Puntos de una respuesta: `pointsPerCorrect` si acertó. */
+export function answerPoints(correct: boolean): number {
+  return correct ? gameConfig.grammar.pointsPerCorrect : 0;
+}
+
+/** Bono al terminar un intento: solo la primera aprobación de la lección. */
+export function finishBonus(firstPass: boolean): number {
+  return firstPass ? gameConfig.grammar.firstPassBonus : 0;
 }
 
 /** Aprueba con `passPercent` % de aciertos o más. */

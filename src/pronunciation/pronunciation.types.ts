@@ -16,6 +16,13 @@ export interface PronunciationAttemptRecord {
   transcript: string;
 }
 
+/** Puntos acreditados a un ítem un día local (corte 5.1). */
+export interface PronunciationAwardRecord {
+  /** Día local del usuario (`YYYY-MM-DD`) en que se acreditaron. */
+  on: string;
+  points: number;
+}
+
 /**
  * Un ítem de la sesión con su avance (columna `items` de
  * `pronunciation_sessions`). Se guardan en el orden en que se muestran.
@@ -35,4 +42,9 @@ export interface PronunciationItemState {
   bestWords: ScoredWord[] | null;
   /** "No puedo hablar ahora": el ítem se cierra sin más intentos. */
   skipped: boolean;
+  /**
+   * Puntos acreditados al ítem, por día (corte 5.1): llevan la cuenta del tope
+   * diario. Falta en las sesiones de antes del corte 5.1.
+   */
+  awards?: PronunciationAwardRecord[];
 }

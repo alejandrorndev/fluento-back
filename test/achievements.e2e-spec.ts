@@ -21,6 +21,7 @@ import type { AttemptExercise } from '../src/grammar/grammar.types.js';
 import type { DashboardDto } from '../src/progress/dto/dashboard.dto.js';
 import { runSeed } from '../src/seed/run-seed.js';
 import type {
+  AnswerResultDto,
   CompleteSessionResponseDto,
   ExerciseDto,
   StudySessionDto,
@@ -200,28 +201,47 @@ describe('Logros (e2e)', () => {
    * Hace una sesión entera y la completa. Falla el primer intento de los
    * ejercicios cuyo índice está en `wrongAt`; los reintentos, bien.
    */
-  async function studySession(
-    wrongAt: number[] = [],
-  ): Promise<CompleteSessionResponseDto & { sessionId: string }> {
+  async function studySession(wrongAt: number[] = []): Promise<
+    CompleteSessionResponseDto & {
+      sessionId: string;
+      /** Logros desbloqueados al responder (corte 5.1), en orden. */
+      answerAchievements: AchievementDto[];
+    }
+  > {
     let session = (await startSession().expect(201)).body as StudySessionDto;
+    const answerAchievements: AchievementDto[] = [];
     for (;;) {
       const index = session.exercises.findIndex((e) => !e.answered);
       if (index === -1) break;
       const exercise = session.exercises[index];
       const correct = exercise.isRetry || !wrongAt.includes(index);
-      await http()
-        .post(`/api/v1/study-sessions/${session.id}/answers`)
-        .send({
-          exerciseId: exercise.exerciseId,
-          answer: await sessionAnswer(session.id, exercise, correct),
-        })
-        .expect(201);
+      const result = (
+        await http()
+          .post(`/api/v1/study-sessions/${session.id}/answers`)
+          .send({
+            exerciseId: exercise.exerciseId,
+            answer: await sessionAnswer(session.id, exercise, correct),
+          })
+          .expect(201)
+      ).body as AnswerResultDto;
+      answerAchievements.push(...result.progress.newAchievements);
       session = await getSession(session.id);
     }
     const done = (await complete(session.id).expect(200))
       .body as CompleteSessionResponseDto;
-    return { ...done, sessionId: session.id };
+    return { ...done, sessionId: session.id, answerAchievements };
   }
+
+  /**
+   * Marca que el usuario ya tuvo actividad hoy: así las acciones no suman el
+   * bono diario (corte 5.1) y los totales son solo los de la acción.
+   */
+  const alreadyActiveToday = () =>
+    dataSource.query(
+      `UPDATE user_stats SET last_study_on = '2026-12-10', current_streak = 1
+       WHERE user_id = $1`,
+      [userId],
+    );
 
   // --- Supervivencia ---------------------------------------------------------
 
@@ -690,7 +710,10 @@ describe('Logros (e2e)', () => {
         description: 'Completa tu primera sesión de estudio.',
         icon: '👣',
       });
-      // Sin puntos por logro: los puntos son solo los del resumen.
+      expect(done.progress.newAchievements).toEqual(done.newAchievements);
+      expect(done.answerAchievements).toEqual([]);
+      // Sin puntos por logro: los de las respuestas más el bono diario de la
+      // primera respuesta.
       expect(done.summary.correctCount).toBe(2);
       expect(done.summary.totalPoints).toBe(2 * 10 + 30);
       await expect(statsRow()).resolves.toMatchObject({
@@ -717,9 +740,11 @@ describe('Logros (e2e)', () => {
       const second = await studySession();
       expect(second.summary.wrongCount).toBe(0);
       const after = await unlockedCodes();
-      expect(codes(second.newAchievements)).toEqual(
-        after.filter((code) => !before.includes(code)),
-      );
+      expect(
+        sorted(
+          codes([...second.answerAchievements, ...second.newAchievements]),
+        ),
+      ).toEqual(sorted(after.filter((code) => !before.includes(code))));
       expect(codes(second.newAchievements)).toContain('perfect-session');
       expect(codes(second.newAchievements)).not.toContain('first-session');
     });
@@ -738,9 +763,30 @@ describe('Logros (e2e)', () => {
       );
       const done = await studySession();
       expect(done.newAchievements).toEqual([]);
+      expect(done.answerAchievements).toEqual([]);
+    });
+
+    it('responder también evalúa logros: la décima palabra empezada da words-10 en esa respuesta', async () => {
+      await startWords(9);
+      await achievements();
+      const session = (await startSession().expect(201))
+        .body as StudySessionDto;
+      const exercise = session.exercises.find((e) => e.isNew)!;
+      const result = (
+        await http()
+          .post(`/api/v1/study-sessions/${session.id}/answers`)
+          .send({
+            exerciseId: exercise.exerciseId,
+            answer: await sessionAnswer(session.id, exercise, true),
+          })
+          .expect(201)
+      ).body as AnswerResultDto;
+      expect(codes(result.progress.newAchievements)).toContain('words-10');
+      expect(await unlockedCodes()).toContain('words-10');
     });
 
     it('terminar una partida de Supervivencia con 10 aciertos: survival-10, y [] mientras no termina', async () => {
+      await alreadyActiveToday();
       await startWords(20);
       // Primero los que ya merecía (words-10), para aislar los de la partida.
       expect(await unlockedCodes()).toEqual(['words-10']);
@@ -815,6 +861,7 @@ describe('Logros (e2e)', () => {
     });
 
     it('gramática: grammar-first al aprobar la primera, [] al reprobar, grammar-a1 y grammar-all al completarlas', async () => {
+      await alreadyActiveToday();
       const failed = await grammar('be-basics', 3);
       expect(failed.passed).toBe(false);
       expect(failed.newAchievements).toEqual([]);

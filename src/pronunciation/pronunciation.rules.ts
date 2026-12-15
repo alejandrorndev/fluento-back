@@ -128,6 +128,7 @@ export function pickItems(
     bestQuality: null,
     bestWords: null,
     skipped: false,
+    awards: [],
   });
   return [
     ...words.map((candidate) => item('word', candidate)),
@@ -214,6 +215,22 @@ export function tallySession(
       0,
     ),
   };
+}
+
+/**
+ * Puntos que acredita un intento (corte 5.1): la primera vez que el ítem se
+ * puntúa, lo que vale su calidad; si después sube su mejor calidad, solo la
+ * diferencia. Una calidad igual o peor no acredita nada, así que la misma
+ * calidad nunca se paga dos veces. Con el tope diario aplicado.
+ */
+export function attemptAward(
+  previous: PronunciationQuality | null,
+  next: PronunciationQuality | null,
+  awardedToday: number,
+  config: PronunciationConfig = gameConfig.pronunciation,
+): { awarded: number; capReached: boolean } {
+  const delta = itemPoints(next, config) - itemPoints(previous, config);
+  return cappedPoints(delta, awardedToday, config);
 }
 
 /**

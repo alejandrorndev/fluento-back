@@ -6,6 +6,7 @@ import {
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { gameConfig } from '../../common/game.config.js';
 import { AnswerStatsDto } from '../../gamification/dto/stats.dto.js';
+import { ProgressUpdateDto } from '../../progress-award/dto/progress-update.dto.js';
 import {
   DIALOGUE_CATEGORIES,
   DIALOGUE_CHOICE_QUALITIES,
@@ -93,6 +94,16 @@ export class DialogueSummaryDto {
     example: 0,
   })
   completions: number;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description:
+      'Partida activa del usuario en este diálogo, para "Continuar" con `GET /dialogue-runs/:id`; null si no hay.',
+    example: null,
+  })
+  activeRunId: string | null;
 }
 
 /** Respuesta de `GET /dialogues/:slug`. */
@@ -198,7 +209,8 @@ export class DialogueRunSummaryDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: 'Puntos de los turnos, sin el bono.',
+    description:
+      'Puntos de los turnos, sin el bono. Ya se acreditaron turno a turno: es solo para mostrar.',
     example: 25,
   })
   points: number;
@@ -206,7 +218,7 @@ export class DialogueRunSummaryDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: `Bono de ${firstCompletionBonus} la primera vez que se completa el diálogo; 0 en las demás.`,
+    description: `Bono de ${firstCompletionBonus} la primera vez que se completa el diálogo; 0 en las demás. Es lo único que se acredita al completar (junto con los puntos del último turno).`,
     example: 10,
   })
   bonus: number;
@@ -281,7 +293,7 @@ export class DialogueTurnResultDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: `Puntos del turno: ${pointsBest} por \`best\`, ${pointsOk} por \`ok\` y 0 por \`wrong\`. Se suman al total del usuario cuando la partida se completa (junto con el bono); si se abandona, no se suman.`,
+    description: `Puntos del turno: ${pointsBest} por \`best\`, ${pointsOk} por \`ok\` y 0 por \`wrong\`. Se acreditan al total del usuario en este mismo turno (también si después se abandona la partida). No incluye el bono.`,
     example: 5,
   })
   pointsAwarded: number;
@@ -309,16 +321,23 @@ export class DialogueTurnResultDto {
   @ApiProperty({
     type: AnswerStatsDto,
     description:
-      'Puntos totales y nivel del usuario tras el turno (con los puntos de la partida sumados si terminó).',
+      'Puntos totales y nivel del usuario tras el turno (igual que en `progress`).',
   })
   stats: AnswerStatsDto;
 
   @ApiProperty({
     ...NEW_ACHIEVEMENTS_PROPERTY,
     description:
-      'Logros que desbloqueó la partida, en el orden del catálogo. Solo en el turno que la termina; vacío en los demás.',
+      'Logros que desbloqueó el turno, en el orden del catálogo (igual que `progress.newAchievements`). Puede venir en cualquier turno.',
   })
   newAchievements: AchievementDto[];
+
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description:
+      'Progreso acreditado por el turno: sus puntos (más el bono si terminó la partida), racha, bono diario y logros. Todo turno cuenta como actividad, también uno de 0 puntos.',
+  })
+  progress: ProgressUpdateDto;
 }
 
 // ---------------------------------------------------------------------------

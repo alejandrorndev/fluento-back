@@ -16,7 +16,7 @@ export interface ListeningAnswerState {
   correct: boolean;
   /** Dictado aceptado con pequeños errores (cuenta como correcto). */
   almost: boolean;
-  /** Puntos del ítem; se suman al total al completar la sesión. */
+  /** Puntos del ítem; se acreditan al responder (corte 5.1). */
   points: number;
 }
 

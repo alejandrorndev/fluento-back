@@ -62,18 +62,23 @@ export class GrammarAnswerDto {
   wordIds?: string[];
 }
 
-/** Cuerpo de `POST /grammar/attempts/:id/submit`. */
+/**
+ * Cuerpo de `POST /grammar/attempts/:id/submit`: opcional. Lo normal es
+ * terminar sin cuerpo tras responder cada ejercicio con `/answers`.
+ */
 export class SubmitGrammarAttemptDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: [GrammarAnswerDto],
     minItems: 1,
     maxItems: MAX_ANSWERS,
-    description: 'Exactamente una respuesta por cada ejercicio del intento.',
+    description:
+      'Compatibilidad: respuestas de los ejercicios que aún no tienen una guardada (una por ejercicio). Las de ejercicios ya respondidos se ignoran.',
   })
+  @IsOptional()
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(MAX_ANSWERS)
   @ValidateNested({ each: true })
   @Type(() => GrammarAnswerDto)
-  answers: GrammarAnswerDto[];
+  answers?: GrammarAnswerDto[];
 }

@@ -298,10 +298,11 @@ describe('Historias (e2e)', () => {
     await dataSource.query(`UPDATE users SET cefr_level = 'B1' WHERE id = $1`, [
       userId,
     ]);
-    // Una racha de 2 (sin llegar a streak-3) para ver que no se toca.
+    // Una racha de 2 que ya cuenta hoy (2026-12-10): las respuestas no dan
+    // bono diario ni la mueven. La prueba de la racha la pone en ayer.
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1,
-         current_streak = 2, longest_streak = 2, last_study_on = '2026-12-09'
+         current_streak = 2, longest_streak = 2, last_study_on = '2026-12-10'
        WHERE user_id = $1`,
       [userId],
     );
@@ -488,6 +489,7 @@ describe('Historias (e2e)', () => {
       recommended: false,
       endingsFound: 0,
       endingsTotal: 3,
+      activeRunId: null,
     });
     expect(
       stories.map((s) => [s.slug, s.order, s.cefrLevel, s.endingsTotal]),
@@ -526,6 +528,7 @@ describe('Historias (e2e)', () => {
       recommended: false,
       endingsFound: 0,
       endingsTotal: 3,
+      activeRunId: null,
       endings: [],
     });
 
@@ -649,7 +652,7 @@ describe('Historias (e2e)', () => {
     }
   });
 
-  it('responder: correcta y equivocada, sin sumar al total; 409 la segunda vez', async () => {
+  it('responder: correcta y equivocada, acreditadas al instante; 409 la segunda vez', async () => {
     const run = await startOk(KEYS);
     const s1 = contentOf(KEYS, 's1');
     const correctId = questionOptionId(KEYS, run.node, true);
@@ -661,8 +664,17 @@ describe('Historias (e2e)', () => {
       correctAnswer: 'His keys',
       explanationEs: s1.question!.explanationEs,
       pointsAwarded: 5,
-      // Los puntos se suman al llegar a un final.
-      stats: { totalPoints: 0, gameLevel: 1 },
+      // Los puntos se acreditan al responder.
+      stats: { totalPoints: 5, gameLevel: 1 },
+      progress: {
+        pointsAwarded: 5,
+        dailyBonus: 0,
+        totalPoints: 5,
+        gameLevel: 1,
+        currentStreak: 2,
+        streakExtended: false,
+        newAchievements: [],
+      },
     });
 
     const again = await answer(run.id, correctId).expect(409);
@@ -704,14 +716,24 @@ describe('Historias (e2e)', () => {
       correctAnswer: 'Nothing',
       explanationEs: 'El texto dice: The bag is empty.',
       pointsAwarded: 0,
-      stats: { totalPoints: 0, gameLevel: 1 },
+      stats: { totalPoints: 5, gameLevel: 1 },
+      progress: {
+        pointsAwarded: 0,
+        dailyBonus: 0,
+        totalPoints: 5,
+        gameLevel: 1,
+        currentStreak: 2,
+        streakExtended: false,
+        newAchievements: [],
+      },
     });
     await expect(getRunOk(run.id)).resolves.toMatchObject({
       correctAnswers: 1,
       questions: 2,
       answer: { optionId: wrongId, correct: false },
     });
-    expect((await statsRow()).total_points).toBe(0);
+    expect((await statsRow()).total_points).toBe(5);
+    expect((await bySlug()).get(KEYS)!.activeRunId).toBe(run.id);
   });
 
   it('responder: 400 con una opción ajena; 404 y 400 por el id', async () => {
@@ -799,8 +821,18 @@ describe('Historias (e2e)', () => {
     expect(next).toMatchObject({
       finished: false,
       summary: null,
-      stats: { totalPoints: 0, gameLevel: 1 },
+      stats: { totalPoints: 5, gameLevel: 1 },
       newAchievements: [],
+      // Una decisión intermedia no se puntúa: el progreso actual.
+      progress: {
+        pointsAwarded: 0,
+        dailyBonus: 0,
+        totalPoints: 5,
+        gameLevel: 1,
+        currentStreak: 2,
+        streakExtended: false,
+        newAchievements: [],
+      },
       node: { nodeId: 's2-bag', ending: null },
     });
     // s2-bag tiene pregunta: otra vez bloqueado.
@@ -833,20 +865,22 @@ describe('Historias (e2e)', () => {
     await decide('not-a-uuid', bagId).expect(400);
   });
 
-  it('llegar a un final: puntos por aciertos + 10 solo la primera vez', async () => {
+  it('llegar a un final: aciertos acreditados al responder; +10 solo la primera vez', async () => {
     const wordsBefore = await dataSource.query<unknown[]>(
       'SELECT * FROM user_words',
     );
     const { run, answers, decisions } = await play(KEYS, PATHS.keysHome);
     expect(answers.map((a) => a.pointsAwarded)).toEqual([5, 5, 5]);
-    for (const result of decisions.slice(0, -1)) {
+    expect(answers.map((a) => a.stats.totalPoints)).toEqual([5, 10, 15]);
+    decisions.slice(0, -1).forEach((result, index) => {
       expect(result).toMatchObject({
         finished: false,
         summary: null,
-        stats: { totalPoints: 0 },
+        stats: { totalPoints: 5 * (index + 1) },
         newAchievements: [],
+        progress: { pointsAwarded: 0, totalPoints: 5 * (index + 1) },
       });
-    }
+    });
 
     const last = decisions.at(-1)!;
     expect(last).toMatchObject({
@@ -871,15 +905,17 @@ describe('Historias (e2e)', () => {
         endingsTotal: 3,
       },
       stats: { totalPoints: 25, gameLevel: 1 },
+      // Solo el bono: los 15 de las respuestas ya se dieron.
+      progress: { pointsAwarded: 10, dailyBonus: 0, totalPoints: 25 },
     });
 
-    // La racha y user_words no se tocan.
+    // La racha ya contaba hoy; user_words no se toca.
     await expect(statsRow()).resolves.toEqual({
       total_points: 25,
       game_level: 1,
       current_streak: 2,
       longest_streak: 2,
-      last_study_on: '2026-12-09',
+      last_study_on: '2026-12-10',
     });
     await expect(dataSource.query('SELECT * FROM user_words')).resolves.toEqual(
       wordsBefore,
@@ -927,6 +963,7 @@ describe('Historias (e2e)', () => {
       endingsTotal: 3,
     });
     expect(again.stats).toEqual({ totalPoints: 35, gameLevel: 1 });
+    expect(again.progress).toMatchObject({ pointsAwarded: 0, totalPoints: 35 });
 
     // Otro final (por un nodo compartido y otro sin pregunta): bono otra vez.
     const other = await finish(KEYS, PATHS.keysLongDay, [false, false]);
@@ -968,7 +1005,7 @@ describe('Historias (e2e)', () => {
     ]);
     await expect(statsRow()).resolves.toMatchObject({
       current_streak: 2,
-      last_study_on: '2026-12-09',
+      last_study_on: '2026-12-10',
     });
   });
 
@@ -1024,7 +1061,7 @@ describe('Historias (e2e)', () => {
     await getRun('not-a-uuid').expect(400);
   });
 
-  it('abandonar no da puntos ni finales; empezar de nuevo abandona la abierta', async () => {
+  it('abandonar conserva los puntos ya ganados, sin finales; empezar de nuevo abandona la abierta', async () => {
     const { run, decisions } = await play(KEYS, PATHS.keysHome.slice(0, 2));
     const s3 = decisions[1].node;
     await answer(run.id, questionOptionId(KEYS, s3, true)).expect(200);
@@ -1077,19 +1114,81 @@ describe('Historias (e2e)', () => {
       'abandoned',
       'active',
     ]);
+    // 3 aciertos de KEYS y 1 de TEAM ya acreditados; ningún bono.
     await expect(statsRow()).resolves.toMatchObject({
-      total_points: 0,
+      total_points: 20,
       current_streak: 2,
     });
     await expect(
       dataSource.query('SELECT * FROM user_story_endings'),
     ).resolves.toEqual([]);
-    expect((await list()).map((s) => s.endingsFound)).toEqual([0, 0, 0]);
+    expect((await list()).map((s) => [s.endingsFound, s.activeRunId])).toEqual([
+      [0, null],
+      [0, third.id],
+      [0, null],
+    ]);
 
     // Una lectura de otra historia no abandona esta.
     await startOk(RAINY);
     await expect(getRunOk(third.id)).resolves.toMatchObject({
       status: 'active',
+    });
+  });
+
+  it('la primera respuesta del día da la racha y el bono diario, aunque sea incorrecta', async () => {
+    await dataSource.query(
+      `UPDATE user_stats SET last_study_on = '2026-12-09' WHERE user_id = $1`,
+      [userId],
+    );
+    const run = await startOk(KEYS);
+    const wrong = (
+      await answer(run.id, questionOptionId(KEYS, run.node, false)).expect(200)
+    ).body as StoryAnswerResultDto;
+    expect(wrong).toMatchObject({
+      correct: false,
+      pointsAwarded: 0,
+      stats: { totalPoints: 30 },
+      progress: {
+        pointsAwarded: 0,
+        dailyBonus: 30,
+        totalPoints: 30,
+        currentStreak: 3,
+        streakExtended: true,
+      },
+    });
+    expect(codes(wrong.progress.newAchievements)).toEqual(['streak-3']);
+
+    // La decisión no otorga nada; la racha ya se movió hoy.
+    const next = (
+      await decide(
+        run.id,
+        decisionOptionId(run.node, 'Look in his bag.'),
+      ).expect(200)
+    ).body as StoryDecisionResultDto;
+    expect(next.progress).toEqual({
+      pointsAwarded: 0,
+      dailyBonus: 0,
+      totalPoints: 30,
+      gameLevel: 1,
+      currentStreak: 3,
+      streakExtended: false,
+      newAchievements: [],
+    });
+    const right = (
+      await answer(run.id, questionOptionId(KEYS, next.node, true)).expect(200)
+    ).body as StoryAnswerResultDto;
+    expect(right.progress).toMatchObject({
+      pointsAwarded: 5,
+      dailyBonus: 0,
+      totalPoints: 35,
+      streakExtended: false,
+    });
+    await expect(statsRow()).resolves.toEqual({
+      total_points: 35,
+      game_level: 1,
+      current_streak: 3,
+      longest_streak: 3,
+      last_study_on: '2026-12-10',
     });
   });
 
@@ -1293,6 +1392,7 @@ describe('Historias (e2e)', () => {
     }
 
     const summary = [
+      'activeRunId',
       'cefrLevel',
       'cover',
       'endingsFound',
@@ -1350,11 +1450,19 @@ describe('Historias (e2e)', () => {
         'correctOptionId',
         'explanationEs',
         'pointsAwarded',
+        'progress',
         'stats',
       ].sort(),
     );
     expect(required('StoryDecisionResultDto')).toEqual(
-      ['finished', 'newAchievements', 'node', 'stats', 'summary'].sort(),
+      [
+        'finished',
+        'newAchievements',
+        'node',
+        'progress',
+        'stats',
+        'summary',
+      ].sort(),
     );
     expect(schemas.StoryDecisionResultDto.properties.summary).toMatchObject({
       nullable: true,

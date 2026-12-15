@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager, In } from 'typeorm';
-import { AchievementsService } from '../achievements/achievements.service.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { gameConfig } from '../common/game.config.js';
 import { Word } from '../content/word.entity.js';
 import { visibleWordsWhere } from '../content/word-visibility.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { GamificationService } from '../gamification/gamification.service.js';
+import type { ProgressUpdateDto } from '../progress-award/dto/progress-update.dto.js';
+import { ProgressAwardService } from '../progress-award/progress-award.service.js';
 import { ReviewService } from '../review/review.service.js';
 import { gradeAnswer } from '../study/answer-grading.js';
 import type { SubmitAnswerDto } from '../study/dto/study-requests.dto.js';
@@ -21,7 +22,6 @@ import {
   type WordsById,
 } from '../study/study-session.view.js';
 import type { User } from '../users/user.entity.js';
-import type { AchievementDto } from '../achievements/dto/achievement.dto.js';
 import type {
   SurvivalAbandonResultDto,
   SurvivalAnswerResultDto,
@@ -35,7 +35,8 @@ import {
   applySurvivalAnswer,
   isSurvivalUnlocked,
   pickNextWord,
-  survivalPoints,
+  survivalAnswerPoints,
+  survivalOwedPoints,
 } from './survival.rules.js';
 
 const OPEN_RUN_INDEX = 'survival_runs_user_id_open_key';
@@ -48,8 +49,10 @@ export interface StartRunResult {
 
 /**
  * Partidas de Supervivencia (fase 2, corte 6). No toca el repaso espaciado
- * (`user_words` solo se lee) ni la racha ni el bono diario: los puntos se
- * suman con `addPoints` al terminar la partida.
+ * (`user_words` solo se lee). Desde el corte 5.1 cada acierto acredita sus
+ * puntos al instante con `ProgressAwardService.award`, y toda respuesta
+ * cuenta como actividad (racha y bono diario); terminar la partida solo
+ * registra el récord y evalúa logros (no hay bono final).
  */
 @Injectable()
 export class SurvivalService {
@@ -57,7 +60,7 @@ export class SurvivalService {
     private readonly dataSource: DataSource,
     private readonly review: ReviewService,
     private readonly gamification: GamificationService,
-    private readonly achievements: AchievementsService,
+    private readonly progress: ProgressAwardService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
@@ -120,8 +123,9 @@ export class SurvivalService {
 
   /**
    * Califica la respuesta al ejercicio vigente. En una sola transacción, con
-   * la fila de la partida bloqueada: vidas, aciertos, siguiente ejercicio y,
-   * si la partida termina, puntos y récord en `user_stats`.
+   * la fila de la partida bloqueada: vidas, aciertos, siguiente ejercicio,
+   * los puntos del acierto (0 si falla, que igual es actividad) y, si la
+   * partida termina, el récord en `user_stats`.
    */
   answer(
     user: User,
@@ -141,8 +145,10 @@ export class SurvivalService {
       const word = await manager.findOneByOrFail(Word, { id: current.wordId });
       const { isCorrect } = gradeAnswer(current, word, answer);
       const { lives, score, lost } = applySurvivalAnswer(run, isCorrect);
+      const points = survivalAnswerPoints(run.score, score);
       run.lives = lives;
       run.score = score;
+      run.pointsAwarded += points;
 
       let reason: SurvivalFinishedReason | null = lost ? 'lost' : null;
       let next: PlanItem | null = null;
@@ -157,16 +163,14 @@ export class SurvivalService {
       run.currentExercise = next;
 
       let isNewRecord = false;
-      let newAchievements: AchievementDto[] = [];
+      let owed = 0;
       if (reason) {
-        ({ isNewRecord, newAchievements } = await this.finish(
-          manager,
-          run,
-          reason,
-        ));
+        ({ isNewRecord, owed } = await this.finish(manager, run, reason));
       } else {
         await manager.save(run);
       }
+      // Después del récord, para que `award` evalúe los logros con él.
+      const progress = await this.progress.award(manager, user, points + owed);
 
       return {
         correct: isCorrect,
@@ -184,20 +188,35 @@ export class SurvivalService {
         nextExercise: next
           ? toExerciseDto(next, await this.wordsById(manager, [next]))
           : null,
-        newAchievements,
+        newAchievements: progress.newAchievements,
+        progress,
       };
     });
   }
 
-  /** Termina la partida a pedido del usuario; se otorgan sus puntos. */
+  /**
+   * Termina la partida a pedido del usuario. Sus puntos ya se acreditaron en
+   * cada acierto: registra el récord y evalúa logros, sin contar como
+   * actividad.
+   */
   abandon(user: User, runId: string): Promise<SurvivalAbandonResultDto> {
     return this.dataSource.transaction(async (manager) => {
       const run = await this.lockRun(manager, user.id, runId);
       if (run.status === 'finished') {
         throw SurvivalErrors.runFinished();
       }
-      const { newAchievements } = await this.finish(manager, run, 'abandoned');
-      return { ...(await this.toDto(run, manager)), newAchievements };
+      const { owed } = await this.finish(manager, run, 'abandoned');
+      const progress: ProgressUpdateDto = await this.progress.award(
+        manager,
+        user,
+        owed,
+        { activity: false },
+      );
+      return {
+        ...(await this.toDto(run, manager)),
+        newAchievements: progress.newAchievements,
+        progress,
+      };
     });
   }
 
@@ -288,29 +307,28 @@ export class SurvivalService {
     });
   }
 
-  /** Cierra la partida: puntos con `addPoints`, récord y logros. */
+  /**
+   * Cierra la partida y registra el récord. Devuelve `owed`
+   * (`survivalOwedPoints`), que quien llama pasa a `award`.
+   */
   private async finish(
     manager: EntityManager,
     run: SurvivalRun,
     reason: SurvivalFinishedReason,
-  ): Promise<{ isNewRecord: boolean; newAchievements: AchievementDto[] }> {
+  ): Promise<{ isNewRecord: boolean; owed: number }> {
+    const owed = survivalOwedPoints(run.score, run.pointsAwarded);
     run.status = 'finished';
     run.finishedReason = reason;
     run.currentExercise = null;
     run.finishedAt = this.clock.now();
-    run.pointsAwarded = survivalPoints(run.score);
+    run.pointsAwarded += owed;
     await manager.save(run);
-    await this.gamification.addPoints(manager, run.userId, run.pointsAwarded);
     const { isNewRecord } = await this.gamification.recordSurvivalScore(
       manager,
       run.userId,
       run.score,
     );
-    const newAchievements = await this.achievements.evaluate(
-      manager,
-      run.userId,
-    );
-    return { isNewRecord, newAchievements };
+    return { isNewRecord, owed };
   }
 
   private async toDto(

@@ -148,7 +148,8 @@ describe('Sesión extra (e2e)', () => {
   it('agotado el cupo diario, daily responde NOTHING_TO_STUDY y extra trae 10 nuevas cada vez', async () => {
     const daily = await study({ mode: 'daily' });
     expect(daily.session.exercises).toHaveLength(10);
-    expect(daily.summary.dailyBonus).toBe(30);
+    // Corte 5.1: el bono diario lo da la primera respuesta, no completar.
+    expect(daily.summary.dailyBonus).toBe(0);
 
     const again = await start({ mode: 'daily' }).expect(409);
     expect(again.body).toMatchObject({ code: 'NOTHING_TO_STUDY' });
@@ -169,9 +170,13 @@ describe('Sesión extra (e2e)', () => {
     expect(new Set(seen).size).toBe(30);
   });
 
-  it('la sesión extra no da el bono diario si ya hubo una completada ese día, pero suma puntos', async () => {
+  it('la sesión extra no da el bono diario si ya hubo actividad ese día, pero suma puntos', async () => {
     const daily = await study();
-    expect(daily.summary.dailyBonus).toBe(30);
+    expect(daily.summary.dailyBonus).toBe(0);
+    // 10 aciertos (con dos bonos de racha) más el bono diario de la primera.
+    expect((await dashboard()).stats.totalPoints).toBe(
+      daily.summary.pointsEarned + 30,
+    );
     const before = await dashboard();
 
     const extra = await study({ mode: 'extra' });

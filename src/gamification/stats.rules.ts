@@ -2,7 +2,7 @@ import { gameConfig } from '../common/game.config.js';
 import { levelForPoints, pointsForLevel } from './level.rules.js';
 import {
   displayedStreak,
-  isFirstSessionOfDay,
+  isFirstActivityOfDay,
   nextStreak,
   type StreakState,
 } from './streak.rules.js';
@@ -22,9 +22,12 @@ export function addPoints(state: StatsState, points: number): StatsState {
   return { ...state, totalPoints, gameLevel: levelForPoints(totalPoints) };
 }
 
-/** Lo que cambió al completar una sesión; va en el resumen. */
+/**
+ * Lo que cambió al completar una sesión; va en el resumen. Desde el corte 5.1
+ * completar no da bono ni mueve la racha (ver `recordActivity`).
+ */
 export interface CompletionOutcome {
-  /** Bono de primera sesión del día: 30 o 0. */
+  /** Bono de primera sesión del día: siempre 0 desde el corte 5.1. */
   dailyBonus: number;
   /** Nivel antes de los puntos de esta sesión. */
   levelBefore: number;
@@ -42,38 +45,6 @@ export interface CompletionOutcome {
   totalPoints: number;
 }
 
-/**
- * Cierre de una sesión completada `today` (spec 4.5–4.7). `state` ya incluye
- * los `sessionPoints` sumados al responder. Si es la primera sesión del día
- * suma el bono; luego actualiza la racha y el nivel.
- */
-export function completeSessionStats(
-  state: StatsState,
-  sessionPoints: number,
-  today: string,
-): { state: StatsState; outcome: CompletionOutcome } {
-  const dailyBonus = isFirstSessionOfDay(state.lastStudyOn, today)
-    ? gameConfig.points.dailyBonus
-    : 0;
-  const withBonus = addPoints(state, dailyBonus);
-  const next: StatsState = {
-    ...withBonus,
-    ...nextStreak(state, today),
-  };
-  return {
-    state: next,
-    outcome: {
-      dailyBonus,
-      levelBefore: levelForPoints(state.totalPoints - sessionPoints),
-      levelAfter: next.gameLevel,
-      streakBefore: displayedStreak(state, today),
-      streakAfter: next.currentStreak,
-      isNewStreakRecord: next.currentStreak > state.longestStreak,
-      totalPoints: next.totalPoints,
-    },
-  };
-}
-
 /** Estadísticas tal como se muestran (`GET /me/stats`, panel). */
 export interface StatsView {
   totalPoints: number;
@@ -85,7 +56,7 @@ export interface StatsView {
   /** Racha mostrada: 0 si no estudió ni hoy ni ayer. */
   currentStreak: number;
   longestStreak: number;
-  /** Ya completó una sesión hoy. */
+  /** Ya tuvo actividad hoy (al menos una respuesta puntuada). */
   studiedToday: boolean;
 }
 
@@ -99,5 +70,40 @@ export function toStatsView(state: StatsState, today: string): StatsView {
     currentStreak: displayedStreak(state, today),
     longestStreak: state.longestStreak,
     studiedToday: state.lastStudyOn === today,
+  };
+}
+
+/** Lo que cambió al registrar una actividad (respuesta puntuada). */
+export interface ActivityOutcome {
+  /** Puntos de la acción sumados (sin el bono diario). */
+  pointsAwarded: number;
+  /** Bono diario: `gameConfig.points.dailyBonus` en la primera actividad del día, si no 0. */
+  dailyBonus: number;
+  /** `true` solo en la acción que movió la racha hoy (primera del día). */
+  streakExtended: boolean;
+}
+
+/**
+ * Una actividad `today` (corte 5.1): suma `points` y, si es la primera del
+ * día (`lastStudyOn !== today`), suma el bono diario y actualiza la racha.
+ * Idempotente el mismo día: la segunda actividad solo suma sus puntos. Con
+ * `activity: false` solo suma los puntos.
+ */
+export function recordActivity(
+  state: StatsState,
+  points: number,
+  today: string,
+  activity = true,
+): { state: StatsState; outcome: ActivityOutcome } {
+  const pointsAwarded = Math.max(0, points);
+  const first = activity && isFirstActivityOfDay(state.lastStudyOn, today);
+  const dailyBonus = first ? gameConfig.points.dailyBonus : 0;
+  const withPoints = addPoints(state, pointsAwarded + dailyBonus);
+  const next: StatsState = first
+    ? { ...withPoints, ...nextStreak(state, today) }
+    : withPoints;
+  return {
+    state: next,
+    outcome: { pointsAwarded, dailyBonus, streakExtended: first },
   };
 }

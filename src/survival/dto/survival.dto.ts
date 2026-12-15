@@ -5,6 +5,7 @@ import {
 } from '../../achievements/dto/achievement.dto.js';
 
 import { gameConfig } from '../../common/game.config.js';
+import { ProgressUpdateDto } from '../../progress-award/dto/progress-update.dto.js';
 import {
   ChoiceExerciseDto,
   EXERCISE_SCHEMA,
@@ -31,7 +32,7 @@ const FINISHED_REASON = {
 const POINTS_AWARDED = {
   type: 'integer',
   minimum: 0,
-  description: `Puntos sumados al total del usuario al terminar la partida (${pointsPerCorrect} por acierto). 0 mientras está abierta.`,
+  description: `Puntos que la partida ya acreditó al total del usuario: ${pointsPerCorrect} por acierto, al instante (corte 5.1). No hay bono al terminar.`,
   example: 0,
 } as const;
 
@@ -201,9 +202,15 @@ export class SurvivalAnswerResultDto {
   @ApiProperty({
     ...NEW_ACHIEVEMENTS_PROPERTY,
     description:
-      'Logros que desbloqueó terminar la partida, en el orden del catálogo. Vacío si ninguno o si la partida no terminó.',
+      'Logros que desbloqueó esta respuesta (sus puntos o, si la partida terminó, su récord), en el orden del catálogo. Vacío si ninguno.',
   })
   newAchievements: AchievementDto[];
+
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description: `Progreso acreditado por esta respuesta: ${pointsPerCorrect} puntos si acierta, 0 si falla; toda respuesta cuenta como actividad del día (racha y bono diario).`,
+  })
+  progress: ProgressUpdateDto;
 }
 
 /** Respuesta de `POST /survival-runs/:id/abandon`: la partida terminada. */
@@ -214,4 +221,11 @@ export class SurvivalAbandonResultDto extends SurvivalRunDto {
       'Logros que desbloqueó terminar la partida, en el orden del catálogo. Vacío si ninguno.',
   })
   newAchievements: AchievementDto[];
+
+  @ApiProperty({
+    type: ProgressUpdateDto,
+    description:
+      'Progreso al abandonar: los puntos ya se acreditaron en cada acierto, así que `pointsAwarded` es 0; no cuenta como actividad. Sirve para los logros.',
+  })
+  progress: ProgressUpdateDto;
 }

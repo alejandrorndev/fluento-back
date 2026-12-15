@@ -10,6 +10,7 @@ import {
   type AppConfigType,
 } from '../src/common/config/app.config.js';
 import { markerText } from '../src/content/example-text.js';
+import type { ProgressUpdateDto } from '../src/progress-award/dto/progress-update.dto.js';
 import type { MeStatsDto } from '../src/gamification/dto/stats.dto.js';
 import { USER_STATS_MISSING_MESSAGE } from '../src/gamification/gamification.errors.js';
 import { UserStats1796922577635 } from '../src/migrations/1796922577635-UserStats.js';
@@ -113,23 +114,51 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
     return item.options!.find((o) => o.wordId === item.wordId)!.optionId;
   };
 
-  /** Responde bien todos los ejercicios pendientes. */
-  async function answerAll(session: StudySessionDto): Promise<void> {
+  /** Responde bien los ejercicios pendientes; devuelve el `progress` de cada uno. */
+  async function answerAll(
+    session: StudySessionDto,
+  ): Promise<ProgressUpdateDto[]> {
+    const progress: ProgressUpdateDto[] = [];
     for (const exercise of session.exercises.filter((e) => !e.answered)) {
-      await answer(
+      const response = await answer(
         session.id,
         exercise.exerciseId,
         await rightAnswer(session.id, exercise),
       ).expect(201);
+      progress.push((response.body as AnswerResultDto).progress);
     }
+    return progress;
   }
 
   /** Empieza una sesión, la responde bien y la completa. */
   async function studySession(body?: object): Promise<SessionSummaryDto> {
-    const session = (await start(body).expect(201)).body as StudySessionDto;
-    await answerAll(session);
-    return complete(session.id);
+    return (await studyDay(body)).summary;
   }
+
+  /**
+   * Como `studySession`, pero devuelve también el `progress` de la primera
+   * respuesta (la que da racha y bono si es la primera del día).
+   */
+  async function studyDay(
+    body?: object,
+  ): Promise<{ first: ProgressUpdateDto; summary: SessionSummaryDto }> {
+    const session = (await start(body).expect(201)).body as StudySessionDto;
+    const [first] = await answerAll(session);
+    return { first, summary: await complete(session.id) };
+  }
+
+  /** Responde mal un ejercicio `choice`. */
+  const wrongAnswer = async (sessionId: string, exercise: ExerciseDto) => {
+    if (exercise.type !== 'choice') {
+      return answer(sessionId, exercise.exerciseId, 'zzz').expect(201);
+    }
+    const correct = await rightAnswer(sessionId, exercise);
+    return answer(
+      sessionId,
+      exercise.exerciseId,
+      exercise.options.find((o) => o.id !== correct)!.id,
+    ).expect(201);
+  };
 
   beforeAll(async () => {
     app = await createTestApp((builder) =>
@@ -258,7 +287,8 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
 
   describe('puntos y nivel', () => {
     it('responder suma los puntos al total y el nivel sube al cruzar 100', async () => {
-      await setStats({ total_points: 95 });
+      // Ya estudió hoy: sin bono diario.
+      await setStats({ total_points: 95, last_study_on: '2026-12-10' });
       const session = (await start({ topicId: topics.travel }).expect(201))
         .body as StudySessionDto;
       const [first, second] = session.exercises;
@@ -316,8 +346,8 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
     });
   });
 
-  describe('bono diario', () => {
-    it('la primera sesión del día da 30; la segunda del mismo día no', async () => {
+  describe('bono diario (corte 5.1: lo da la primera respuesta del día)', () => {
+    it('la primera respuesta del día da 30 y mueve la racha; las demás y completar no', async () => {
       await expect(meStats()).resolves.toEqual({
         totalPoints: 0,
         gameLevel: 1,
@@ -328,17 +358,67 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
         studiedToday: false,
       });
 
-      // 3 aciertos de 10 más el bono.
-      const first = await studySession({ topicId: topics.travel });
-      expect(first).toMatchObject({
-        pointsEarned: 60,
-        dailyBonus: 30,
+      const session = (await start({ topicId: topics.travel }).expect(201))
+        .body as StudySessionDto;
+      const progress = await answerAll(session);
+      expect(progress).toEqual([
+        {
+          pointsAwarded: 10,
+          dailyBonus: 30,
+          totalPoints: 40,
+          gameLevel: 1,
+          currentStreak: 1,
+          streakExtended: true,
+          newAchievements: [],
+        },
+        expect.objectContaining({
+          pointsAwarded: 10,
+          dailyBonus: 0,
+          totalPoints: 50,
+          currentStreak: 1,
+          streakExtended: false,
+        }),
+        expect.objectContaining({
+          pointsAwarded: 10,
+          dailyBonus: 0,
+          totalPoints: 60,
+          streakExtended: false,
+        }),
+      ]);
+      // Sin completar, la racha y el bono ya cuentan.
+      await expect(meStats()).resolves.toMatchObject({
+        totalPoints: 60,
+        currentStreak: 1,
+        studiedToday: true,
+      });
+
+      const completed = (
+        await http()
+          .post(`/api/v1/study-sessions/${session.id}/complete`)
+          .expect(200)
+      ).body as CompleteSessionResponseDto;
+      // 3 aciertos de 10, sumados al responder; completar no da bono.
+      expect(completed.summary).toMatchObject({
+        pointsEarned: 30,
+        dailyBonus: 0,
         levelBefore: 1,
         levelAfter: 1,
-        streakBefore: 0,
+        streakBefore: 1,
         streakAfter: 1,
+        isNewStreakRecord: false,
         totalPoints: 60,
       });
+      expect(completed.progress).toMatchObject({
+        pointsAwarded: 0,
+        dailyBonus: 0,
+        totalPoints: 60,
+        gameLevel: 1,
+        currentStreak: 1,
+        streakExtended: false,
+      });
+      expect(completed.progress.newAchievements).toEqual(
+        completed.newAchievements,
+      );
 
       // 4 aciertos de 10, sin bono: el total cruza 100.
       const second = await studySession();
@@ -357,7 +437,7 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
           'SELECT points_earned, daily_bonus FROM study_sessions ORDER BY started_at, created_at',
         ),
       ).resolves.toEqual([
-        { points_earned: 60, daily_bonus: 30 },
+        { points_earned: 30, daily_bonus: 0 },
         { points_earned: 40, daily_bonus: 0 },
       ]);
       await expect(meStats()).resolves.toEqual({
@@ -371,7 +451,30 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
       });
     });
 
-    it('completar dos veces devuelve el mismo resumen sin doble bono ni cambio de racha', async () => {
+    it('una respuesta fallada también cuenta, y abandonar la sesión no pierde nada', async () => {
+      const session = (await start({ topicId: topics.travel }).expect(201))
+        .body as StudySessionDto;
+      const wrong = await wrongAnswer(session.id, session.exercises[0]);
+      expect((wrong.body as AnswerResultDto).progress).toEqual({
+        pointsAwarded: 0,
+        dailyBonus: 30,
+        totalPoints: 30,
+        gameLevel: 1,
+        currentStreak: 1,
+        streakExtended: true,
+        newAchievements: [],
+      });
+      // La sesión queda abierta y sin completar: el progreso se conserva.
+      await expect(statsRow()).resolves.toEqual({
+        total_points: 30,
+        game_level: 1,
+        current_streak: 1,
+        longest_streak: 1,
+        last_study_on: '2026-12-10',
+      });
+    });
+
+    it('completar dos veces devuelve el mismo resumen sin cambiar nada', async () => {
       const session = (await start({ topicId: topics.travel }).expect(201))
         .body as StudySessionDto;
       await answerAll(session);
@@ -379,10 +482,24 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
       const statsAfterFirst = await statsRow();
 
       clock.advanceDays(1);
-      const second = await complete(session.id);
+      const again = (
+        await http()
+          .post(`/api/v1/study-sessions/${session.id}/complete`)
+          .expect(200)
+      ).body as CompleteSessionResponseDto;
 
-      expect(second).toEqual(first);
-      expect(first).toMatchObject({ dailyBonus: 30, streakAfter: 1 });
+      expect(again.summary).toEqual(first);
+      expect(again.newAchievements).toEqual([]);
+      expect(again.progress).toEqual({
+        pointsAwarded: 0,
+        dailyBonus: 0,
+        totalPoints: 60,
+        gameLevel: 1,
+        currentStreak: 1,
+        streakExtended: false,
+        newAchievements: [],
+      });
+      expect(first).toMatchObject({ dailyBonus: 0, streakAfter: 1 });
       await expect(statsRow()).resolves.toEqual(statsAfterFirst);
       expect(statsAfterFirst).toEqual({
         total_points: 60,
@@ -394,7 +511,7 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
       // Leer la sesión devuelve el mismo resumen guardado.
       await expect(getSession(session.id)).resolves.toMatchObject({
         summary: first,
-        progress: { pointsEarned: 60 },
+        progress: { pointsEarned: 30 },
       });
     });
   });
@@ -403,16 +520,20 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
     it('días seguidos la suben; tras dos días sin estudiar se muestra 0 y vuelve a 1, con el récord intacto', async () => {
       await setNewWordsPerDay(1);
 
-      const streaks: [number, number][] = [];
+      const streaks: [number, number, boolean][] = [];
       for (let day = 0; day < 3; day++) {
-        const summary = await studySession();
-        streaks.push([summary.streakBefore, summary.streakAfter]);
+        const { first, summary } = await studyDay();
+        streaks.push([
+          first.currentStreak,
+          summary.streakAfter,
+          first.streakExtended,
+        ]);
         clock.advanceDays(1);
       }
       expect(streaks).toEqual([
-        [0, 1],
-        [1, 2],
-        [2, 3],
+        [1, 1, true],
+        [2, 2, true],
+        [3, 3, true],
       ]);
 
       // 13 de diciembre: estudió ayer, la racha sigue viva.
@@ -431,10 +552,15 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
       });
       await expect(statsRow()).resolves.toMatchObject({ current_streak: 3 });
 
-      const restarted = await studySession();
-      expect(restarted).toMatchObject({
+      const restarted = await studyDay();
+      expect(restarted.first).toMatchObject({
         dailyBonus: 30,
-        streakBefore: 0,
+        currentStreak: 1,
+        streakExtended: true,
+      });
+      expect(restarted.summary).toMatchObject({
+        dailyBonus: 0,
+        streakBefore: 1,
         streakAfter: 1,
       });
       await expect(meStats()).resolves.toMatchObject({
@@ -444,17 +570,36 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
       });
     });
 
-    it('una sesión abierta un día y completada al siguiente usa el día en que se completa', async () => {
+    it('una sesión empezada un día y terminada al siguiente: la racha la mueve la primera respuesta de cada día', async () => {
       await studySession({ topicId: topics.travel });
 
       const session = (await start().expect(201)).body as StudySessionDto;
-      await answerAll(session);
-      clock.advanceDays(1);
-      const summary = await complete(session.id);
+      const [first, ...rest] = session.exercises;
+      const day1 = await answer(
+        session.id,
+        first.exerciseId,
+        await rightAnswer(session.id, first),
+      ).expect(201);
+      expect((day1.body as AnswerResultDto).progress).toMatchObject({
+        dailyBonus: 0,
+        currentStreak: 1,
+        streakExtended: false,
+      });
 
-      expect(summary).toMatchObject({
+      clock.advanceDays(1);
+      const progress = await answerAll({
+        ...session,
+        exercises: rest,
+      });
+      expect(progress[0]).toMatchObject({
         dailyBonus: 30,
-        streakBefore: 1,
+        currentStreak: 2,
+        streakExtended: true,
+      });
+      const summary = await complete(session.id);
+      expect(summary).toMatchObject({
+        dailyBonus: 0,
+        streakBefore: 2,
         streakAfter: 2,
       });
       await expect(statsRow()).resolves.toMatchObject({
@@ -463,10 +608,28 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
       });
     });
 
-    it('a las 23:30 en Bogotá (04:30 UTC del día siguiente) la sesión cuenta para ese día', async () => {
+    it('completar al día siguiente sin responder nada ese día no mueve la racha', async () => {
+      const session = (await start({ topicId: topics.travel }).expect(201))
+        .body as StudySessionDto;
+      await answerAll(session);
+      clock.advanceDays(1);
+      const summary = await complete(session.id);
+      expect(summary).toMatchObject({
+        dailyBonus: 0,
+        streakBefore: 1,
+        streakAfter: 1,
+      });
+      await expect(statsRow()).resolves.toMatchObject({
+        current_streak: 1,
+        last_study_on: '2026-12-10',
+      });
+      await expect(meStats()).resolves.toMatchObject({ studiedToday: false });
+    });
+
+    it('a las 23:30 en Bogotá (04:30 UTC del día siguiente) la respuesta cuenta para ese día', async () => {
       clock.set(new Date('2026-12-11T04:30:00Z'));
-      const late = await studySession({ topicId: topics.travel });
-      expect(late).toMatchObject({ dailyBonus: 30, streakAfter: 1 });
+      const late = await studyDay({ topicId: topics.travel });
+      expect(late.first).toMatchObject({ dailyBonus: 30, currentStreak: 1 });
       await expect(statsRow()).resolves.toMatchObject({
         last_study_on: '2026-12-10',
       });
@@ -478,11 +641,11 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
         currentStreak: 1,
         studiedToday: false,
       });
-      const next = await studySession();
-      expect(next).toMatchObject({
+      const next = await studyDay();
+      expect(next.first).toMatchObject({
         dailyBonus: 30,
-        streakBefore: 1,
-        streakAfter: 2,
+        currentStreak: 2,
+        streakExtended: true,
       });
       await expect(statsRow()).resolves.toMatchObject({
         last_study_on: '2026-12-11',
@@ -490,62 +653,30 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
     });
   });
 
-  describe('récord de racha (isNewStreakRecord)', () => {
-    it('la primera racha supera el récord en cero', async () => {
-      await expect(
-        studySession({ topicId: topics.travel }),
-      ).resolves.toMatchObject({
-        streakBefore: 0,
-        streakAfter: 1,
-        isNewStreakRecord: true,
-      });
-      // La segunda del mismo día no cambia la racha: no es récord.
-      await expect(studySession()).resolves.toMatchObject({
-        streakAfter: 1,
-        isNewStreakRecord: false,
-      });
-    });
-
-    it('empatar el récord no cuenta', async () => {
-      await setStats({
-        current_streak: 4,
-        longest_streak: 5,
-        last_study_on: '2026-12-09',
-      });
-      await expect(
-        studySession({ topicId: topics.travel }),
-      ).resolves.toMatchObject({
-        streakBefore: 4,
-        streakAfter: 5,
-        isNewStreakRecord: false,
-      });
-    });
-
-    it('superarlo sí, y queda guardado en el resumen', async () => {
+  describe('récord de racha', () => {
+    it('la primera respuesta del día actualiza el récord; el resumen ya no lo marca', async () => {
       await setStats({
         current_streak: 5,
         longest_streak: 5,
         last_study_on: '2026-12-09',
       });
-      const summary = await studySession({ topicId: topics.travel });
+      const { first, summary } = await studyDay({ topicId: topics.travel });
+      expect(first).toMatchObject({ currentStreak: 6, streakExtended: true });
       expect(summary).toMatchObject({
         streakAfter: 6,
-        isNewStreakRecord: true,
+        isNewStreakRecord: false,
       });
-      const [{ stored }] = await dataSource.query<{ stored: boolean }[]>(
-        `SELECT (summary->>'isNewStreakRecord')::boolean AS stored
-         FROM study_sessions WHERE status = 'completed'`,
-      );
-      expect(stored).toBe(true);
+      await expect(statsRow()).resolves.toMatchObject({
+        current_streak: 6,
+        longest_streak: 6,
+      });
     });
 
     it('un resumen guardado sin el campo se lee como false', async () => {
       const session = (await start({ topicId: topics.travel }).expect(201))
         .body as StudySessionDto;
       await answerAll(session);
-      await expect(complete(session.id)).resolves.toMatchObject({
-        isNewStreakRecord: true,
-      });
+      await complete(session.id);
       await dataSource.query(
         `UPDATE study_sessions SET summary = summary - 'isNewStreakRecord'
          WHERE id = $1`,
@@ -600,5 +731,22 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
       allOf: [{ $ref: '#/components/schemas/AnswerStatsDto' }],
     });
     expect(schemas.AnswerResultDto.required).toContain('stats');
+    expect(schemas.ProgressUpdateDto.required?.sort()).toEqual(
+      [
+        'currentStreak',
+        'dailyBonus',
+        'gameLevel',
+        'newAchievements',
+        'pointsAwarded',
+        'streakExtended',
+        'totalPoints',
+      ].sort(),
+    );
+    for (const dto of ['AnswerResultDto', 'CompleteSessionResponseDto']) {
+      expect(schemas[dto].properties.progress).toMatchObject({
+        allOf: [{ $ref: '#/components/schemas/ProgressUpdateDto' }],
+      });
+      expect(schemas[dto].required).toContain('progress');
+    }
   });
 });

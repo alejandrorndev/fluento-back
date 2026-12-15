@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
-import { AchievementsService } from '../achievements/achievements.service.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
-import { GamificationService } from '../gamification/gamification.service.js';
+import { ProgressAwardService } from '../progress-award/progress-award.service.js';
 import type { Random } from '../study/exercise.rules.js';
 import { RANDOM } from '../study/random.js';
 import type { User } from '../users/user.entity.js';
@@ -52,21 +51,23 @@ interface StoryView {
   found: StoryEndingContent[];
   endingsFound: number;
   endingsTotal: number;
+  /** Lectura activa del usuario en esta historia, si hay. */
+  activeRunId: string | null;
 }
 
 /**
  * Historias con decisiones (fase 3, corte 11): catálogo, lecturas y finales
- * descubiertos. Los puntos de una lectura (preguntas acertadas y bono por
- * final nuevo) se suman con `addPoints` al llegar a un final; no toca la
- * racha, el bono diario ni el repaso espaciado. La respuesta de una pregunta
- * y el destino de una decisión solo salen después de elegir.
+ * descubiertos. Desde el corte 5.1 cada respuesta acredita sus puntos al
+ * instante con `ProgressAwardService.award` (cuenta como actividad aunque
+ * valga 0); al llegar a un final solo se suma el bono de final nuevo. Las
+ * decisiones intermedias no se puntúan. La respuesta de una pregunta y el
+ * destino de una decisión solo salen después de elegir.
  */
 @Injectable()
 export class StoriesService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly gamification: GamificationService,
-    private readonly achievements: AchievementsService,
+    private readonly progressAward: ProgressAwardService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
@@ -131,8 +132,9 @@ export class StoriesService {
 
   /**
    * Responde la pregunta del nodo actual. En una transacción, con la lectura
-   * bloqueada. Los puntos se acumulan en la lectura y se suman al total al
-   * llegar a un final.
+   * bloqueada: guarda la respuesta y acredita sus puntos con `award` (también
+   * con 0: practicar cuenta para la racha). `run.points` queda como registro
+   * de lo que ganó la lectura.
    */
   answer(
     user: User,
@@ -159,14 +161,18 @@ export class StoriesService {
       run.points += points;
       await manager.save(run);
 
-      const stats = await this.gamification.addPoints(manager, user.id, 0);
+      const progress = await this.progressAward.award(manager, user, points);
       return {
         correct: result.correct,
         correctOptionId: result.correctOptionId,
         correctAnswer: result.correctAnswer,
         explanationEs: result.explanationEs,
         pointsAwarded: points,
-        stats: { totalPoints: stats.totalPoints, gameLevel: stats.gameLevel },
+        stats: {
+          totalPoints: progress.totalPoints,
+          gameLevel: progress.gameLevel,
+        },
+        progress,
       };
     });
   }
@@ -174,8 +180,10 @@ export class StoriesService {
   /**
    * Toma una decisión del nodo actual (exige haber respondido su pregunta).
    * En una transacción, con la lectura bloqueada: avanza al siguiente nodo y,
-   * si es un final, registra el final, suma los puntos y el bono de final
-   * nuevo (`addPoints`) y evalúa los logros.
+   * si es un final, registra el final y acredita solo el bono de final nuevo
+   * con `award` (0 si ya lo conocía; cuenta como actividad y evalúa los
+   * logros). Las respuestas ya se acreditaron. Una decisión intermedia no se
+   * puntúa: `progress` es el estado actual (`current`), sin otorgar nada.
    */
   decide(
     user: User,
@@ -206,26 +214,28 @@ export class StoriesService {
       }
       await manager.save(run);
 
-      const stats = await this.gamification.addPoints(
-        manager,
-        user.id,
-        summary ? summary.points + summary.bonus : 0,
-      );
-      const newAchievements = summary
-        ? await this.achievements.evaluate(manager, user.id)
-        : [];
+      const progress = summary
+        ? await this.progressAward.award(manager, user, summary.bonus)
+        : await this.progressAward.current(manager, user);
 
       return {
         node: toNodeDto(story, run),
         finished: summary !== null,
         summary,
-        stats: { totalPoints: stats.totalPoints, gameLevel: stats.gameLevel },
-        newAchievements,
+        stats: {
+          totalPoints: progress.totalPoints,
+          gameLevel: progress.gameLevel,
+        },
+        newAchievements: progress.newAchievements,
+        progress,
       };
     });
   }
 
-  /** Abandona la lectura activa: sin puntos ni progreso. */
+  /**
+   * Abandona la lectura activa. Los puntos de sus respuestas ya se
+   * acreditaron; solo se pierde el final (y su bono).
+   */
   abandon(user: User, runId: string): Promise<StoryRunDto> {
     return this.dataSource.transaction(async (manager) => {
       const run = await this.lockActiveRun(manager, user.id, runId);
@@ -252,13 +262,18 @@ export class StoriesService {
   /** Todas las historias por `order`, con los finales del usuario. */
   private async views(user: User): Promise<StoryView[]> {
     const manager = this.dataSource.manager;
-    const [stories, found] = await Promise.all([
+    const [stories, found, active] = await Promise.all([
       manager.find(Story, { order: { order: 'ASC' } }),
       manager.find(UserStoryEnding, {
         where: { userId: user.id },
         order: { foundAt: 'ASC', endingId: 'ASC' },
       }),
+      manager.find(StoryRun, {
+        select: { id: true, storyId: true },
+        where: { userId: user.id, status: 'active' },
+      }),
     ]);
+    const activeByStory = new Map(active.map((run) => [run.storyId, run.id]));
     return stories.map((story) => {
       const endings = endingsOf(story.nodes);
       const byId = new Map(endings.map((ending) => [ending.id, ending]));
@@ -272,6 +287,7 @@ export class StoriesService {
         found: discovered,
         endingsFound: discovered.length,
         endingsTotal: endings.length,
+        activeRunId: activeByStory.get(story.id) ?? null,
       };
     });
   }
@@ -449,6 +465,7 @@ function toSummaryDto({
   recommended,
   endingsFound,
   endingsTotal,
+  activeRunId,
 }: StoryView): StorySummaryDto {
   return {
     slug: story.slug,
@@ -460,6 +477,7 @@ function toSummaryDto({
     recommended,
     endingsFound,
     endingsTotal,
+    activeRunId,
   };
 }
 

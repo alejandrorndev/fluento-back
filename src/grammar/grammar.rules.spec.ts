@@ -1,6 +1,9 @@
 import type { Random } from '../study/exercise.rules.js';
 import {
+  answerPoints,
   buildAttemptExercises,
+  finishBonus,
+  gradeAnswer,
   gradeAttempt,
   grammarPoints,
   isOrderCorrect,
@@ -269,6 +272,101 @@ describe('gradeAttempt', () => {
         },
       ],
     });
+  });
+});
+
+describe('gradeAnswer', () => {
+  const [c, o] = buildAttemptExercises([choice, order], IDENTITY, ids()) as [
+    AttemptChoiceExercise,
+    AttemptOrderExercise,
+  ];
+  const optionId = (text: string) =>
+    c.options.find((option) => option.text === text)!.optionId;
+  const wordIdsFor = (sentence: string) => {
+    const left = [...o.words];
+    return sentence.split(' ').map((text) => {
+      const index = left.findIndex((w) => w.text === text);
+      return left.splice(index, 1)[0].wordId;
+    });
+  };
+
+  it('corrige un choice: acierto y fallo', () => {
+    expect(
+      gradeAnswer(c, { exerciseId: c.exerciseId, optionId: optionId('are') }),
+    ).toEqual({ ok: true, outcome: { answerGiven: 'are', correct: true } });
+    expect(
+      gradeAnswer(c, { exerciseId: c.exerciseId, optionId: optionId('is') }),
+    ).toEqual({ ok: true, outcome: { answerGiven: 'is', correct: false } });
+  });
+
+  it('corrige un order, con otro orden aceptado', () => {
+    expect(
+      gradeAnswer(o, {
+        exerciseId: o.exerciseId,
+        wordIds: wordIdsFor('if you study you will pass'),
+      }),
+    ).toEqual({
+      ok: true,
+      outcome: { answerGiven: 'if you study you will pass', correct: true },
+    });
+    expect(
+      gradeAnswer(o, {
+        exerciseId: o.exerciseId,
+        wordIds: o.words.map((w) => w.wordId),
+      }),
+    ).toMatchObject({ ok: true, outcome: { correct: false } });
+  });
+
+  it('sin prefijo, los campos son `optionId` y `wordIds`', () => {
+    expect(gradeAnswer(c, { exerciseId: c.exerciseId })).toEqual({
+      ok: false,
+      problems: [
+        { field: 'optionId', message: 'es obligatorio en un ejercicio choice' },
+      ],
+    });
+    expect(
+      gradeAnswer(c, { exerciseId: c.exerciseId, optionId: 'nope' }),
+    ).toMatchObject({ ok: false, problems: [{ field: 'optionId' }] });
+    expect(
+      gradeAnswer(c, {
+        exerciseId: c.exerciseId,
+        optionId: optionId('are'),
+        wordIds: [],
+      }),
+    ).toMatchObject({ ok: false, problems: [{ field: 'wordIds' }] });
+    expect(
+      gradeAnswer(o, {
+        exerciseId: o.exerciseId,
+        wordIds: o.words.slice(1).map((w) => w.wordId),
+      }),
+    ).toMatchObject({ ok: false, problems: [{ field: 'wordIds' }] });
+    expect(
+      gradeAnswer(
+        o,
+        {
+          exerciseId: o.exerciseId,
+          optionId: optionId('are'),
+          wordIds: o.words.map((w) => w.wordId),
+        },
+        'answers[3].',
+      ),
+    ).toMatchObject({
+      ok: false,
+      problems: [{ field: 'answers[3].optionId' }],
+    });
+    expect(gradeAnswer(o, { exerciseId: o.exerciseId })).toMatchObject({
+      ok: false,
+      problems: [{ field: 'wordIds' }],
+    });
+  });
+});
+
+describe('answerPoints y finishBonus', () => {
+  it('5 por acierto al responder; 20 de bono solo en la primera aprobación', () => {
+    expect(answerPoints(true)).toBe(5);
+    expect(answerPoints(false)).toBe(0);
+    expect(finishBonus(true)).toBe(20);
+    expect(finishBonus(false)).toBe(0);
   });
 });
 

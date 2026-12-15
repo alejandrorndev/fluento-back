@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { AchievementsModule } from '../achievements/achievements.module.js';
 import { ContentModule } from '../content/content.module.js';
 import { GamificationModule } from '../gamification/gamification.module.js';
+import { ProgressAwardModule } from '../progress-award/progress-award.module.js';
 import { ReviewModule } from '../review/review.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { randomProvider } from './random.js';
@@ -14,7 +14,7 @@ import { StudySessionsService } from './study-sessions.service.js';
     ContentModule,
     ReviewModule,
     GamificationModule,
-    AchievementsModule,
+    ProgressAwardModule,
   ],
   controllers: [StudySessionsController],
   providers: [StudySessionsService, randomProvider],

@@ -71,7 +71,7 @@ export interface AttemptChoiceExercise {
   options: { optionId: string; text: string }[];
   answer: string;
   explanationEs: string;
-  /** null hasta que se envía el intento. */
+  /** null hasta que se responde el ejercicio. */
   outcome: GrammarExerciseOutcome | null;
 }
 
