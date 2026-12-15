@@ -10,6 +10,7 @@ import { UserStats } from '../gamification/user-stats.entity.js';
 import { GrammarAttempt } from '../grammar/grammar-attempt.entity.js';
 import { GrammarLesson } from '../grammar/grammar-lesson.entity.js';
 import { UserGrammarLesson } from '../grammar/user-grammar-lesson.entity.js';
+import { PronunciationSession } from '../pronunciation/pronunciation-session.entity.js';
 import { UserWord } from '../review/user-word.entity.js';
 import { StoryRun } from '../stories/story-run.entity.js';
 import { Story } from '../stories/story.entity.js';
@@ -46,7 +47,9 @@ describe('buildDataSourceOptions', () => {
   });
 
   it('lista las entidades y las migraciones por clase', () => {
-    expect(options.entities).toEqual([
+    // Las de la fase 4 (Escuchar y Pronunciar) se agregan después de estas.
+    const entities = options.entities as unknown[];
+    expect(entities.slice(0, 18)).toEqual([
       User,
       Topic,
       Word,
@@ -66,8 +69,9 @@ describe('buildDataSourceOptions', () => {
       StoryRun,
       UserStoryEnding,
     ]);
+    expect(entities).toContain(PronunciationSession);
     expect(options.migrations).toBe(MIGRATIONS);
-    expect(MIGRATIONS.map((m) => m.name)).toEqual([
+    expect(MIGRATIONS.map((m) => m.name).slice(0, 10)).toEqual([
       'InitialContent1796918754179',
       'StudySessions1796920542160',
       'UserStats1796922577635',
@@ -79,6 +83,7 @@ describe('buildDataSourceOptions', () => {
       'Dialogues1796970000000',
       'Stories1796980000000',
     ]);
+    expect(MIGRATIONS.at(-1)?.name).toBe('Pronunciation1797000000000');
   });
 
   it('genera los UUID con gen_random_uuid() sin instalar extensiones', () => {

@@ -38,6 +38,12 @@ interface SnapshotRow {
   storiesFinished: number;
   storiesAllEndings: number;
   storiesTotal: number;
+  listeningCompleted: number;
+  listeningPerfect: number;
+  dictationsCorrect: number;
+  pronunciationGoodSessions: number;
+  pronunciationExcellent: number;
+  pronunciationSessions: number;
 }
 
 export function toAchievementDto({
@@ -232,7 +238,28 @@ export class AchievementsService {
                WHERE e.user_id = $1 AND e.story_id = s.id
                  AND e.ending_id = n.value->'ending'->>'id')))
            AS "storiesAllEndings",
-         (SELECT COUNT(*)::int FROM stories) AS "storiesTotal"`,
+         (SELECT COUNT(*)::int FROM stories) AS "storiesTotal",
+         (SELECT COUNT(*)::int FROM listening_sessions
+           WHERE user_id = $1 AND status = 'completed') AS "listeningCompleted",
+         (SELECT COUNT(*)::int FROM listening_sessions
+           WHERE user_id = $1 AND status = 'completed' AND perfect)
+           AS "listeningPerfect",
+         (SELECT COALESCE(SUM(dictation_correct), 0)::int
+           FROM listening_sessions
+           WHERE user_id = $1 AND status = 'completed') AS "dictationsCorrect",
+         (SELECT COUNT(*)::int FROM pronunciation_sessions ps
+           WHERE ps.user_id = $1 AND ps.status = 'completed'
+             AND EXISTS (
+               SELECT 1 FROM jsonb_array_elements(ps.items) item
+               WHERE item->>'bestQuality' IN ('excellent', 'good')))
+           AS "pronunciationGoodSessions",
+         (SELECT COALESCE(SUM(excellent_count), 0)::int
+           FROM pronunciation_sessions
+           WHERE user_id = $1 AND status = 'completed')
+           AS "pronunciationExcellent",
+         (SELECT COUNT(*)::int FROM pronunciation_sessions
+           WHERE user_id = $1 AND status = 'completed')
+           AS "pronunciationSessions"`,
       [userId],
     );
     // El tema del seed más cerca de completarse: primero los completos,
@@ -268,6 +295,12 @@ export class AchievementsService {
       storiesFinished: row.storiesFinished,
       storiesAllEndings: row.storiesAllEndings,
       storiesAll: { done: row.storiesFinished, total: row.storiesTotal },
+      listeningCompleted: row.listeningCompleted,
+      listeningPerfect: row.listeningPerfect,
+      dictationsCorrect: row.dictationsCorrect,
+      pronunciationGoodSessions: row.pronunciationGoodSessions,
+      pronunciationExcellent: row.pronunciationExcellent,
+      pronunciationSessions: row.pronunciationSessions,
     };
   }
 }

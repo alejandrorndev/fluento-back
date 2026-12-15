@@ -55,6 +55,18 @@ export interface AchievementsSnapshot {
   storiesAllEndings: number;
   /** Historias con al menos un final, de las que hay cargadas. */
   storiesAll: Completion;
+  /** Sesiones de Escuchar completadas. */
+  listeningCompleted: number;
+  /** Sesiones de Escuchar completadas con todos los ítems correctos. */
+  listeningPerfect: number;
+  /** Dictados correctos (`almost` incluido) en sesiones completadas. */
+  dictationsCorrect: number;
+  /** Sesiones de Pronunciar completadas con al menos un ítem `good` o mejor. */
+  pronunciationGoodSessions: number;
+  /** Ítems `excellent` en sesiones de Pronunciar completadas. */
+  pronunciationExcellent: number;
+  /** Sesiones de Pronunciar completadas. */
+  pronunciationSessions: number;
 }
 
 export interface AchievementProgress {

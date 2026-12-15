@@ -19,7 +19,13 @@ export type AchievementMetric =
   | 'dialoguesCompleted'
   | 'dialoguesPerfect'
   | 'storiesFinished'
-  | 'storiesAllEndings';
+  | 'storiesAllEndings'
+  | 'listeningCompleted'
+  | 'listeningPerfect'
+  | 'dictationsCorrect'
+  | 'pronunciationGoodSessions'
+  | 'pronunciationExcellent'
+  | 'pronunciationSessions';
 
 /** Par "logrado de un total" del snapshot que mide un logro de "todos". */
 export type AchievementCompletionMetric =
@@ -231,6 +237,49 @@ export const ACHIEVEMENTS = [
     description: 'Llega al menos a un final en todas las historias.',
     icon: '📚',
     goal: { kind: 'completion', metric: 'storiesAll' },
+  },
+  {
+    code: 'listening-first',
+    name: 'Buen oído',
+    description: 'Completa una sesión de Escuchar.',
+    icon: '👂',
+    goal: { kind: 'binary', metric: 'listeningCompleted' },
+  },
+  {
+    code: 'listening-perfect',
+    name: 'Oído fino',
+    description: 'Acierta los 10 ítems de una sesión de Escuchar.',
+    icon: '🎧',
+    goal: { kind: 'binary', metric: 'listeningPerfect' },
+  },
+  {
+    code: 'dictation-50',
+    name: 'Taquígrafo',
+    description: 'Acierta 50 dictados en Escuchar.',
+    icon: '✍️',
+    goal: threshold('dictationsCorrect', 50),
+  },
+  {
+    code: 'pronunciation-first',
+    name: 'Primera palabra',
+    description:
+      'Completa una sesión de Pronunciar con al menos un ítem bien pronunciado.',
+    icon: '🗣️',
+    goal: { kind: 'binary', metric: 'pronunciationGoodSessions' },
+  },
+  {
+    code: 'pronunciation-excellent-50',
+    name: 'Buena dicción',
+    description: 'Consigue 50 ítems excelentes en Pronunciar.',
+    icon: '🎙️',
+    goal: threshold('pronunciationExcellent', 50),
+  },
+  {
+    code: 'pronunciation-sessions-10',
+    name: 'Constante',
+    description: 'Completa 10 sesiones de Pronunciar.',
+    icon: '🔁',
+    goal: threshold('pronunciationSessions', 10),
   },
 ] as const satisfies readonly AchievementDefinition[];
 

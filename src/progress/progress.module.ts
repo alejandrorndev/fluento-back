@@ -4,6 +4,8 @@ import { ContentModule } from '../content/content.module.js';
 import { DialoguesModule } from '../dialogues/dialogues.module.js';
 import { GamificationModule } from '../gamification/gamification.module.js';
 import { GrammarModule } from '../grammar/grammar.module.js';
+import { ListeningModule } from '../listening/listening.module.js';
+import { PronunciationModule } from '../pronunciation/pronunciation.module.js';
 import { ReviewModule } from '../review/review.module.js';
 import { StoriesModule } from '../stories/stories.module.js';
 import { StudyModule } from '../study/study.module.js';
@@ -23,6 +25,8 @@ import { DashboardService } from './dashboard.service.js';
     AchievementsModule,
     DialoguesModule,
     StoriesModule,
+    ListeningModule,
+    PronunciationModule,
   ],
   controllers: [DashboardController],
   providers: [DashboardService],

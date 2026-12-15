@@ -149,7 +149,8 @@ describe('Panel (e2e)', () => {
   beforeEach(async () => {
     await dataSource.query(
       `TRUNCATE attempts, study_sessions, user_words, user_achievements,
-         dialogue_runs, user_dialogues, story_runs, user_story_endings`,
+         dialogue_runs, user_dialogues, story_runs, user_story_endings,
+         listening_sessions, pronunciation_sessions`,
     );
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1,
@@ -213,6 +214,8 @@ describe('Panel (e2e)', () => {
         endingsTotal: 7,
         next: { slug: 'team-meeting', title: 'La reunión del equipo (prueba)' },
       },
+      listening: { sessionsCompleted: 0, bestScore: null },
+      pronunciation: { sessionsCompleted: 0, excellentTotal: 0 },
       achievements: { unlocked: 0, total: ACHIEVEMENTS.length },
     });
 
@@ -355,6 +358,8 @@ describe('Panel (e2e)', () => {
         'achievements',
         'dialogues',
         'grammar',
+        'listening',
+        'pronunciation',
         'stats',
         'stories',
         'today',
@@ -370,6 +375,15 @@ describe('Panel (e2e)', () => {
     );
     expect(schemas.DashboardStoriesDto.required?.sort()).toEqual(
       ['endingsFound', 'endingsTotal', 'next'].sort(),
+    );
+    expect(schemas.DashboardListeningDto.required?.sort()).toEqual(
+      ['bestScore', 'sessionsCompleted'].sort(),
+    );
+    expect(schemas.DashboardListeningDto.properties.bestScore).toMatchObject({
+      nullable: true,
+    });
+    expect(schemas.DashboardPronunciationDto.required?.sort()).toEqual(
+      ['excellentTotal', 'sessionsCompleted'].sort(),
     );
     expect(schemas.DashboardStoriesDto.properties.next).toMatchObject({
       nullable: true,

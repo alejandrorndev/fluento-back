@@ -34,6 +34,12 @@ const EMPTY: AchievementsSnapshot = {
   storiesFinished: 0,
   storiesAllEndings: 0,
   storiesAll: { done: 0, total: 6 },
+  listeningCompleted: 0,
+  listeningPerfect: 0,
+  dictationsCorrect: 0,
+  pronunciationGoodSessions: 0,
+  pronunciationExcellent: 0,
+  pronunciationSessions: 0,
 };
 
 const evaluationOf = (snapshot: AchievementsSnapshot, code: AchievementCode) =>
@@ -45,8 +51,9 @@ const unlocked = (
 ): boolean => evaluationOf({ ...EMPTY, ...overrides }, code).unlocked;
 
 describe('catálogo de logros', () => {
-  it('tiene los 26 códigos de las specs, sin repetir, en orden', () => {
-    expect(ACHIEVEMENT_CODES).toEqual([
+  it('empieza con los 29 códigos de las fases 2 a 4 (corte 12), sin repetir, en orden', () => {
+    // Los de pronunciación (corte 13) van después: aquí solo el prefijo.
+    expect(ACHIEVEMENT_CODES.slice(0, 29)).toEqual([
       'first-session',
       'words-10',
       'words-50',
@@ -73,9 +80,32 @@ describe('catálogo de logros', () => {
       'story-first',
       'story-all-endings',
       'stories-all',
+      'listening-first',
+      'listening-perfect',
+      'dictation-50',
     ]);
-    expect(ACHIEVEMENTS).toHaveLength(26);
+    expect(ACHIEVEMENTS.length).toBeGreaterThanOrEqual(29);
     expect(new Set(ACHIEVEMENT_CODES).size).toBe(ACHIEVEMENTS.length);
+  });
+
+  it('termina con los 3 de Pronunciar (corte 13)', () => {
+    expect(ACHIEVEMENT_CODES.slice(-3)).toEqual([
+      'pronunciation-first',
+      'pronunciation-excellent-50',
+      'pronunciation-sessions-10',
+    ]);
+    expect(findAchievement('pronunciation-first')).toMatchObject({
+      name: 'Primera palabra',
+      icon: '🗣️',
+    });
+    expect(findAchievement('pronunciation-excellent-50')).toMatchObject({
+      name: 'Buena dicción',
+      icon: '🎙️',
+    });
+    expect(findAchievement('pronunciation-sessions-10')).toMatchObject({
+      name: 'Constante',
+      icon: '🔁',
+    });
   });
 
   it('cada logro tiene nombre, descripción e icono', () => {
@@ -111,6 +141,18 @@ describe('catálogo de logros', () => {
       name: 'Cuentacuentos',
       icon: '📚',
     });
+    expect(findAchievement('listening-first')).toMatchObject({
+      name: 'Buen oído',
+      icon: '👂',
+    });
+    expect(findAchievement('listening-perfect')).toMatchObject({
+      name: 'Oído fino',
+      icon: '🎧',
+    });
+    expect(findAchievement('dictation-50')).toMatchObject({
+      name: 'Taquígrafo',
+      icon: '✍️',
+    });
     expect(isAchievementCode('nope')).toBe(false);
   });
 });
@@ -131,6 +173,9 @@ describe('evaluateAchievements: umbrales', () => {
     ['survival-10', 'bestSurvivalScore', 10],
     ['survival-25', 'bestSurvivalScore', 25],
     ['own-words-5', 'ownWords', 5],
+    ['dictation-50', 'dictationsCorrect', 50],
+    ['pronunciation-excellent-50', 'pronunciationExcellent', 50],
+    ['pronunciation-sessions-10', 'pronunciationSessions', 10],
   ];
 
   it.each(cases)(
@@ -164,6 +209,9 @@ describe('evaluateAchievements: binarios', () => {
     ['dialogue-perfect', 'dialoguesPerfect'],
     ['story-first', 'storiesFinished'],
     ['story-all-endings', 'storiesAllEndings'],
+    ['listening-first', 'listeningCompleted'],
+    ['listening-perfect', 'listeningPerfect'],
+    ['pronunciation-first', 'pronunciationGoodSessions'],
   ] as [AchievementCode, keyof AchievementsSnapshot][])(
     '%s: con %s = 0 no, con 1 sí; sin progreso',
     (code, metric) => {
@@ -330,6 +378,28 @@ describe('deservedAchievements', () => {
       'perfect-session',
       'grammar-first',
       'grammar-a1',
+    ]);
+  });
+
+  it('pronunciar: una sesión con un ítem bueno, 50 excelentes y 10 sesiones', () => {
+    expect(
+      deservedAchievements({
+        ...EMPTY,
+        pronunciationSessions: 1,
+        pronunciationGoodSessions: 0,
+      }),
+    ).toEqual([]);
+    expect(
+      deservedAchievements({
+        ...EMPTY,
+        pronunciationSessions: 10,
+        pronunciationGoodSessions: 1,
+        pronunciationExcellent: 50,
+      }),
+    ).toEqual([
+      'pronunciation-first',
+      'pronunciation-excellent-50',
+      'pronunciation-sessions-10',
     ]);
   });
 

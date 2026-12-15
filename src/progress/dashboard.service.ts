@@ -7,6 +7,8 @@ import { WordsService } from '../content/words.service.js';
 import { DialoguesService } from '../dialogues/dialogues.service.js';
 import { GamificationService } from '../gamification/gamification.service.js';
 import { GrammarService } from '../grammar/grammar.service.js';
+import { ListeningService } from '../listening/listening.service.js';
+import { PronunciationService } from '../pronunciation/pronunciation.service.js';
 import { ReviewService } from '../review/review.service.js';
 import { StoriesService } from '../stories/stories.service.js';
 import { StudySessionsService } from '../study/study-sessions.service.js';
@@ -28,6 +30,8 @@ export class DashboardService {
     private readonly achievements: AchievementsService,
     private readonly dialogues: DialoguesService,
     private readonly stories: StoriesService,
+    private readonly listening: ListeningService,
+    private readonly pronunciation: PronunciationService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -42,6 +46,8 @@ export class DashboardService {
       dialogues,
       stories,
       achievements,
+      listening,
+      pronunciation,
     ] = await Promise.all([
       this.gamification.getStats(user),
       this.review.counts(this.dataSource.manager, user.id, today),
@@ -51,6 +57,8 @@ export class DashboardService {
       this.dialogues.summary(user),
       this.stories.summary(user),
       this.achievements.summary(user.id),
+      this.listening.summary(user),
+      this.pronunciation.summary(user.id),
     ]);
     return {
       user: toMeDto(user),
@@ -64,6 +72,8 @@ export class DashboardService {
       grammar,
       dialogues,
       stories,
+      listening,
+      pronunciation,
       achievements,
     };
   }

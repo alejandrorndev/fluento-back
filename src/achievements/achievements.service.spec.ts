@@ -25,6 +25,12 @@ const SNAPSHOT_ROW = {
   storiesFinished: 0,
   storiesAllEndings: 0,
   storiesTotal: 6,
+  listeningCompleted: 0,
+  listeningPerfect: 0,
+  dictationsCorrect: 7,
+  pronunciationGoodSessions: 0,
+  pronunciationExcellent: 4,
+  pronunciationSessions: 2,
 };
 
 /** `manager.query` falso: responde según la consulta. */
@@ -109,6 +115,12 @@ describe('AchievementsService.snapshot', () => {
       storiesFinished: 0,
       storiesAllEndings: 0,
       storiesAll: { done: 0, total: 6 },
+      listeningCompleted: 0,
+      listeningPerfect: 0,
+      dictationsCorrect: 7,
+      pronunciationGoodSessions: 0,
+      pronunciationExcellent: 4,
+      pronunciationSessions: 2,
     });
   });
 });

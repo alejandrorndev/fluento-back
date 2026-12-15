@@ -29,7 +29,7 @@ Este repositorio contiene la API (NestJS), las migraciones, el contenido precarg
 - **Sesiones extra:** cumplida la meta del día, se puede seguir aprendiendo con más palabras nuevas.
 - **Dos tipos de ejercicio:** opción múltiple (elegir el significado entre 4 opciones) y escritura (completar la frase con la palabra que falta). Un fallo agrega un reintento al final de la sesión.
 - **Juego:** puntos por acierto, bono cada 5 aciertos seguidos, bono por la primera sesión del día, nivel de juego, racha diaria y récord de racha.
-- **Panel:** resumen del día, progreso del vocabulario, estadísticas de juego, próxima lección de gramática y logros desbloqueados.
+- **Panel:** resumen del día, progreso del vocabulario, estadísticas de juego, próxima lección de gramática, diálogos, historias, Escuchar, Pronunciar y logros desbloqueados.
 - **Elegir nivel:** el usuario elige su nivel de inglés (A1–B2), que ordena las palabras nuevas que se le proponen.
 - **Mi vocabulario:** listado de palabras con su progreso y filtros por tema, nivel y caja.
 - **Supervivencia:** se desbloquea con 20 palabras empezadas. Partida con 5 vidas y ejercicios al azar, sin repetir, de las palabras ya empezadas; cada error quita una vida. 5 puntos por acierto (se suman al terminar) y récord de la mejor partida. No toca el repaso espaciado. Una sola partida abierta a la vez, que se puede abandonar.
@@ -37,7 +37,12 @@ Este repositorio contiene la API (NestJS), las migraciones, el contenido precarg
 - **Gramática:** 12 lecciones de A1 a B1 (`content/grammar/`), cada una con explicación en español, tabla opcional, ejemplos y 10 ejercicios de opción múltiple (`choice`) y de ordenar palabras (`order`). Se aprueba con 70 % de aciertos o más, y aprobar una lección desbloquea la siguiente. 5 puntos por acierto en cada intento, más 20 la primera vez que se aprueba.
 - **Diálogos:** 12 conversaciones guionadas de A1 a B2 (`content/dialogues/`), con ramas. En cada turno hay 3 opciones barajadas: la mejor da 5 puntos, la aceptable 2 y la no adecuada 0; la calidad y el feedback llegan tras elegir. Los puntos se suman al terminar, más 10 la primera vez que se completa el diálogo, y cada diálogo guarda sus estrellas (1–3). Una sola partida abierta por diálogo, que se puede abandonar.
 - **Historias:** 6 relatos de A1 a B1 (`content/stories/`) con 24 finales en total. El glosario se marca en el texto con `{{palabra|traducción|tipo}}` y permite agregar la palabra a "Mis palabras". Una pregunta de comprensión desbloquea cada decisión, y la respuesta correcta no se envía antes de responder. Al llegar a un final se suman 5 puntos por acierto y 10 si el final es nuevo. Una sola lectura abierta por historia, que se puede abandonar.
-- **Logros:** 26 logros (sesiones, palabras empezadas y dominadas, racha, nivel, Supervivencia, palabras propias, gramática, tema completo, diálogos e historias). Se evalúan al completar una sesión, terminar una partida de Supervivencia, enviar un intento de gramática, crear una palabra propia, terminar un diálogo y llegar al final de una historia; esas respuestas traen `newAchievements`. `GET /achievements` desbloquea también los que el usuario ya merecía (retroactivos). Los logros no dan puntos.
+- **Escuchar:** sesiones de 10 ítems a partir de las palabras que el usuario ya estudió (primero las de repaso) y, si faltan, del seed de su nivel: 6 `choose` (elegir entre 4 términos el que se oyó) y 4 `dictation` (escribir el término o la frase de ejemplo, si tiene 8 palabras o menos). El dictado tolera errores de ortografía: con una distancia de Levenshtein de hasta 1 por cada 6 caracteres es `almost` y cuenta como correcto. Al completar se suman 5 puntos por `choose` correcto, 8 por dictado correcto y +10 si la sesión es perfecta. Una sola sesión activa; no toca la racha ni el repaso espaciado.
+- **Pronunciar:** sesiones de 8 ítems del nivel del usuario: 5 palabras y 3 frases (ejemplos del vocabulario y líneas de los diálogos). El front envía el texto que reconoció el navegador (nunca audio) y el back lo puntúa palabra por palabra (`src/common/speech/score.ts`): `excellent` (0.9 o más), `good` (0.6 o más) o `retry`. Hasta 3 intentos por ítem (cuenta el mejor) y se puede saltar. Al completar suma 5 puntos por `excellent` y 2 por `good`, con un tope de 100 puntos de pronunciación por día. Una sola sesión activa; no toca la racha ni el repaso espaciado.
+- **Voz en el navegador:** la lectura en voz alta (🔊), los ajustes de voz (acento en-US o en-GB, voz y velocidad) y el 🎤 "Di tu respuesta" de los diálogos viven solo en el front, con la Web Speech API; el 🎤 de los diálogos no llama a la API ni da puntos.
+- **Logros:** 32 logros (sesiones, palabras empezadas y dominadas, racha, nivel, Supervivencia, palabras propias, gramática, tema completo, diálogos, historias, Escuchar y Pronunciar). Se evalúan al completar una sesión, terminar una partida de Supervivencia, enviar un intento de gramática, crear una palabra propia, terminar un diálogo, llegar al final de una historia y completar una sesión de Escuchar o de Pronunciar; esas respuestas traen `newAchievements`. `GET /achievements` desbloquea también los que el usuario ya merecía (retroactivos). Los logros no dan puntos.
+
+**Navegadores y privacidad:** la lectura en voz alta funciona en Chrome, Edge, Safari y Firefox. El reconocimiento de voz (Pronunciar y el 🎤 de los diálogos) solo funciona en Chrome y Edge, que envían el audio a los servidores de Google o de Microsoft para reconocerlo; Fluento no recibe ni guarda audio. El micrófono exige HTTPS o `localhost`.
 
 ## Hoja de ruta
 
@@ -47,11 +52,11 @@ Este repositorio contiene la API (NestJS), las migraciones, el contenido precarg
 | 1    | Núcleo de aprendizaje: vocabulario, repaso espaciado, puntos, nivel, racha, panel                                                   | ✅ Hecha                                                  |
 | 2    | Más asignaturas sin IA: Supervivencia, palabras propias, Gramática, logros                                                          | ✅ Hecha                                                  |
 | 3    | Diálogos e historias guionados: conversaciones con personajes e historias con decisiones, sin IA                                    | ✅ Hecha ([spec](docs/specs/2026-12-15-fase-3-design.md)) |
-| 4    | Voz: listening y pronunciación                                                                                                      | Pendiente                                                 |
+| 4    | Voz: listening y pronunciación                                                                                                      | ✅ Hecha ([spec](docs/specs/2026-12-15-fase-4-design.md)) |
 | 5    | Producto: registro, login, varios usuarios, despliegue                                                                              | Pendiente                                                 |
 | 6    | Capa de IA: corrección de redacción, ejercicios según errores, prueba de ubicación, modo libre en diálogos, generación de historias | Pendiente                                                 |
 
-Detalle en [`docs/specs/2026-12-10-vision-general.md`](docs/specs/2026-12-10-vision-general.md); el diseño de la fase 2, en [`docs/specs/2026-12-10-fase-2-design.md`](docs/specs/2026-12-10-fase-2-design.md), y el de la fase 3, en [`docs/specs/2026-12-15-fase-3-design.md`](docs/specs/2026-12-15-fase-3-design.md). La IA quedó para la última fase (cambio del 2026-12-15).
+Detalle en [`docs/specs/2026-12-10-vision-general.md`](docs/specs/2026-12-10-vision-general.md); el diseño de la fase 2, en [`docs/specs/2026-12-10-fase-2-design.md`](docs/specs/2026-12-10-fase-2-design.md), el de la fase 3, en [`docs/specs/2026-12-15-fase-3-design.md`](docs/specs/2026-12-15-fase-3-design.md), y el de la fase 4, en [`docs/specs/2026-12-15-fase-4-design.md`](docs/specs/2026-12-15-fase-4-design.md). La IA quedó para la última fase (cambio del 2026-12-15).
 
 ## Stack
 
@@ -143,29 +148,32 @@ El contrato entre ambos es el documento OpenAPI que publica esta API; el front g
 
 Todas las rutas llevan el prefijo `/api/v1`; Swagger documenta cada cuerpo, respuesta y código de error. Mientras no hay inicio de sesión, todas actúan sobre el usuario de `DEFAULT_USER_ID`.
 
-| Grupo            | Rutas                                                                                                                      | Para qué                                                                                                               |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `health`         | `GET /health`                                                                                                              | Estado de la API y de la base de datos                                                                                 |
-| `topics`         | `GET /topics`                                                                                                              | Temas disponibles (incluye "Mis palabras" si el usuario tiene alguna)                                                  |
-| `words`          | `GET /words`                                                                                                               | Palabras con el progreso del usuario (las del seed y las propias), con filtros por tema, nivel y caja                  |
-| `my-words`       | `GET /my-words`, `POST /my-words`, `PATCH /my-words/:id`, `DELETE /my-words/:id`                                           | Listar, agregar, editar y borrar palabras propias                                                                      |
-| `study-sessions` | `POST /study-sessions`, `GET /study-sessions/:id`, `POST /study-sessions/:id/answers`, `POST /study-sessions/:id/complete` | Crear (diaria o extra) o retomar una sesión, responder y completarla                                                   |
-| `survival`       | `GET /survival`                                                                                                            | Estado de Supervivencia: desbloqueo, récord y partida abierta                                                          |
-| `survival-runs`  | `POST /survival-runs`, `GET /survival-runs/:id`, `POST /survival-runs/:id/answers`, `POST /survival-runs/:id/abandon`      | Empezar (o retomar la abierta) una partida, responder y abandonarla                                                    |
-| `grammar`        | `GET /grammar/lessons`, `GET /grammar/lessons/:slug`                                                                       | Camino de lecciones con su estado (`locked`, `available`, `passed`) y una lección con su explicación, tabla y ejemplos |
-| `grammar`        | `POST /grammar/lessons/:slug/attempts`, `POST /grammar/attempts/:id/submit`                                                | Empezar un intento (ejercicios sin respuestas, con ids opacos) y enviarlo para corregirlo                              |
-| `dialogues`      | `GET /dialogues`, `GET /dialogues/:slug`, `POST /dialogues/:slug/runs`                                                     | Diálogos con estrellas y estado, un diálogo y empezar (o retomar la abierta) una partida                               |
-| `dialogue-runs`  | `GET /dialogue-runs/:id`, `POST /dialogue-runs/:id/choices`, `POST /dialogue-runs/:id/abandon`                             | Ver la partida, elegir una opción del turno y abandonarla                                                              |
-| `stories`        | `GET /stories`, `GET /stories/:slug`, `POST /stories/:slug/runs`                                                           | Historias con sus finales descubiertos, una historia y empezar (o retomar la abierta) una lectura                      |
-| `story-runs`     | `GET /story-runs/:id`, `POST /story-runs/:id/answer`, `POST /story-runs/:id/decide`, `POST /story-runs/:id/abandon`        | Ver la lectura, responder la pregunta, tomar la decisión y abandonarla                                                 |
-| `achievements`   | `GET /achievements`                                                                                                        | Catálogo de logros con el estado y el avance del usuario; antes desbloquea los retroactivos                            |
-| `me`             | `PATCH /me`                                                                                                                | Elegir el nivel de inglés del usuario                                                                                  |
-| `me/stats`       | `GET /me/stats`                                                                                                            | Puntos, nivel de juego y racha                                                                                         |
-| `dashboard`      | `GET /dashboard`                                                                                                           | Datos del panel: el día, el progreso, el juego, la gramática y los logros                                              |
+| Grupo            | Rutas                                                                                                                                      | Para qué                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `health`         | `GET /health`                                                                                                                              | Estado de la API y de la base de datos                                                                                 |
+| `topics`         | `GET /topics`                                                                                                                              | Temas disponibles (incluye "Mis palabras" si el usuario tiene alguna)                                                  |
+| `words`          | `GET /words`                                                                                                                               | Palabras con el progreso del usuario (las del seed y las propias), con filtros por tema, nivel y caja                  |
+| `my-words`       | `GET /my-words`, `POST /my-words`, `PATCH /my-words/:id`, `DELETE /my-words/:id`                                                           | Listar, agregar, editar y borrar palabras propias                                                                      |
+| `study-sessions` | `POST /study-sessions`, `GET /study-sessions/:id`, `POST /study-sessions/:id/answers`, `POST /study-sessions/:id/complete`                 | Crear (diaria o extra) o retomar una sesión, responder y completarla                                                   |
+| `survival`       | `GET /survival`                                                                                                                            | Estado de Supervivencia: desbloqueo, récord y partida abierta                                                          |
+| `survival-runs`  | `POST /survival-runs`, `GET /survival-runs/:id`, `POST /survival-runs/:id/answers`, `POST /survival-runs/:id/abandon`                      | Empezar (o retomar la abierta) una partida, responder y abandonarla                                                    |
+| `grammar`        | `GET /grammar/lessons`, `GET /grammar/lessons/:slug`                                                                                       | Camino de lecciones con su estado (`locked`, `available`, `passed`) y una lección con su explicación, tabla y ejemplos |
+| `grammar`        | `POST /grammar/lessons/:slug/attempts`, `POST /grammar/attempts/:id/submit`                                                                | Empezar un intento (ejercicios sin respuestas, con ids opacos) y enviarlo para corregirlo                              |
+| `dialogues`      | `GET /dialogues`, `GET /dialogues/:slug`, `POST /dialogues/:slug/runs`                                                                     | Diálogos con estrellas y estado, un diálogo y empezar (o retomar la abierta) una partida                               |
+| `dialogue-runs`  | `GET /dialogue-runs/:id`, `POST /dialogue-runs/:id/choices`, `POST /dialogue-runs/:id/abandon`                                             | Ver la partida, elegir una opción del turno y abandonarla                                                              |
+| `stories`        | `GET /stories`, `GET /stories/:slug`, `POST /stories/:slug/runs`                                                                           | Historias con sus finales descubiertos, una historia y empezar (o retomar la abierta) una lectura                      |
+| `story-runs`     | `GET /story-runs/:id`, `POST /story-runs/:id/answer`, `POST /story-runs/:id/decide`, `POST /story-runs/:id/abandon`                        | Ver la lectura, responder la pregunta, tomar la decisión y abandonarla                                                 |
+| `listening`      | `POST /listening/sessions`, `GET /listening/sessions/:id`, `POST /listening/sessions/:id/answers`, `POST /listening/sessions/:id/complete` | Crear una sesión de Escuchar (abandona la activa), retomarla, responder un ítem y completarla                          |
+| `pronunciation`  | `POST /pronunciation/sessions`, `GET /pronunciation/sessions/:id`, `POST /pronunciation/sessions/:id/complete`                             | Crear una sesión de Pronunciar (abandona la activa), retomarla y completarla                                           |
+| `pronunciation`  | `POST /pronunciation/sessions/:id/attempts`, `POST /pronunciation/sessions/:id/items/:itemId/skip`                                         | Enviar un intento con las alternativas que reconoció el navegador y saltar un ítem                                     |
+| `achievements`   | `GET /achievements`                                                                                                                        | Catálogo de logros con el estado y el avance del usuario; antes desbloquea los retroactivos                            |
+| `me`             | `PATCH /me`                                                                                                                                | Elegir el nivel de inglés del usuario                                                                                  |
+| `me/stats`       | `GET /me/stats`                                                                                                                            | Puntos, nivel de juego y racha                                                                                         |
+| `dashboard`      | `GET /dashboard`                                                                                                                           | Datos del panel: el día, el progreso, el juego, la gramática y los logros                                              |
 
 ### Logros en las respuestas
 
-Las acciones que pueden desbloquear logros agregan `newAchievements` (los desbloqueados en esa acción, vacío si ninguno): `POST /study-sessions/:id/complete`, `POST /survival-runs/:id/answers`, `POST /survival-runs/:id/abandon`, `POST /grammar/attempts/:id/submit`, `POST /my-words`, `POST /dialogue-runs/:id/choices` (en el turno que termina el diálogo) y `POST /story-runs/:id/decide` (en la decisión que llega a un final).
+Las acciones que pueden desbloquear logros agregan `newAchievements` (los desbloqueados en esa acción, vacío si ninguno): `POST /study-sessions/:id/complete`, `POST /survival-runs/:id/answers`, `POST /survival-runs/:id/abandon`, `POST /grammar/attempts/:id/submit`, `POST /my-words`, `POST /dialogue-runs/:id/choices` (en el turno que termina el diálogo), `POST /story-runs/:id/decide` (en la decisión que llega a un final), `POST /listening/sessions/:id/complete` y `POST /pronunciation/sessions/:id/complete`.
 
 ### Panel
 
@@ -174,6 +182,8 @@ Las acciones que pueden desbloquear logros agregan `newAchievements` (los desblo
 - `grammar`: `{ nextLesson, passed, total }`. `nextLesson` (`slug`, `title`, `cefrLevel`, `order`) es la primera lección disponible sin aprobar; `null` si las aprobó todas o no hay lecciones.
 - `dialogues`: `{ next, completed, total }`. `next` (`slug`, `title`, `cefrLevel`) es el siguiente diálogo para jugar; `null` si no hay.
 - `stories`: `{ endingsFound, endingsTotal, next }`. `next` es `{ slug, title }` de la siguiente historia; `null` si no hay.
+- `listening`: `{ sessionsCompleted, bestScore }`. `bestScore` es el mejor resultado (0–10) de una sesión de Escuchar completada; `null` si no hay ninguna.
+- `pronunciation`: `{ sessionsCompleted, excellentTotal }`: sesiones de Pronunciar completadas e ítems `excellent` en ellas.
 - `achievements`: `{ unlocked, total }`. Solo lee: no evalúa ni desbloquea logros.
 
 ### Formato de error
@@ -230,7 +240,7 @@ src/
   main.ts           arranque de la app
   app.setup.ts      prefijo /api/v1, CORS, validación, filtro de errores y Swagger
   app.module.ts     módulo raíz
-  common/           configuración, reloj inyectable, errores y constantes del juego
+  common/           configuración, reloj inyectable, errores, constantes del juego y puntaje de pronunciación (speech/)
   database/         conexión de TypeORM y registro de entidades y migraciones
   migrations/       migraciones versionadas
   health/           salud de la API y la base
@@ -242,6 +252,8 @@ src/
   grammar/          lecciones, intentos y desbloqueo; validación y seed de la gramática
   dialogues/        diálogos: partidas, opciones, estrellas; validación y seed
   stories/          historias: lecturas, preguntas, decisiones y finales; validación y seed
+  listening/        Escuchar: sesiones, opciones, dictado y su tolerancia
+  pronunciation/    Pronunciar: sesiones, intentos, saltos y tope diario de puntos
   achievements/     catálogo de logros (en código) y su evaluación
   gamification/     puntos, nivel de juego y racha
   progress/         consultas del panel
@@ -311,7 +323,7 @@ Antes de cada commit:
 pnpm lint && pnpm build && pnpm test && pnpm test:e2e
 ```
 
-Las e2e necesitan la base `fluento-db-test` disponible.
+Las e2e necesitan la base `fluento-db-test` disponible. En una máquina cargada pueden pasarse del tiempo por defecto; en ese caso, `pnpm test:e2e --testTimeout=60000`.
 
 ## Flujo de trabajo
 

@@ -45,7 +45,7 @@ El contrato entre ambos es la especificación OpenAPI que publica el back. El fr
 | **5. Producto** | Registro, login, varios usuarios, despliegue | Otras personas pueden usarla |
 | **6. Capa de IA** | API de Claude: corrección de redacción, ejercicios según errores, prueba de ubicación, **modo libre** en los diálogos y generación de historias | El contenido se adapta al usuario |
 
-Las fases 0 y 1 se especifican juntas en `2026-12-10-fase-0-1-design.md`; la fase 2, en `2026-12-10-fase-2-design.md`; la fase 3, en `2026-12-15-fase-3-design.md`. Las demás se especifican cuando llegue su turno.
+Las fases 0 y 1 se especifican juntas en `2026-12-10-fase-0-1-design.md`; la fase 2, en `2026-12-10-fase-2-design.md`; la fase 3, en `2026-12-15-fase-3-design.md`; la fase 4, en `2026-12-15-fase-4-design.md`. Las demás se especifican cuando llegue su turno.
 
 > **Cambio de orden (2026-12-15).** La IA pasa al final. Antes, la fase 3 era la capa de IA y los diálogos dependían de ella. Ahora los diálogos e historias van primero y son **guionados**: el contenido está escrito en JSON, como la gramática, y el usuario elige entre opciones. La fase 6 agrega sobre las mismas pantallas el modo libre (conversar sin opciones) y la generación de historias. Detalle en `2026-12-15-fase-3-design.md`.
 

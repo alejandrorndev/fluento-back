@@ -63,6 +63,48 @@ export const gameConfig = {
     /** Bono por cada final que el usuario descubre por primera vez. */
     newEndingBonus: 10,
   },
+  /** Escuchar (fase 4, corte 12). */
+  listening: {
+    /** Ítems de una sesión; con menos palabras, 409 LISTENING_NOT_ENOUGH_WORDS. */
+    items: 10,
+    /** Ítems `choose` de la sesión. */
+    chooseItems: 6,
+    /** Ítems `dictation` de la sesión. */
+    dictationItems: 4,
+    /** Puntos por `choose` correcto; se suman al completar. */
+    pointsChoose: 5,
+    /** Puntos por `dictation` correcto (incluido `almost`). */
+    pointsDictation: 8,
+    /** Bono si la sesión es perfecta (10/10). */
+    perfectBonus: 10,
+    /** Palabras máximas del ejemplo para usarlo como dictado. */
+    dictationMaxWords: 8,
+    /** Un error de Levenshtein permitido por cada N caracteres. */
+    typoCharsPerEdit: 6,
+  },
+  /** Pronunciar (fase 4, corte 13). */
+  pronunciation: {
+    /** Palabras de una sesión. */
+    words: 5,
+    /** Frases cortas de una sesión. */
+    phrases: 3,
+    /** Palabras mínimas y máximas de una frase (tokens normalizados). */
+    phraseMinWords: 3,
+    phraseMaxWords: 8,
+    /** Intentos por ítem; cuenta el mejor. */
+    maxAttempts: 3,
+    /** Umbrales de calidad (iguales a `QUALITY_THRESHOLDS` de `common/speech/score.ts`). */
+    excellentThreshold: 0.9,
+    goodThreshold: 0.6,
+    /** Puntos por ítem según su mejor calidad; se suman al completar. */
+    pointsExcellent: 5,
+    pointsGood: 2,
+    /** Tope de puntos de Pronunciar por día local del usuario. */
+    dailyPointsCap: 100,
+    /** Alternativas por intento y largo máximo de cada una. */
+    maxAlternatives: 5,
+    maxAlternativeLength: 200,
+  },
 } as const;
 
 /** Tipo de ejercicio de la sesión de estudio. */

@@ -8,6 +8,8 @@ import { Grammar1796950000000 } from '../migrations/1796950000000-Grammar.js';
 import { Achievements1796960000000 } from '../migrations/1796960000000-Achievements.js';
 import { Dialogues1796970000000 } from '../migrations/1796970000000-Dialogues.js';
 import { Stories1796980000000 } from '../migrations/1796980000000-Stories.js';
+import { Listening1796990000000 } from '../migrations/1796990000000-Listening.js';
+import { Pronunciation1797000000000 } from '../migrations/1797000000000-Pronunciation.js';
 
 /**
  * Migraciones de la app, en orden. Se listan por clase, igual que las
@@ -27,4 +29,6 @@ export const MIGRATIONS = [
   Achievements1796960000000,
   Dialogues1796970000000,
   Stories1796980000000,
+  Listening1796990000000,
+  Pronunciation1797000000000,
 ];
