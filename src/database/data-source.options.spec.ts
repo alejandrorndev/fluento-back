@@ -1,4 +1,5 @@
 import type { DataSourceOptions } from 'typeorm';
+import { UserAchievement } from '../achievements/user-achievement.entity.js';
 import { buildDataSourceOptions } from './data-source.options.js';
 import { Topic } from '../content/topic.entity.js';
 import { Word } from '../content/word.entity.js';
@@ -51,6 +52,7 @@ describe('buildDataSourceOptions', () => {
       GrammarLesson,
       GrammarAttempt,
       UserGrammarLesson,
+      UserAchievement,
     ]);
     expect(options.migrations).toBe(MIGRATIONS);
     expect(MIGRATIONS.map((m) => m.name)).toEqual([
@@ -61,6 +63,7 @@ describe('buildDataSourceOptions', () => {
       'SurvivalRuns1796930000000',
       'MyWords1796940000000',
       'Grammar1796950000000',
+      'Achievements1796960000000',
     ]);
   });
 

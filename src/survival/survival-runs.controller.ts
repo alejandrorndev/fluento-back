@@ -26,7 +26,11 @@ import {
 } from '../study/dto/study-requests.dto.js';
 import { CurrentUser } from '../users/current-user.decorator.js';
 import type { User } from '../users/user.entity.js';
-import { SurvivalAnswerResultDto, SurvivalRunDto } from './dto/survival.dto.js';
+import {
+  SurvivalAbandonResultDto,
+  SurvivalAnswerResultDto,
+  SurvivalRunDto,
+} from './dto/survival.dto.js';
 import { SurvivalService } from './survival.service.js';
 
 const RUN_NOT_FOUND = {
@@ -111,14 +115,14 @@ export class SurvivalRunsController {
   @ApiOperation({
     summary: 'Termina la partida (`abandoned`) y otorga los puntos ganados',
   })
-  @ApiOkResponse({ type: SurvivalRunDto })
+  @ApiOkResponse({ type: SurvivalAbandonResultDto })
   @ApiBadRequestResponse(INVALID_INPUT)
   @ApiNotFoundResponse(RUN_NOT_FOUND)
   @ApiConflictResponse({ type: ErrorResponseDto, description: RUN_FINISHED })
   abandon(
     @CurrentUser() user: User,
     @Param() { id }: SessionIdParamsDto,
-  ): Promise<SurvivalRunDto> {
+  ): Promise<SurvivalAbandonResultDto> {
     return this.survival.abandon(user, id);
   }
 }

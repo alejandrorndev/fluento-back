@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager, In } from 'typeorm';
+import { AchievementsService } from '../achievements/achievements.service.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { gameConfig } from '../common/game.config.js';
 import { Word } from '../content/word.entity.js';
@@ -20,7 +21,9 @@ import {
   type WordsById,
 } from '../study/study-session.view.js';
 import type { User } from '../users/user.entity.js';
+import type { AchievementDto } from '../achievements/dto/achievement.dto.js';
 import type {
+  SurvivalAbandonResultDto,
   SurvivalAnswerResultDto,
   SurvivalRunDto,
   SurvivalStatusDto,
@@ -54,6 +57,7 @@ export class SurvivalService {
     private readonly dataSource: DataSource,
     private readonly review: ReviewService,
     private readonly gamification: GamificationService,
+    private readonly achievements: AchievementsService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
@@ -153,8 +157,13 @@ export class SurvivalService {
       run.currentExercise = next;
 
       let isNewRecord = false;
+      let newAchievements: AchievementDto[] = [];
       if (reason) {
-        ({ isNewRecord } = await this.finish(manager, run, reason));
+        ({ isNewRecord, newAchievements } = await this.finish(
+          manager,
+          run,
+          reason,
+        ));
       } else {
         await manager.save(run);
       }
@@ -175,19 +184,20 @@ export class SurvivalService {
         nextExercise: next
           ? toExerciseDto(next, await this.wordsById(manager, [next]))
           : null,
+        newAchievements,
       };
     });
   }
 
   /** Termina la partida a pedido del usuario; se otorgan sus puntos. */
-  abandon(user: User, runId: string): Promise<SurvivalRunDto> {
+  abandon(user: User, runId: string): Promise<SurvivalAbandonResultDto> {
     return this.dataSource.transaction(async (manager) => {
       const run = await this.lockRun(manager, user.id, runId);
       if (run.status === 'finished') {
         throw SurvivalErrors.runFinished();
       }
-      await this.finish(manager, run, 'abandoned');
-      return this.toDto(run, manager);
+      const { newAchievements } = await this.finish(manager, run, 'abandoned');
+      return { ...(await this.toDto(run, manager)), newAchievements };
     });
   }
 
@@ -278,12 +288,12 @@ export class SurvivalService {
     });
   }
 
-  /** Cierra la partida: puntos con `addPoints` y récord. */
+  /** Cierra la partida: puntos con `addPoints`, récord y logros. */
   private async finish(
     manager: EntityManager,
     run: SurvivalRun,
     reason: SurvivalFinishedReason,
-  ): Promise<{ isNewRecord: boolean }> {
+  ): Promise<{ isNewRecord: boolean; newAchievements: AchievementDto[] }> {
     run.status = 'finished';
     run.finishedReason = reason;
     run.currentExercise = null;
@@ -296,7 +306,11 @@ export class SurvivalService {
       run.userId,
       run.score,
     );
-    return { isNewRecord };
+    const newAchievements = await this.achievements.evaluate(
+      manager,
+      run.userId,
+    );
+    return { isNewRecord, newAchievements };
   }
 
   private async toDto(

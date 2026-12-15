@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager, MoreThan } from 'typeorm';
+import { AchievementsService } from '../achievements/achievements.service.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { GamificationService } from '../gamification/gamification.service.js';
 import type { Random } from '../study/exercise.rules.js';
@@ -46,6 +47,7 @@ export class GrammarService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly gamification: GamificationService,
+    private readonly achievements: AchievementsService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
@@ -162,6 +164,10 @@ export class GrammarService {
       const unlocked = firstPass
         ? await this.nextLesson(manager, attempt.lessonId)
         : null;
+      const newAchievements = await this.achievements.evaluate(
+        manager,
+        user.id,
+      );
 
       return {
         score,
@@ -175,6 +181,7 @@ export class GrammarService {
           : null,
         results: exercises.map(toResultDto),
         stats: { totalPoints: stats.totalPoints, gameLevel: stats.gameLevel },
+        newAchievements,
       };
     });
   }

@@ -170,7 +170,9 @@ describe('Sesiones de estudio (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await dataSource.query('TRUNCATE attempts, study_sessions, user_words');
+    await dataSource.query(
+      'TRUNCATE attempts, study_sessions, user_words, user_achievements',
+    );
     await dataSource.query(`DELETE FROM users WHERE id <> $1`, [userId]);
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1, current_streak = 0,
@@ -387,7 +389,15 @@ describe('Sesiones de estudio (e2e)', () => {
         totalPoints: 110,
         missedWords: [{ term: 'agenda', meaningEs: 'orden del día' }],
       };
-      expect(done.body).toEqual({ summary });
+      // Primera sesión y, con agenda, luggage, book y delay empezadas, el
+      // tema travel completo.
+      expect(done.body).toEqual({
+        summary,
+        newAchievements: [
+          expect.objectContaining({ code: 'first-session' }),
+          expect.objectContaining({ code: 'topic-complete' }),
+        ],
+      });
 
       const read = (await getSession(session.id).expect(200))
         .body as StudySessionDto;
@@ -788,7 +798,11 @@ describe('Sesiones de estudio (e2e)', () => {
       clock.advanceDays(1);
       const second = await complete(session.id).expect(200);
 
-      expect(second.body).toEqual(first.body);
+      // El mismo resumen; los logros ya se dieron la primera vez.
+      const { newAchievements: firstNew, ...firstRest } =
+        first.body as CompleteSessionResponseDto;
+      expect(firstNew.length).toBeGreaterThan(0);
+      expect(second.body).toEqual({ ...firstRest, newAchievements: [] });
       await expect(
         dataSource.query(
           'SELECT completed_at, updated_at FROM study_sessions WHERE id = $1',

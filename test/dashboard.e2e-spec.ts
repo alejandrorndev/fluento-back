@@ -140,7 +140,9 @@ describe('Panel (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await dataSource.query('TRUNCATE attempts, study_sessions, user_words');
+    await dataSource.query(
+      'TRUNCATE attempts, study_sessions, user_words, user_achievements',
+    );
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1,
          current_streak = 0, longest_streak = 0, last_study_on = NULL
@@ -187,6 +189,7 @@ describe('Panel (e2e)', () => {
         passed: 0,
         total: 3,
       },
+      achievements: { unlocked: 0, total: 20 },
     });
 
     // Con un cupo mayor que el contenido, el límite son las nunca vistas.
@@ -324,7 +327,14 @@ describe('Panel (e2e)', () => {
 
     expect(Object.keys(document.paths)).toContain('/api/v1/dashboard');
     expect(schemas.DashboardDto.required?.sort()).toEqual(
-      ['grammar', 'stats', 'today', 'user', 'vocabulary'].sort(),
+      [
+        'achievements',
+        'grammar',
+        'stats',
+        'today',
+        'user',
+        'vocabulary',
+      ].sort(),
     );
     expect(schemas.DashboardGrammarDto.required?.sort()).toEqual(
       ['nextLesson', 'passed', 'total'].sort(),

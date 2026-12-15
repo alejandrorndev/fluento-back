@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager, In } from 'typeorm';
+import { AchievementsService } from '../achievements/achievements.service.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { localDateIn } from '../common/clock/local-date.js';
 import { gameConfig } from '../common/game.config.js';
@@ -69,6 +70,7 @@ export class StudySessionsService {
     private readonly review: ReviewService,
     private readonly topics: TopicsService,
     private readonly gamification: GamificationService,
+    private readonly achievements: AchievementsService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
@@ -240,7 +242,10 @@ export class StudySessionsService {
     return this.dataSource.transaction(async (manager) => {
       const session = await this.lockSession(manager, user.id, sessionId);
       if (session.status === 'completed') {
-        return { summary: await this.summaryOf(manager, session, user) };
+        return {
+          summary: await this.summaryOf(manager, session, user),
+          newAchievements: [],
+        };
       }
       if (session.plan.some((item) => !item.answered)) {
         throw StudyErrors.sessionNotFinished();
@@ -265,7 +270,11 @@ export class StudySessionsService {
       const summary = buildSummary(session, attempts, words, outcome);
       session.summary = summary;
       await manager.save(session);
-      return { summary };
+      const newAchievements = await this.achievements.evaluate(
+        manager,
+        user.id,
+      );
+      return { summary, newAchievements };
     });
   }
 

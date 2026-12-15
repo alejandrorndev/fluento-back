@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { AchievementsService } from '../achievements/achievements.service.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { localDateIn } from '../common/clock/local-date.js';
 import { WordsService } from '../content/words.service.js';
@@ -22,18 +23,20 @@ export class DashboardService {
     private readonly words: WordsService,
     private readonly studySessions: StudySessionsService,
     private readonly grammar: GrammarService,
+    private readonly achievements: AchievementsService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   async get(user: User): Promise<DashboardDto> {
     const today = localDateIn(user.timezone, this.clock.now());
-    const [stats, counts, totalWords, openSessionId, grammar] =
+    const [stats, counts, totalWords, openSessionId, grammar, achievements] =
       await Promise.all([
         this.gamification.getStats(user),
         this.review.counts(this.dataSource.manager, user.id, today),
         this.words.count(user.id),
         this.studySessions.openSessionId(user.id),
         this.grammar.summary(user.id),
+        this.achievements.summary(user.id),
       ]);
     return {
       user: toMeDto(user),
@@ -45,6 +48,7 @@ export class DashboardService {
         openSessionId,
       }),
       grammar,
+      achievements,
     };
   }
 }

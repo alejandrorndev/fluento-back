@@ -1,4 +1,9 @@
 import { ApiExtraModels, ApiProperty } from '@nestjs/swagger';
+import {
+  AchievementDto,
+  NEW_ACHIEVEMENTS_PROPERTY,
+} from '../../achievements/dto/achievement.dto.js';
+
 import { gameConfig } from '../../common/game.config.js';
 import {
   ChoiceExerciseDto,
@@ -192,4 +197,21 @@ export class SurvivalAnswerResultDto {
       'Siguiente ejercicio (el nuevo vigente); null si la partida terminó.',
   })
   nextExercise: ExerciseDto | null;
+
+  @ApiProperty({
+    ...NEW_ACHIEVEMENTS_PROPERTY,
+    description:
+      'Logros que desbloqueó terminar la partida, en el orden del catálogo. Vacío si ninguno o si la partida no terminó.',
+  })
+  newAchievements: AchievementDto[];
+}
+
+/** Respuesta de `POST /survival-runs/:id/abandon`: la partida terminada. */
+export class SurvivalAbandonResultDto extends SurvivalRunDto {
+  @ApiProperty({
+    ...NEW_ACHIEVEMENTS_PROPERTY,
+    description:
+      'Logros que desbloqueó terminar la partida, en el orden del catálogo. Vacío si ninguno.',
+  })
+  newAchievements: AchievementDto[];
 }

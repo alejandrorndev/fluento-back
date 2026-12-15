@@ -85,7 +85,7 @@ describe('Palabras propias (e2e)', () => {
 
   beforeEach(async () => {
     await dataSource.query(
-      'TRUNCATE survival_runs, attempts, study_sessions, user_words',
+      'TRUNCATE survival_runs, attempts, study_sessions, user_words, user_achievements',
     );
     await dataSource.query(`DELETE FROM words WHERE source = 'user'`);
     await dataSource.query(`DELETE FROM users WHERE id <> $1`, [userId]);
@@ -140,6 +140,7 @@ describe('Palabras propias (e2e)', () => {
         },
         isMine: true,
         progress: null,
+        newAchievements: [],
       });
       await expect(storedWord(word.id)).resolves.toEqual({
         example_en: 'Put the {{kettle}} on, please.',

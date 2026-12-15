@@ -30,7 +30,7 @@ import {
   MyWordIdParamsDto,
   UpdateMyWordDto,
 } from './dto/my-word.dto.js';
-import { WordDto, WordPageDto } from './dto/word.dto.js';
+import { CreatedMyWordDto, WordDto, WordPageDto } from './dto/word.dto.js';
 import { MyWordsService } from './my-words.service.js';
 
 const INVALID_INPUT = {
@@ -74,7 +74,7 @@ export class MyWordsController {
     summary: 'Agrega una palabra propia',
     description: `Va al tema "Mis palabras" (\`my-words\`) y entra al estudio con prioridad sobre las palabras nuevas del seed. Máximo ${gameConfig.myWords.max} por usuario.`,
   })
-  @ApiCreatedResponse({ type: WordDto })
+  @ApiCreatedResponse({ type: CreatedMyWordDto })
   @ApiBadRequestResponse(INVALID_INPUT)
   @ApiConflictResponse({
     type: ErrorResponseDto,
@@ -83,7 +83,7 @@ export class MyWordsController {
   create(
     @CurrentUser() user: User,
     @Body() body: CreateMyWordDto,
-  ): Promise<WordDto> {
+  ): Promise<CreatedMyWordDto> {
     return this.myWords.create(user, body);
   }
 

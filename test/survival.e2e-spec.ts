@@ -191,7 +191,7 @@ describe('Supervivencia (e2e)', () => {
 
   beforeEach(async () => {
     await dataSource.query(
-      'TRUNCATE survival_runs, attempts, study_sessions, user_words',
+      'TRUNCATE survival_runs, attempts, study_sessions, user_words, user_achievements',
     );
     await dataSource.query(`DELETE FROM users WHERE id <> $1`, [userId]);
     await dataSource.query(

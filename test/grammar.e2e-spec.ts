@@ -157,7 +157,7 @@ describe('Gramática (e2e)', () => {
 
   beforeEach(async () => {
     await dataSource.query(
-      'TRUNCATE grammar_attempts, user_grammar_lessons, user_words',
+      'TRUNCATE grammar_attempts, user_grammar_lessons, user_words, user_achievements',
     );
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1,
@@ -666,6 +666,7 @@ describe('Gramática (e2e)', () => {
         'stats',
         'total',
         'unlockedLesson',
+        'newAchievements',
       ].sort(),
     );
     expect(

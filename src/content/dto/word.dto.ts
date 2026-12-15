@@ -1,4 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
+import {
+  AchievementDto,
+  NEW_ACHIEVEMENTS_PROPERTY,
+} from '../../achievements/dto/achievement.dto.js';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { PARTS_OF_SPEECH, type PartOfSpeech } from '../content.enums.js';
 
@@ -119,4 +123,10 @@ export class WordPageDto {
 
   @ApiProperty({ example: 20 })
   pageSize: number;
+}
+
+/** Respuesta de `POST /my-words`: la palabra creada. */
+export class CreatedMyWordDto extends WordDto {
+  @ApiProperty(NEW_ACHIEVEMENTS_PROPERTY)
+  newAchievements: AchievementDto[];
 }

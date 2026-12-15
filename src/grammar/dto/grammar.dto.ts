@@ -1,4 +1,8 @@
 import { ApiExtraModels, ApiProperty, getSchemaPath } from '@nestjs/swagger';
+import {
+  AchievementDto,
+  NEW_ACHIEVEMENTS_PROPERTY,
+} from '../../achievements/dto/achievement.dto.js';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { gameConfig } from '../../common/game.config.js';
 import { AnswerStatsDto } from '../../gamification/dto/stats.dto.js';
@@ -322,6 +326,8 @@ export class GrammarAttemptResultDto {
     description: 'Puntos totales y nivel del usuario tras sumar los puntos.',
   })
   stats: AnswerStatsDto;
+  @ApiProperty(NEW_ACHIEVEMENTS_PROPERTY)
+  newAchievements: AchievementDto[];
 }
 
 // ---------------------------------------------------------------------------

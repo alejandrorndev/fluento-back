@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { DashboardAchievementsDto } from '../../achievements/dto/achievement.dto.js';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { MeStatsDto } from '../../gamification/dto/stats.dto.js';
 import { DashboardGrammarDto } from '../../grammar/dto/grammar.dto.js';
@@ -117,4 +118,11 @@ export class DashboardDto {
     description: 'Gramática: próxima lección para practicar y avance.',
   })
   grammar: DashboardGrammarDto;
+
+  @ApiProperty({
+    type: DashboardAchievementsDto,
+    description:
+      'Logros desbloqueados del catálogo. Solo lee: no evalúa ni desbloquea.',
+  })
+  achievements: DashboardAchievementsDto;
 }

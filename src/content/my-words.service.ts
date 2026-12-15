@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
+import { AchievementsService } from '../achievements/achievements.service.js';
 import { gameConfig } from '../common/game.config.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { UserWord } from '../review/user-word.entity.js';
@@ -9,7 +10,7 @@ import type {
   ListMyWordsQueryDto,
   UpdateMyWordDto,
 } from './dto/my-word.dto.js';
-import type { WordDto, WordPageDto } from './dto/word.dto.js';
+import type { CreatedMyWordDto, WordDto, WordPageDto } from './dto/word.dto.js';
 import { MyWordsErrors } from './my-words.errors.js';
 import {
   applyMyWordInput,
@@ -32,6 +33,7 @@ export class MyWordsService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly words: WordsService,
+    private readonly achievements: AchievementsService,
   ) {}
 
   /** Las palabras propias del usuario, paginadas como `/words`. */
@@ -43,7 +45,7 @@ export class MyWordsService {
    * Crea una palabra propia. Con la fila del usuario bloqueada, para que el
    * límite y el duplicado se comprueben sin carreras.
    */
-  create(user: User, dto: CreateMyWordDto): Promise<WordDto> {
+  create(user: User, dto: CreateMyWordDto): Promise<CreatedMyWordDto> {
     return this.dataSource.transaction(async (manager) => {
       await this.lockUser(manager, user.id);
       const count = await manager.countBy(Word, {
@@ -75,7 +77,11 @@ export class MyWordsService {
       });
       await this.save(manager, word, fields.term);
       word.topic = topic;
-      return toWordDto(word, null);
+      const newAchievements = await this.achievements.evaluate(
+        manager,
+        user.id,
+      );
+      return { ...toWordDto(word, null), newAchievements };
     });
   }
 

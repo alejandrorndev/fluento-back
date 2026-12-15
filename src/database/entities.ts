@@ -1,3 +1,4 @@
+import { UserAchievement } from '../achievements/user-achievement.entity.js';
 import { Topic } from '../content/topic.entity.js';
 import { Word } from '../content/word.entity.js';
 import { UserStats } from '../gamification/user-stats.entity.js';
@@ -27,4 +28,5 @@ export const ENTITIES = [
   GrammarLesson,
   GrammarAttempt,
   UserGrammarLesson,
+  UserAchievement,
 ];

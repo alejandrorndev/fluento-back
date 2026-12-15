@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AchievementsModule } from './achievements/achievements.module.js';
 import { ContentModule } from './content/content.module.js';
 import { ClockModule } from './common/clock/clock.module.js';
 import { appConfig } from './common/config/app.config.js';
@@ -30,6 +31,7 @@ import { UsersModule } from './users/users.module.js';
     ProgressModule,
     SurvivalModule,
     GrammarModule,
+    AchievementsModule,
   ],
 })
 export class AppModule {}

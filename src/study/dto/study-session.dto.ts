@@ -1,4 +1,8 @@
 import { ApiExtraModels, ApiProperty, getSchemaPath } from '@nestjs/swagger';
+import {
+  AchievementDto,
+  NEW_ACHIEVEMENTS_PROPERTY,
+} from '../../achievements/dto/achievement.dto.js';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import {
   PARTS_OF_SPEECH,
@@ -465,6 +469,13 @@ export class SessionSummaryDto {
 export class CompleteSessionResponseDto {
   @ApiProperty({ type: SessionSummaryDto })
   summary: SessionSummaryDto;
+
+  @ApiProperty({
+    ...NEW_ACHIEVEMENTS_PROPERTY,
+    description:
+      'Logros que desbloqueó completar la sesión, en el orden del catálogo. Vacío si ninguno, y siempre vacío si la sesión ya estaba completada.',
+  })
+  newAchievements: AchievementDto[];
 }
 
 /** Una sesión de estudio con sus ejercicios. */
