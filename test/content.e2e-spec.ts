@@ -15,6 +15,7 @@ import { runSeed } from '../src/seed/run-seed.js';
 import { createTestApp } from './setup-e2e.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'content');
+const GRAMMAR_FIXTURES = join(import.meta.dirname, 'fixtures', 'grammar');
 const INVALID_FIXTURES = join(
   import.meta.dirname,
   'fixtures',
@@ -29,14 +30,15 @@ describe('Contenido (e2e)', () => {
   const http = () => request(app.getHttpServer());
   const terms = (body: unknown) =>
     (body as WordPageDto).items.map((word) => word.term);
-  const seed = (contentDir = FIXTURES) =>
-    runSeed(dataSource, { contentDir, defaultUserId });
+  const seed = (contentDir = FIXTURES, grammarDir = GRAMMAR_FIXTURES) =>
+    runSeed(dataSource, { contentDir, grammarDir, defaultUserId });
 
   beforeAll(async () => {
     app = await createTestApp();
     dataSource = app.get(DataSource);
     defaultUserId = app.get<AppConfigType>(appConfig.KEY).defaultUserId;
     await dataSource.query('TRUNCATE words, topics, users CASCADE');
+    await dataSource.query('TRUNCATE grammar_lessons CASCADE');
   });
 
   afterAll(async () => {
@@ -63,6 +65,8 @@ describe('Contenido (e2e)', () => {
         wordsInFiles: 7,
         topicsInDatabase: 2,
         wordsInDatabase: 7,
+        grammarLessonsInFiles: 3,
+        grammarLessonsInDatabase: 3,
         userCreated: true,
         statsCreated: true,
       });
@@ -99,6 +103,9 @@ describe('Contenido (e2e)', () => {
       const before = await dataSource.query<unknown[]>(
         'SELECT id, updated_at FROM words ORDER BY id',
       );
+      const lessonsBefore = await dataSource.query<unknown[]>(
+        'SELECT id, updated_at FROM grammar_lessons ORDER BY id',
+      );
 
       const summary = await seed();
 
@@ -110,6 +117,44 @@ describe('Contenido (e2e)', () => {
       });
       await expect(
         dataSource.query('SELECT id, updated_at FROM words ORDER BY id'),
+      ).resolves.toEqual(before);
+      await expect(
+        dataSource.query(
+          'SELECT id, updated_at FROM grammar_lessons ORDER BY id',
+        ),
+      ).resolves.toEqual(lessonsBefore);
+    });
+
+    it('actualiza una lección existente por slug sin cambiar su id', async () => {
+      const [{ id }] = await dataSource.query<{ id: string }[]>(
+        `SELECT id FROM grammar_lessons WHERE slug = 'be-basics'`,
+      );
+      await dataSource.query(
+        `UPDATE grammar_lessons SET title = 'otro', "order" = 9 WHERE id = $1`,
+        [id],
+      );
+
+      await seed();
+
+      await expect(
+        dataSource.query(
+          `SELECT id, title, "order" FROM grammar_lessons WHERE slug = 'be-basics'`,
+        ),
+      ).resolves.toEqual([{ id, title: 'El verbo to be (prueba)', order: 1 }]);
+    });
+
+    it('con gramática inválida falla y no escribe nada', async () => {
+      const before = await dataSource.query<unknown[]>(
+        'SELECT id, updated_at FROM grammar_lessons ORDER BY id',
+      );
+
+      await expect(seed(FIXTURES, FIXTURES)).rejects.toThrow(
+        'meetings.json, campo order',
+      );
+      await expect(
+        dataSource.query(
+          'SELECT id, updated_at FROM grammar_lessons ORDER BY id',
+        ),
       ).resolves.toEqual(before);
     });
 

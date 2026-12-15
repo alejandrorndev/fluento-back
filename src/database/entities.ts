@@ -1,6 +1,9 @@
 import { Topic } from '../content/topic.entity.js';
 import { Word } from '../content/word.entity.js';
 import { UserStats } from '../gamification/user-stats.entity.js';
+import { GrammarAttempt } from '../grammar/grammar-attempt.entity.js';
+import { GrammarLesson } from '../grammar/grammar-lesson.entity.js';
+import { UserGrammarLesson } from '../grammar/user-grammar-lesson.entity.js';
 import { UserWord } from '../review/user-word.entity.js';
 import { Attempt } from '../study/attempt.entity.js';
 import { StudySession } from '../study/study-session.entity.js';
@@ -21,4 +24,7 @@ export const ENTITIES = [
   Attempt,
   UserStats,
   SurvivalRun,
+  GrammarLesson,
+  GrammarAttempt,
+  UserGrammarLesson,
 ];

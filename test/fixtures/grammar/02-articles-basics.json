@@ -1,0 +1,154 @@
+{
+  "slug": "articles-basics",
+  "order": 2,
+  "title": "Artículos (prueba)",
+  "cefrLevel": "A1",
+  "summaryEs": "Resumen de la lección 2.",
+  "explanationEs": [
+    "Primer párrafo de la lección 2.",
+    "Segundo párrafo de la lección 2."
+  ],
+  "examples": [
+    {
+      "en": "She is {{an}} example 1.",
+      "es": "Ejemplo 1."
+    },
+    {
+      "en": "She is {{an}} example 2.",
+      "es": "Ejemplo 2."
+    },
+    {
+      "en": "She is {{an}} example 3.",
+      "es": "Ejemplo 3."
+    },
+    {
+      "en": "She is {{an}} example 4.",
+      "es": "Ejemplo 4."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "She is ___ near home.",
+      "options": [
+        "an",
+        "a",
+        "the",
+        "some"
+      ],
+      "answer": "an",
+      "explanationEs": "Aquí va an."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She is ___ at work.",
+      "options": [
+        "an",
+        "a",
+        "the",
+        "some"
+      ],
+      "answer": "an",
+      "explanationEs": "Aquí va an."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She is ___ near school.",
+      "options": [
+        "an",
+        "a",
+        "the",
+        "some"
+      ],
+      "answer": "an",
+      "explanationEs": "Aquí va an."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She is ___ at the office.",
+      "options": [
+        "an",
+        "a",
+        "the",
+        "some"
+      ],
+      "answer": "an",
+      "explanationEs": "Aquí va an."
+    },
+    {
+      "type": "order",
+      "promptEs": "Ordena: Ella está cansada.",
+      "words": [
+        "tired",
+        "is",
+        "she"
+      ],
+      "answer": "She is tired.",
+      "explanationEs": "Sujeto, verbo y adjetivo."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She is ___ near the park.",
+      "options": [
+        "an",
+        "a",
+        "the",
+        "some"
+      ],
+      "answer": "an",
+      "explanationEs": "Aquí va an."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She is ___ at the gym.",
+      "options": [
+        "an",
+        "a",
+        "the",
+        "some"
+      ],
+      "answer": "an",
+      "explanationEs": "Aquí va an."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She is ___ near the bank.",
+      "options": [
+        "an",
+        "a",
+        "the",
+        "some"
+      ],
+      "answer": "an",
+      "explanationEs": "Aquí va an."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She is ___ at the store.",
+      "options": [
+        "an",
+        "a",
+        "the",
+        "some"
+      ],
+      "answer": "an",
+      "explanationEs": "Aquí va an."
+    },
+    {
+      "type": "order",
+      "promptEs": "Ordena: Aprobarás si estudias.",
+      "words": [
+        "study",
+        "pass",
+        "if",
+        "will",
+        "you",
+        "you"
+      ],
+      "answer": "you will pass if you study",
+      "alsoAccepted": [
+        "if you study you will pass"
+      ]
+    }
+  ]
+}

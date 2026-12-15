@@ -4,6 +4,7 @@ import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { localDateIn } from '../common/clock/local-date.js';
 import { WordsService } from '../content/words.service.js';
 import { GamificationService } from '../gamification/gamification.service.js';
+import { GrammarService } from '../grammar/grammar.service.js';
 import { ReviewService } from '../review/review.service.js';
 import { StudySessionsService } from '../study/study-sessions.service.js';
 import { toMeDto } from '../users/dto/me.dto.js';
@@ -20,17 +21,20 @@ export class DashboardService {
     private readonly review: ReviewService,
     private readonly words: WordsService,
     private readonly studySessions: StudySessionsService,
+    private readonly grammar: GrammarService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   async get(user: User): Promise<DashboardDto> {
     const today = localDateIn(user.timezone, this.clock.now());
-    const [stats, counts, totalWords, openSessionId] = await Promise.all([
-      this.gamification.getStats(user),
-      this.review.counts(this.dataSource.manager, user.id, today),
-      this.words.count(user.id),
-      this.studySessions.openSessionId(user.id),
-    ]);
+    const [stats, counts, totalWords, openSessionId, grammar] =
+      await Promise.all([
+        this.gamification.getStats(user),
+        this.review.counts(this.dataSource.manager, user.id, today),
+        this.words.count(user.id),
+        this.studySessions.openSessionId(user.id),
+        this.grammar.summary(user.id),
+      ]);
     return {
       user: toMeDto(user),
       stats,
@@ -40,6 +44,7 @@ export class DashboardService {
         newWordsPerDay: user.newWordsPerDay,
         openSessionId,
       }),
+      grammar,
     };
   }
 }

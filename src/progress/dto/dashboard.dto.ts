@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { MeStatsDto } from '../../gamification/dto/stats.dto.js';
+import { DashboardGrammarDto } from '../../grammar/dto/grammar.dto.js';
 
 /** El usuario actual, resumido para el saludo. */
 export class DashboardUserDto {
@@ -110,4 +111,10 @@ export class DashboardDto {
 
   @ApiProperty({ type: DashboardVocabularyDto })
   vocabulary: DashboardVocabularyDto;
+
+  @ApiProperty({
+    type: DashboardGrammarDto,
+    description: 'Gramática: próxima lección para practicar y avance.',
+  })
+  grammar: DashboardGrammarDto;
 }

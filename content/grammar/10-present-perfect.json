@@ -1,0 +1,197 @@
+{
+  "slug": "present-perfect",
+  "order": 10,
+  "title": "Presente perfecto",
+  "cefrLevel": "B1",
+  "summaryEs": "Habla de experiencias, resultados recientes y lo que empezó antes y sigue.",
+  "explanationEs": [
+    "El presente perfecto conecta el pasado con el presente. Se forma con have o has + participio: I have finished, she has worked. Los irregulares tienen su propio participio: go → gone, see → seen.",
+    "Úsalo para experiencias de vida sin fecha (I have been to Mexico), acciones recientes con resultado ahora (I've lost my keys) y algo que empezó en el pasado y sigue: I have lived here for five years.",
+    "Con for indicas la duración (for two years) y con since el punto de inicio (since 2020). Error típico: I live here since 2020. En inglés se dice I have lived here since 2020.",
+    "Si dices cuándo pasó (yesterday, last week, in 2019), usa el pasado simple: I saw her yesterday, no I have seen her yesterday."
+  ],
+  "table": {
+    "headers": [
+      "Base",
+      "Participio",
+      "Ejemplo"
+    ],
+    "rows": [
+      [
+        "work",
+        "worked",
+        "She has worked here for years."
+      ],
+      [
+        "finish",
+        "finished",
+        "I have finished the task."
+      ],
+      [
+        "go",
+        "gone",
+        "He has gone home."
+      ],
+      [
+        "see",
+        "seen",
+        "Have you seen this movie?"
+      ],
+      [
+        "be",
+        "been",
+        "We have been to Cusco."
+      ],
+      [
+        "do",
+        "done",
+        "They haven't done the tests."
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "I {{have finished}} the report.",
+      "es": "Ya terminé el informe."
+    },
+    {
+      "en": "She {{has lived}} in Cali since 2019.",
+      "es": "Ella vive en Cali desde 2019."
+    },
+    {
+      "en": "{{Have}} you ever been to Cartagena?",
+      "es": "¿Alguna vez has ido a Cartagena?"
+    },
+    {
+      "en": "We {{haven't deployed}} the new version yet.",
+      "es": "Todavía no hemos desplegado la nueva versión."
+    },
+    {
+      "en": "They {{have worked}} together for three years.",
+      "es": "Llevan tres años trabajando juntos."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "I have ___ that movie three times.",
+      "options": [
+        "seen",
+        "saw",
+        "see",
+        "seeing"
+      ],
+      "answer": "seen",
+      "explanationEs": "Después de have va el participio: seen."
+    },
+    {
+      "type": "choice",
+      "promptEn": "She ___ finished her homework.",
+      "options": [
+        "did",
+        "has",
+        "have",
+        "is"
+      ],
+      "answer": "has",
+      "explanationEs": "Con she se usa has + participio."
+    },
+    {
+      "type": "choice",
+      "promptEn": "___ you ever been to Mexico?",
+      "options": [
+        "Are",
+        "Has",
+        "Have",
+        "Did"
+      ],
+      "answer": "Have",
+      "explanationEs": "Para preguntar por experiencias: Have you ever + participio."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We have lived here ___ 2018.",
+      "options": [
+        "for",
+        "from",
+        "during",
+        "since"
+      ],
+      "answer": "since",
+      "explanationEs": "2018 es el punto de inicio: since."
+    },
+    {
+      "type": "choice",
+      "promptEn": "They have worked in this company ___ five years.",
+      "options": [
+        "for",
+        "since",
+        "during",
+        "from"
+      ],
+      "answer": "for",
+      "explanationEs": "Five years es una duración: for."
+    },
+    {
+      "type": "choice",
+      "promptEn": "He hasn't ___ the code review yet.",
+      "options": [
+        "doing",
+        "done",
+        "did",
+        "do"
+      ],
+      "answer": "done",
+      "explanationEs": "Después de hasn't va el participio de do: done."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ my keys. I can't open the door.",
+      "options": [
+        "has lost",
+        "losed",
+        "have lost",
+        "have lose"
+      ],
+      "answer": "have lost",
+      "explanationEs": "Acción reciente con resultado ahora: have + participio lost."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ her yesterday at the supermarket.",
+      "options": [
+        "have seen",
+        "has seen",
+        "seen",
+        "saw"
+      ],
+      "answer": "saw",
+      "explanationEs": "Yesterday dice cuándo pasó: se usa pasado simple."
+    },
+    {
+      "type": "order",
+      "words": [
+        "been",
+        "Peru",
+        "to",
+        "have",
+        "I",
+        "never"
+      ],
+      "answer": "I have never been to Peru",
+      "promptEs": "Ordena: Nunca he ido a Perú."
+    },
+    {
+      "type": "order",
+      "words": [
+        "eaten",
+        "ever",
+        "sushi",
+        "you",
+        "have"
+      ],
+      "answer": "have you ever eaten sushi",
+      "promptEs": "Ordena: ¿Alguna vez has comido sushi?"
+    }
+  ]
+}

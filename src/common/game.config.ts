@@ -34,6 +34,15 @@ export const gameConfig = {
     /** Máximo de palabras propias por usuario. */
     max: 500,
   },
+  /** Gramática (fase 2, corte 8). */
+  grammar: {
+    /** Porcentaje mínimo de aciertos para aprobar una lección. */
+    passPercent: 70,
+    /** Puntos por acierto en cada intento. */
+    pointsPerCorrect: 5,
+    /** Bono la primera vez que se aprueba una lección. */
+    firstPassBonus: 20,
+  },
 } as const;
 
 /** Tipo de ejercicio de la sesión de estudio. */

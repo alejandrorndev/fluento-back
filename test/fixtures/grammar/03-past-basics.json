@@ -1,0 +1,166 @@
+{
+  "slug": "past-basics",
+  "order": 3,
+  "title": "Pasado simple (prueba)",
+  "cefrLevel": "A2",
+  "summaryEs": "Resumen de la lección 3.",
+  "explanationEs": [
+    "Primer párrafo de la lección 3.",
+    "Segundo párrafo de la lección 3."
+  ],
+  "table": {
+    "headers": [
+      "Sujeto",
+      "Verbo"
+    ],
+    "rows": [
+      [
+        "We",
+        "went"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "We {{went}} example 1.",
+      "es": "Ejemplo 1."
+    },
+    {
+      "en": "We {{went}} example 2.",
+      "es": "Ejemplo 2."
+    },
+    {
+      "en": "We {{went}} example 3.",
+      "es": "Ejemplo 3."
+    },
+    {
+      "en": "We {{went}} example 4.",
+      "es": "Ejemplo 4."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "We ___ near home.",
+      "options": [
+        "went",
+        "go",
+        "gone",
+        "going"
+      ],
+      "answer": "went",
+      "explanationEs": "Aquí va went."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We ___ at work.",
+      "options": [
+        "went",
+        "go",
+        "gone",
+        "going"
+      ],
+      "answer": "went",
+      "explanationEs": "Aquí va went."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We ___ near school.",
+      "options": [
+        "went",
+        "go",
+        "gone",
+        "going"
+      ],
+      "answer": "went",
+      "explanationEs": "Aquí va went."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We ___ at the office.",
+      "options": [
+        "went",
+        "go",
+        "gone",
+        "going"
+      ],
+      "answer": "went",
+      "explanationEs": "Aquí va went."
+    },
+    {
+      "type": "order",
+      "promptEs": "Ordena: Ella está cansada.",
+      "words": [
+        "tired",
+        "is",
+        "she"
+      ],
+      "answer": "She is tired.",
+      "explanationEs": "Sujeto, verbo y adjetivo."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We ___ near the park.",
+      "options": [
+        "went",
+        "go",
+        "gone",
+        "going"
+      ],
+      "answer": "went",
+      "explanationEs": "Aquí va went."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We ___ at the gym.",
+      "options": [
+        "went",
+        "go",
+        "gone",
+        "going"
+      ],
+      "answer": "went",
+      "explanationEs": "Aquí va went."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We ___ near the bank.",
+      "options": [
+        "went",
+        "go",
+        "gone",
+        "going"
+      ],
+      "answer": "went",
+      "explanationEs": "Aquí va went."
+    },
+    {
+      "type": "choice",
+      "promptEn": "We ___ at the store.",
+      "options": [
+        "went",
+        "go",
+        "gone",
+        "going"
+      ],
+      "answer": "went",
+      "explanationEs": "Aquí va went."
+    },
+    {
+      "type": "order",
+      "promptEs": "Ordena: Aprobarás si estudias.",
+      "words": [
+        "study",
+        "pass",
+        "if",
+        "will",
+        "you",
+        "you"
+      ],
+      "answer": "you will pass if you study",
+      "alsoAccepted": [
+        "if you study you will pass"
+      ]
+    }
+  ]
+}

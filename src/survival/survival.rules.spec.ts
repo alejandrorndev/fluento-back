@@ -44,7 +44,10 @@ describe('applySurvivalAnswer', () => {
   });
 
   it('con las vidas de la configuración, el quinto fallo termina la partida', () => {
-    let state = { lives: gameConfig.survival.lives, score: 0 };
+    let state: { lives: number; score: number } = {
+      lives: gameConfig.survival.lives,
+      score: 0,
+    };
     const lost: boolean[] = [];
     for (let i = 0; i < gameConfig.survival.lives; i++) {
       const next = applySurvivalAnswer(state, false);

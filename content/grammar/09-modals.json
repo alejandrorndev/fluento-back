@@ -1,0 +1,196 @@
+{
+  "slug": "modals",
+  "order": 9,
+  "title": "Can, should, must, have to",
+  "cefrLevel": "B1",
+  "summaryEs": "Expresa habilidad, permiso, consejo, obligación y prohibición.",
+  "explanationEs": [
+    "Can expresa habilidad o permiso: I can speak English, Can I use your charger? Should da consejos: You should rest. Must indica una obligación fuerte o una regla: You must wear a helmet.",
+    "Have to también expresa obligación, sobre todo por reglas externas: I have to work on Saturday. Con he, she o it cambia a has to, y en preguntas y negaciones usa do o does.",
+    "Can, should y must no cambian con el sujeto y van seguidos del verbo base, sin to: She can swim (no She cans swim ni She can to swim).",
+    "Ojo con la negación: mustn't significa que está prohibido, pero don't have to significa que no es necesario. You mustn't smoke here; You don't have to come tomorrow."
+  ],
+  "table": {
+    "headers": [
+      "Modal",
+      "Uso",
+      "Ejemplo"
+    ],
+    "rows": [
+      [
+        "can",
+        "habilidad, permiso",
+        "I can code in Java."
+      ],
+      [
+        "should",
+        "consejo",
+        "You should sleep more."
+      ],
+      [
+        "must",
+        "obligación fuerte, regla",
+        "You must wear a badge."
+      ],
+      [
+        "have to",
+        "obligación, necesidad",
+        "She has to work late."
+      ],
+      [
+        "mustn't",
+        "prohibición",
+        "You mustn't park here."
+      ],
+      [
+        "don't have to",
+        "no es necesario",
+        "We don't have to go."
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "en": "I {{can}} speak three languages.",
+      "es": "Puedo hablar tres idiomas."
+    },
+    {
+      "en": "You {{should}} drink more water.",
+      "es": "Deberías tomar más agua."
+    },
+    {
+      "en": "Visitors {{must}} sign in at reception.",
+      "es": "Los visitantes deben registrarse en la recepción."
+    },
+    {
+      "en": "She {{has to}} work on Saturday.",
+      "es": "Ella tiene que trabajar el sábado."
+    },
+    {
+      "en": "You {{don't have to}} bring anything.",
+      "es": "No tienes que traer nada."
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "promptEn": "She ___ swim very well.",
+      "options": [
+        "can",
+        "cans",
+        "can to",
+        "is can"
+      ],
+      "answer": "can",
+      "explanationEs": "Can no cambia con el sujeto y va sin to."
+    },
+    {
+      "type": "choice",
+      "promptEn": "You look tired. You ___ go to bed early.",
+      "options": [
+        "must to",
+        "should",
+        "should to",
+        "shoulds"
+      ],
+      "answer": "should",
+      "explanationEs": "Para dar un consejo se usa should + verbo base, sin to."
+    },
+    {
+      "type": "choice",
+      "promptEn": "My brother ___ work on Saturdays.",
+      "options": [
+        "must to",
+        "haves to",
+        "has to",
+        "have to"
+      ],
+      "answer": "has to",
+      "explanationEs": "Con he o she, have to cambia a has to."
+    },
+    {
+      "type": "choice",
+      "promptEn": "___ I use your charger, please?",
+      "options": [
+        "Does",
+        "Am",
+        "Has",
+        "Can"
+      ],
+      "answer": "Can",
+      "explanationEs": "Para pedir permiso se usa can."
+    },
+    {
+      "type": "choice",
+      "promptEn": "I ___ come to the party, sorry. I have to work.",
+      "options": [
+        "can't",
+        "don't can",
+        "can't to",
+        "not can"
+      ],
+      "answer": "can't",
+      "explanationEs": "La negación de can es can't, seguida del verbo base."
+    },
+    {
+      "type": "choice",
+      "promptEn": "You ___ smoke in the hospital. It's forbidden.",
+      "options": [
+        "should",
+        "mustn't",
+        "don't have to",
+        "can"
+      ],
+      "answer": "mustn't",
+      "explanationEs": "Algo prohibido se expresa con mustn't."
+    },
+    {
+      "type": "choice",
+      "promptEn": "Tomorrow is a holiday, so we ___ go to the office.",
+      "options": [
+        "must",
+        "has to",
+        "don't have to",
+        "mustn't"
+      ],
+      "answer": "don't have to",
+      "explanationEs": "No es necesario ir, pero no está prohibido: don't have to."
+    },
+    {
+      "type": "choice",
+      "promptEn": "Does he ___ wear a uniform at work?",
+      "options": [
+        "has to",
+        "must",
+        "should",
+        "have to"
+      ],
+      "answer": "have to",
+      "explanationEs": "Después de does va la forma base: have to. Must y should no van con does."
+    },
+    {
+      "type": "order",
+      "words": [
+        "doctor",
+        "see",
+        "you",
+        "a",
+        "should"
+      ],
+      "answer": "you should see a doctor",
+      "promptEs": "Ordena: Deberías ver a un médico."
+    },
+    {
+      "type": "order",
+      "words": [
+        "leave",
+        "have",
+        "early",
+        "I",
+        "to"
+      ],
+      "answer": "I have to leave early",
+      "promptEs": "Ordena: Tengo que salir temprano."
+    }
+  ]
+}

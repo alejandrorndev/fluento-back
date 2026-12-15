@@ -6,11 +6,20 @@ import { MY_WORDS_TOPIC } from '../content/my-words.rules.js';
 import { Topic } from '../content/topic.entity.js';
 import { Word } from '../content/word.entity.js';
 import { ensureUserStats } from '../gamification/user-stats.seed.js';
+import { GrammarLesson } from '../grammar/grammar-lesson.entity.js';
+import type { SeedGrammarLesson } from '../grammar/grammar.types.js';
+import { upsertGrammar } from '../grammar/seed/grammar-seeder.js';
+import { validateGrammarContent } from '../grammar/seed/grammar-validation.js';
 import { ensureDefaultUser } from '../users/default-user.js';
 
 export interface SeedOptions {
   /** Carpeta con un `<slug>.json` por tema. */
   contentDir: string;
+  /**
+   * Carpeta con las lecciones de gramática (`NN-slug.json`). Sin ella no se
+   * carga gramática.
+   */
+  grammarDir?: string;
   /** Id del usuario fijo (`DEFAULT_USER_ID`). */
   defaultUserId: string;
 }
@@ -26,27 +35,36 @@ export interface SeedSummary {
    */
   topicsInDatabase: number;
   wordsInDatabase: number;
+  /** Lecciones de gramática en los archivos (0 sin `grammarDir`). */
+  grammarLessonsInFiles: number;
+  /** Lecciones de gramática en la base después del seed. */
+  grammarLessonsInDatabase: number;
   userCreated: boolean;
   /** Se creó la fila de `user_stats` del usuario fijo. */
   statsCreated: boolean;
 }
 
 /**
- * Carga el contenido de `contentDir` y lo escribe en la base. Valida todos
+ * Carga el contenido de `contentDir` (y la gramática de `grammarDir`, si se
+ * da) y lo escribe en la base. Valida todos
  * los archivos antes de escribir; la escritura va en una sola transacción.
  * Es idempotente.
  */
 export async function runSeed(
   dataSource: DataSource,
-  { contentDir, defaultUserId }: SeedOptions,
+  { contentDir, grammarDir, defaultUserId }: SeedOptions,
 ): Promise<SeedSummary> {
   const files = await loadContentFiles(contentDir);
   const topics = validateContent(files);
+  const lessons: SeedGrammarLesson[] = grammarDir
+    ? validateGrammarContent(await loadContentFiles(grammarDir))
+    : [];
 
   return dataSource.transaction(async (manager) => {
     const userCreated = await ensureDefaultUser(manager, defaultUserId);
     const statsCreated = await ensureUserStats(manager, defaultUserId);
     await upsertContent(manager, topics);
+    await upsertGrammar(manager, lessons);
     return {
       files: files.length,
       topicsInFiles: topics.length,
@@ -55,6 +73,8 @@ export async function runSeed(
         slug: Not(MY_WORDS_TOPIC.slug),
       }),
       wordsInDatabase: await manager.countBy(Word, { source: 'seed' }),
+      grammarLessonsInFiles: lessons.length,
+      grammarLessonsInDatabase: await manager.count(GrammarLesson),
       userCreated,
       statsCreated,
     };

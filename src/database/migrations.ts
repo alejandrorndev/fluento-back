@@ -4,6 +4,7 @@ import { UserStats1796922577635 } from '../migrations/1796922577635-UserStats.js
 import { UserLevelChoice1796924795045 } from '../migrations/1796924795045-UserLevelChoice.js';
 import { SurvivalRuns1796930000000 } from '../migrations/1796930000000-SurvivalRuns.js';
 import { MyWords1796940000000 } from '../migrations/1796940000000-MyWords.js';
+import { Grammar1796950000000 } from '../migrations/1796950000000-Grammar.js';
 
 /**
  * Migraciones de la app, en orden. Se listan por clase, igual que las
@@ -19,4 +20,5 @@ export const MIGRATIONS = [
   UserLevelChoice1796924795045,
   SurvivalRuns1796930000000,
   MyWords1796940000000,
+  Grammar1796950000000,
 ];

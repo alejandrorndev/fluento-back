@@ -36,13 +36,16 @@ export interface ContentIssue {
   file: string;
   /** `term` de la palabra, o `#n` (desde 1) si la palabra no tiene `term`. */
   word?: string;
+  /** Ejercicio de una lección de gramática, `#n` (desde 1). */
+  exercise?: string;
   field: string;
   message: string;
 }
 
 export function formatIssue(issue: ContentIssue): string {
   const word = issue.word ? `, palabra ${issue.word}` : '';
-  return `${issue.file}${word}, campo ${issue.field}: ${issue.message}`;
+  const exercise = issue.exercise ? `, ejercicio ${issue.exercise}` : '';
+  return `${issue.file}${word}${exercise}, campo ${issue.field}: ${issue.message}`;
 }
 
 /** El contenido no es válido; `issues` trae todos los problemas encontrados. */
