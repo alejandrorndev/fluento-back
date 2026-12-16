@@ -20,6 +20,9 @@ services:
         value: '24'
       - key: NODE_ENV
         value: production
+      # Plan Free = 512 MB: el recolector de basura actúa antes de que Render mate el proceso.
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=400
       # Aplica las migraciones pendientes al arrancar.
       - key: DB_MIGRATIONS_RUN
         value: 'true'
