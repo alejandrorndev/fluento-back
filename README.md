@@ -402,6 +402,16 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) corre el
 
 En local, el paso 3 es `pnpm migration:check` con `DATABASE_URL` apuntando a una base migrada.
 
+### Despliegue desde GitHub (Deploy Hook)
+
+En un push a `main`, si el job `ci` pasa, el job `deploy` llama al **Deploy Hook** de Render (secret `RENDER_DEPLOY_HOOK` del repo) y Render despliega ese commit. Así el despliegue no depende de la conexión GitHub ↔ Render. Configuración, una sola vez:
+
+1. Render → servicio → **Settings → Deploy Hook**: copiar la URL (es secreta: quien la tenga puede desplegar).
+2. GitHub → repo → **Settings → Secrets and variables → Actions → New repository secret**: `RENDER_DEPLOY_HOOK` = esa URL.
+3. Render → **Settings → Build & Deploy → Auto-Deploy: Off**, para no desplegar dos veces.
+
+Sin el secret, el job `deploy` avisa y termina sin error. Si la URL se filtra, en Render se regenera (**Regenerate Hook**) y se actualiza el secret.
+
 ### Antes de cada push (hook local)
 
 `pnpm install` activa el hook versionado `.githooks/pre-push` (`git config core.hooksPath .githooks`). Antes de cada `git push` corre lint y las pruebas unitarias (en el front también el formato; en el back también el build) y cancela el push si algo falla. Para una emergencia: `git push --no-verify`; el CI lo revisa igual en GitHub.
