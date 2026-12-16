@@ -35,7 +35,9 @@ import {
   gradeAnswer,
   gradeAttempt,
   isPassed,
+  lacksTranslations,
   lessonStatuses,
+  withLessonTranslations,
 } from './grammar.rules.js';
 import type { AttemptExercise } from './grammar.types.js';
 import { UserGrammarLesson } from './user-grammar-lesson.entity.js';
@@ -99,7 +101,7 @@ export class GrammarService {
     const { lesson } = await this.unlockedLesson(manager, user.id, slug);
     const open = await this.findOpenAttempt(manager, user.id, lesson.id);
     if (open) {
-      return { attempt: toAttemptDto(open, lesson.slug), created: false };
+      return { attempt: toAttemptDto(open, lesson), created: false };
     }
 
     const exercises = buildAttemptExercises(
@@ -121,7 +123,7 @@ export class GrammarService {
           submittedAt: null,
         }),
       );
-      return { attempt: toAttemptDto(attempt, lesson.slug), created: true };
+      return { attempt: toAttemptDto(attempt, lesson), created: true };
     } catch (error) {
       // Otra petición lo creó al mismo tiempo: se devuelve ese.
       if (isUniqueViolation(error, OPEN_ATTEMPT_INDEX)) {
@@ -132,7 +134,7 @@ export class GrammarService {
         );
         if (existing) {
           return {
-            attempt: toAttemptDto(existing, lesson.slug),
+            attempt: toAttemptDto(existing, lesson),
             created: false,
           };
         }
@@ -150,7 +152,9 @@ export class GrammarService {
     if (!attempt) {
       throw GrammarErrors.attemptNotFound();
     }
-    return toAttemptDto(attempt, attempt.lesson.slug);
+    // Solo lectura: la traducción que falte se completa en la respuesta, sin
+    // guardarla (se guarda al responder o terminar).
+    return toAttemptDto(attempt, attempt.lesson);
   }
 
   /**
@@ -165,6 +169,7 @@ export class GrammarService {
   ): Promise<GrammarAnswerResultDto> {
     return this.dataSource.transaction(async (manager) => {
       const attempt = await this.lockOpenAttempt(manager, user.id, attemptId);
+      await this.fillLessonTranslations(manager, attempt);
       const index = attempt.exercises.findIndex(
         (exercise) => exercise.exerciseId === answer.exerciseId,
       );
@@ -217,6 +222,7 @@ export class GrammarService {
   ): Promise<GrammarAttemptResultDto> {
     return this.dataSource.transaction(async (manager) => {
       const attempt = await this.lockOpenAttempt(manager, user.id, attemptId);
+      await this.fillLessonTranslations(manager, attempt);
 
       // Ejercicios sin respuesta guardada: se corrigen con las del cuerpo.
       // Las del cuerpo para ejercicios ya respondidos se ignoran.
@@ -404,6 +410,26 @@ export class GrammarService {
     return attempt;
   }
 
+  /**
+   * Intento antiguo (algún `choice` sin `translationEs`): la toma de la
+   * lección (`withLessonTranslations`) para que el resultado la muestre y
+   * quede guardada con el intento. Solo entonces consulta la lección.
+   */
+  private async fillLessonTranslations(
+    manager: EntityManager,
+    attempt: GrammarAttempt,
+  ): Promise<void> {
+    if (!lacksTranslations(attempt.exercises)) return;
+    const lesson = await manager.findOne(GrammarLesson, {
+      select: { id: true, exercises: true },
+      where: { id: attempt.lessonId },
+    });
+    attempt.exercises = withLessonTranslations(
+      attempt.exercises,
+      lesson?.exercises ?? [],
+    );
+  }
+
   /** Progreso del usuario en la lección, creado si falta y bloqueado. */
   private async lockProgress(
     manager: EntityManager,
@@ -457,18 +483,22 @@ function toSummaryDto({
   };
 }
 
-/** El intento para el cliente: ejercicios sin respuesta y lo ya respondido. */
+/**
+ * El intento para el cliente: ejercicios sin respuesta y lo ya respondido.
+ * Los resultados de un intento antiguo toman `translationEs` de la lección.
+ */
 function toAttemptDto(
   attempt: GrammarAttempt,
-  lessonSlug: string,
+  lesson: Pick<GrammarLesson, 'slug' | 'exercises'>,
 ): GrammarAttemptDto {
+  const exercises = withLessonTranslations(attempt.exercises, lesson.exercises);
   return {
     id: attempt.id,
-    lessonSlug,
+    lessonSlug: lesson.slug,
     total: attempt.total,
     status: attempt.status,
-    exercises: attempt.exercises.map(toExerciseDto),
-    results: attempt.exercises
+    exercises: exercises.map(toExerciseDto),
+    results: exercises
       .filter((exercise) => exercise.outcome !== null)
       .map(toResultDto),
     attemptPoints: attempt.pointsAwarded,
@@ -505,5 +535,8 @@ function toResultDto(exercise: AttemptExercise): GrammarExerciseResultDto {
     answerGiven: outcome.answerGiven,
     correctAnswer: exercise.answer,
     explanationEs: exercise.explanationEs,
+    // Ya rellenada desde la lección (withLessonTranslations) si faltaba.
+    translationEs:
+      exercise.type === 'choice' ? (exercise.translationEs ?? null) : null,
   };
 }

@@ -82,6 +82,7 @@
         "more fast"
       ],
       "answer": "faster",
+      "translationEs": "Mi carro es más rápido que el tuyo.",
       "explanationEs": "Fast es corto: el comparativo es faster."
     },
     {
@@ -94,6 +95,7 @@
         "tallest"
       ],
       "answer": "taller",
+      "translationEs": "Juan es más alto que su hermano.",
       "explanationEs": "Tall es corto: el comparativo es taller."
     },
     {
@@ -106,6 +108,7 @@
         "expensiver"
       ],
       "answer": "more expensive",
+      "translationEs": "Este hotel es más caro que el otro.",
       "explanationEs": "Expensive es largo: se usa more expensive."
     },
     {
@@ -118,6 +121,7 @@
         "easier"
       ],
       "answer": "easier",
+      "translationEs": "Esta tarea es más fácil de lo que pensaba.",
       "explanationEs": "Easy termina en -y: cambia a easier. Nunca more + -er."
     },
     {
@@ -130,6 +134,7 @@
         "best"
       ],
       "answer": "better",
+      "translationEs": "Mi inglés es mejor que el año pasado.",
       "explanationEs": "Good es irregular: su comparativo es better."
     },
     {
@@ -142,6 +147,7 @@
         "the higher"
       ],
       "answer": "the highest",
+      "translationEs": "El monte Everest es la montaña más alta del mundo.",
       "explanationEs": "Es el máximo del grupo: superlativo con the, the highest."
     },
     {
@@ -154,6 +160,7 @@
         "more"
       ],
       "answer": "the most",
+      "translationEs": "Esta es la reunión más importante de la semana.",
       "explanationEs": "Important es largo: el superlativo es the most important."
     },
     {
@@ -166,6 +173,7 @@
         "the worst"
       ],
       "answer": "the worst",
+      "translationEs": "Esa fue la peor película que he visto en mi vida.",
       "explanationEs": "Bad es irregular: su superlativo es the worst."
     },
     {

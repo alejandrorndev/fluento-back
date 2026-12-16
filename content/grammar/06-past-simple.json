@@ -82,6 +82,7 @@
         "visiting"
       ],
       "answer": "visited",
+      "translationEs": "Ayer visité a mi abuela.",
       "explanationEs": "Visit es regular: en pasado agrega -ed."
     },
     {
@@ -94,6 +95,7 @@
         "go"
       ],
       "answer": "went",
+      "translationEs": "Fuimos a la playa el fin de semana pasado.",
       "explanationEs": "Go es irregular: su pasado es went."
     },
     {
@@ -106,6 +108,7 @@
         "buyed"
       ],
       "answer": "bought",
+      "translationEs": "Ella compró un portátil nuevo el mes pasado.",
       "explanationEs": "Buy es irregular: su pasado es bought."
     },
     {
@@ -118,6 +121,7 @@
         "were"
       ],
       "answer": "were",
+      "translationEs": "Ellos estuvieron en casa anoche.",
       "explanationEs": "Con they el pasado de to be es were."
     },
     {
@@ -130,6 +134,7 @@
         "sees"
       ],
       "answer": "see",
+      "translationEs": "No vi el correo.",
       "explanationEs": "Después de didn't el verbo va en forma base."
     },
     {
@@ -142,6 +147,7 @@
         "Were"
       ],
       "answer": "Did",
+      "translationEs": "¿Terminaste las pruebas ayer?",
       "explanationEs": "Las preguntas en pasado con verbos normales usan did."
     },
     {
@@ -154,6 +160,7 @@
         "fix"
       ],
       "answer": "fixed",
+      "translationEs": "Él corrigió el bug hace dos días.",
       "explanationEs": "Ago marca un momento terminado del pasado: pasado simple."
     },
     {
@@ -166,6 +173,7 @@
         "was"
       ],
       "answer": "was",
+      "translationEs": "La reunión de ayer fue muy larga.",
       "explanationEs": "The meeting equivale a it: el pasado de to be es was."
     },
     {

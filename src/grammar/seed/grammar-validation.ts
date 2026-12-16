@@ -62,7 +62,8 @@ export function grammarFileName(order: number, slug: string): string {
  * resumen y nivel; 2–4 párrafos de explicación de ≤ 60 palabras; tabla
  * opcional con filas del largo de los encabezados; 4–6 ejemplos con
  * exactamente un `{{…}}`; 10 ejercicios: 7–8 `choice` (un solo `___`, 4
- * opciones distintas con la respuesta incluida, explicación) y 2–3 `order`
+ * opciones distintas con la respuesta incluida, explicación y traducción de
+ * la frase) y 2–3 `order`
  * (3–8 palabras; `answer` y cada `alsoAccepted` usan las mismas palabras, sin
  * contar mayúsculas ni la puntuación final, y no se repiten).
  */
@@ -309,6 +310,7 @@ function validateChoice(
     problem('promptEn', `debe tener exactamente un ${BLANK}`);
   }
   if (!isFilled(raw.explanationEs)) problem('explanationEs', 'es obligatorio');
+  if (!isFilled(raw.translationEs)) problem('translationEs', 'es obligatorio');
   if (!isFilledList(raw.options) || raw.options.length !== count) {
     problem('options', `debe ser una lista de ${count} textos no vacíos`);
   } else {
@@ -329,6 +331,7 @@ function validateChoice(
     options: (raw.options as string[]).map((option) => option.trim()),
     answer: (raw.answer as string).trim(),
     explanationEs: (raw.explanationEs as string).trim(),
+    translationEs: (raw.translationEs as string).trim(),
   };
 }
 

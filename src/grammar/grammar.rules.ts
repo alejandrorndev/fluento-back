@@ -77,6 +77,7 @@ export function buildAttemptExercises(
         })),
         answer: exercise.answer,
         explanationEs: exercise.explanationEs,
+        translationEs: exercise.translationEs,
         outcome: null,
       };
     }
@@ -99,6 +100,47 @@ export function buildAttemptExercises(
       alsoAccepted: [...exercise.alsoAccepted],
       explanationEs: exercise.explanationEs,
       outcome: null,
+    };
+  });
+}
+
+/** Algún `choice` del intento no trae `translationEs` (intento antiguo). */
+export function lacksTranslations(
+  exercises: readonly AttemptExercise[],
+): boolean {
+  return exercises.some(
+    (exercise) => exercise.type === 'choice' && exercise.translationEs == null,
+  );
+}
+
+/**
+ * Rellena `translationEs` de los `choice` que no la traen (intentos creados
+ * antes del campo) con la del ejercicio de la lección de igual `promptEn` y
+ * `answer`; si no hay ninguno así (la lección cambió), queda null. No pisa
+ * una traducción ya guardada ni toca los `order`. Devuelve un arreglo nuevo.
+ */
+export function withLessonTranslations(
+  attemptExercises: readonly AttemptExercise[],
+  lessonExercises: readonly GrammarExerciseContent[],
+): AttemptExercise[] {
+  if (!lacksTranslations(attemptExercises)) return [...attemptExercises];
+  const byKey = new Map<string, string>();
+  for (const exercise of lessonExercises) {
+    if (exercise.type === 'choice') {
+      byKey.set(
+        JSON.stringify([exercise.promptEn, exercise.answer]),
+        exercise.translationEs,
+      );
+    }
+  }
+  return attemptExercises.map((exercise): AttemptExercise => {
+    if (exercise.type !== 'choice' || exercise.translationEs != null) {
+      return exercise;
+    }
+    return {
+      ...exercise,
+      translationEs:
+        byKey.get(JSON.stringify([exercise.promptEn, exercise.answer])) ?? null,
     };
   });
 }

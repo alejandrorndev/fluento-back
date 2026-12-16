@@ -72,6 +72,7 @@
         "few"
       ],
       "answer": "a",
+      "translationEs": "Necesito un portátil nuevo para el trabajo.",
       "explanationEs": "Laptop es contable, singular y no específico; new empieza con sonido consonante: a."
     },
     {
@@ -84,6 +85,7 @@
         "much"
       ],
       "answer": "an",
+      "translationEs": "Mi hermano es ingeniero.",
       "explanationEs": "Engineer empieza con sonido vocal y las profesiones llevan artículo: an."
     },
     {
@@ -96,6 +98,7 @@
         "a"
       ],
       "answer": "an",
+      "translationEs": "Ella se come una manzana todos los días.",
       "explanationEs": "Apple empieza con sonido vocal: an apple."
     },
     {
@@ -108,6 +111,7 @@
         "The"
       ],
       "answer": "The",
+      "translationEs": "El sol está muy fuerte hoy.",
       "explanationEs": "El sol es único, por eso va the."
     },
     {
@@ -120,6 +124,7 @@
         "few"
       ],
       "answer": "an",
+      "translationEs": "Esperamos una hora en el banco.",
       "explanationEs": "En hour la h no suena; empieza con sonido vocal: an hour."
     },
     {
@@ -132,6 +137,7 @@
         "much"
       ],
       "answer": "a",
+      "translationEs": "Ella estudia en una universidad de Bogotá.",
       "explanationEs": "University suena \"yu\", un sonido consonante: a university."
     },
     {
@@ -144,6 +150,7 @@
         "A"
       ],
       "answer": "The",
+      "translationEs": "Compré un libro y un bolígrafo. El libro es sobre Python.",
       "explanationEs": "El libro ya se mencionó, así que ahora es específico: the."
     },
     {
@@ -156,6 +163,7 @@
         "dogs"
       ],
       "answer": "dogs",
+      "translationEs": "En general, los perros son animales muy leales.",
       "explanationEs": "Para hablar en general en plural no se usa artículo: dogs."
     },
     {

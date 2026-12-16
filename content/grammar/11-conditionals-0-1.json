@@ -65,6 +65,7 @@
         "melting"
       ],
       "answer": "melts",
+      "translationEs": "Si calientas hielo, se derrite.",
       "explanationEs": "Verdad general: condicional cero con presente simple, it melts."
     },
     {
@@ -77,6 +78,7 @@
         "gets"
       ],
       "answer": "get",
+      "translationEs": "Si mezclas rojo y blanco, obtienes rosado.",
       "explanationEs": "Resultado que siempre pasa: presente simple, you get."
     },
     {
@@ -89,6 +91,7 @@
         "go"
       ],
       "answer": "goes",
+      "translationEs": "Si el servidor se cae, los usuarios no pueden iniciar sesión.",
       "explanationEs": "The server equivale a it: goes, en presente simple."
     },
     {
@@ -101,6 +104,7 @@
         "rains"
       ],
       "answer": "rains",
+      "translationEs": "Si llueve mañana, nos quedaremos en casa.",
       "explanationEs": "Después de if va presente simple, aunque se hable del futuro."
     },
     {
@@ -113,6 +117,7 @@
         "passing"
       ],
       "answer": "will pass",
+      "translationEs": "Si estudias mucho, pasarás el examen.",
       "explanationEs": "Resultado futuro probable: will + verbo base."
     },
     {
@@ -125,6 +130,7 @@
         "calling"
       ],
       "answer": "will call",
+      "translationEs": "Si tengo tiempo, te llamaré más tarde.",
       "explanationEs": "Primer condicional: will + verbo base en el resultado."
     },
     {
@@ -137,6 +143,7 @@
         "send to"
       ],
       "answer": "will send",
+      "translationEs": "Te enviaré un mensaje si necesito ayuda.",
       "explanationEs": "El resultado va con will + verbo base, aunque if vaya en medio."
     },
     {
@@ -149,6 +156,7 @@
         "don't leave"
       ],
       "answer": "don't leave",
+      "translationEs": "Perderemos el vuelo si no salimos ahora.",
       "explanationEs": "En la parte con if va presente simple, nunca will: don't leave."
     },
     {

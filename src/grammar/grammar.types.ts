@@ -20,6 +20,8 @@ export interface GrammarChoiceContent {
   options: string[];
   answer: string;
   explanationEs: string;
+  /** Traducción al español de la frase completa (con el hueco resuelto). */
+  translationEs: string;
 }
 
 /** Ordenar palabras para armar la frase. */
@@ -71,6 +73,13 @@ export interface AttemptChoiceExercise {
   options: { optionId: string; text: string }[];
   answer: string;
   explanationEs: string;
+  /**
+   * Traducción al español de la frase completa. Los intentos creados antes
+   * de que existiera no la traen en su JSON: se toma de la lección
+   * (`withLessonTranslations`, por `promptEn` + `answer`) y, si la lección
+   * cambió esa frase, queda null.
+   */
+  translationEs: string | null;
   /** null hasta que se responde el ejercicio. */
   outcome: GrammarExerciseOutcome | null;
 }

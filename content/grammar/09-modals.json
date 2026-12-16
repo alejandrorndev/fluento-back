@@ -82,6 +82,7 @@
         "is can"
       ],
       "answer": "can",
+      "translationEs": "Ella sabe nadar muy bien.",
       "explanationEs": "Can no cambia con el sujeto y va sin to."
     },
     {
@@ -94,6 +95,7 @@
         "shoulds"
       ],
       "answer": "should",
+      "translationEs": "Te ves cansado. Deberías acostarte temprano.",
       "explanationEs": "Para dar un consejo se usa should + verbo base, sin to."
     },
     {
@@ -106,6 +108,7 @@
         "have to"
       ],
       "answer": "has to",
+      "translationEs": "Mi hermano tiene que trabajar los sábados.",
       "explanationEs": "Con he o she, have to cambia a has to."
     },
     {
@@ -118,6 +121,7 @@
         "Can"
       ],
       "answer": "Can",
+      "translationEs": "¿Puedo usar tu cargador, por favor?",
       "explanationEs": "Para pedir permiso se usa can."
     },
     {
@@ -130,6 +134,7 @@
         "not can"
       ],
       "answer": "can't",
+      "translationEs": "No puedo ir a la fiesta, lo siento. Tengo que trabajar.",
       "explanationEs": "La negación de can es can't, seguida del verbo base."
     },
     {
@@ -142,6 +147,7 @@
         "can"
       ],
       "answer": "mustn't",
+      "translationEs": "No debes fumar en el hospital. Está prohibido.",
       "explanationEs": "Algo prohibido se expresa con mustn't."
     },
     {
@@ -154,6 +160,7 @@
         "mustn't"
       ],
       "answer": "don't have to",
+      "translationEs": "Mañana es festivo, así que no tenemos que ir a la oficina.",
       "explanationEs": "No es necesario ir, pero no está prohibido: don't have to."
     },
     {
@@ -166,6 +173,7 @@
         "have to"
       ],
       "answer": "have to",
+      "translationEs": "¿Él tiene que usar uniforme en el trabajo?",
       "explanationEs": "Después de does va la forma base: have to. Must y should no van con does."
     },
     {

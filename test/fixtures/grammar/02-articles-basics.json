@@ -37,7 +37,8 @@
         "some"
       ],
       "answer": "an",
-      "explanationEs": "Aquí va an."
+      "explanationEs": "Aquí va an.",
+      "translationEs": "Ella es una ingeniera cerca de casa."
     },
     {
       "type": "choice",
@@ -49,7 +50,8 @@
         "some"
       ],
       "answer": "an",
-      "explanationEs": "Aquí va an."
+      "explanationEs": "Aquí va an.",
+      "translationEs": "Ella es una ingeniera en el trabajo."
     },
     {
       "type": "choice",
@@ -61,7 +63,8 @@
         "some"
       ],
       "answer": "an",
-      "explanationEs": "Aquí va an."
+      "explanationEs": "Aquí va an.",
+      "translationEs": "Ella es una ingeniera cerca de la escuela."
     },
     {
       "type": "choice",
@@ -73,7 +76,8 @@
         "some"
       ],
       "answer": "an",
-      "explanationEs": "Aquí va an."
+      "explanationEs": "Aquí va an.",
+      "translationEs": "Ella es una ingeniera en la oficina."
     },
     {
       "type": "order",
@@ -96,7 +100,8 @@
         "some"
       ],
       "answer": "an",
-      "explanationEs": "Aquí va an."
+      "explanationEs": "Aquí va an.",
+      "translationEs": "Ella es una ingeniera cerca del parque."
     },
     {
       "type": "choice",
@@ -108,7 +113,8 @@
         "some"
       ],
       "answer": "an",
-      "explanationEs": "Aquí va an."
+      "explanationEs": "Aquí va an.",
+      "translationEs": "Ella es una ingeniera en el gimnasio."
     },
     {
       "type": "choice",
@@ -120,7 +126,8 @@
         "some"
       ],
       "answer": "an",
-      "explanationEs": "Aquí va an."
+      "explanationEs": "Aquí va an.",
+      "translationEs": "Ella es una ingeniera cerca del banco."
     },
     {
       "type": "choice",
@@ -132,7 +139,8 @@
         "some"
       ],
       "answer": "an",
-      "explanationEs": "Aquí va an."
+      "explanationEs": "Aquí va an.",
+      "translationEs": "Ella es una ingeniera en la tienda."
     },
     {
       "type": "order",

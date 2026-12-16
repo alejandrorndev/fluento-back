@@ -67,6 +67,7 @@
         "be"
       ],
       "answer": "is",
+      "translationEs": "¡Mira! Está lloviendo.",
       "explanationEs": "It va con is: it is raining."
     },
     {
@@ -79,6 +80,7 @@
         "are"
       ],
       "answer": "am",
+      "translationEs": "Estoy cocinando la cena en este momento.",
       "explanationEs": "Con I se usa am más el verbo con -ing."
     },
     {
@@ -91,6 +93,7 @@
         "watch"
       ],
       "answer": "watching",
+      "translationEs": "Ellos están viendo una película en este momento.",
       "explanationEs": "Después de are va el verbo con -ing."
     },
     {
@@ -103,6 +106,7 @@
         "running"
       ],
       "answer": "running",
+      "translationEs": "Él está corriendo en el parque ahora mismo.",
       "explanationEs": "Run duplica la n: running."
     },
     {
@@ -115,6 +119,7 @@
         "does"
       ],
       "answer": "are",
+      "translationEs": "Los desarrolladores no están trabajando hoy; es festivo.",
       "explanationEs": "The developers equivale a they: are not working."
     },
     {
@@ -127,6 +132,7 @@
         "Is"
       ],
       "answer": "Are",
+      "translationEs": "¿Me estás escuchando?",
       "explanationEs": "La pregunta del presente continuo empieza con am, is o are; con you va are."
     },
     {
@@ -139,6 +145,7 @@
         "gives"
       ],
       "answer": "is giving",
+      "translationEs": "Ahora mismo, Ana le está dando una presentación al cliente.",
       "explanationEs": "Right now indica que pasa en este momento: is giving."
     },
     {
@@ -151,6 +158,7 @@
         "know"
       ],
       "answer": "know",
+      "translationEs": "Sé lo que quieres decir.",
       "explanationEs": "Know es un verbo de estado: no se usa en continuo."
     },
     {

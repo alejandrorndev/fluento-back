@@ -67,6 +67,7 @@
         "calls"
       ],
       "answer": "call",
+      "translationEs": "Te llamaré mañana.",
       "explanationEs": "Después de will va el verbo base, sin to."
     },
     {
@@ -79,6 +80,7 @@
         "buying"
       ],
       "answer": "to buy",
+      "translationEs": "Ella va a comprar un carro nuevo el próximo mes.",
       "explanationEs": "La estructura es going to + verbo base."
     },
     {
@@ -91,6 +93,7 @@
         "go"
       ],
       "answer": "going",
+      "translationEs": "Ellos se van a mudar a Medellín en junio.",
       "explanationEs": "Plan decidido: are going to move."
     },
     {
@@ -103,6 +106,7 @@
         "Are"
       ],
       "answer": "Are",
+      "translationEs": "¿Vas a viajar estas vacaciones de mitad de año?",
       "explanationEs": "Con going to la pregunta empieza con am, is o are; con you va are."
     },
     {
@@ -115,6 +119,7 @@
         "willn't"
       ],
       "answer": "won't",
+      "translationEs": "No llegaremos tarde, te lo prometo.",
       "explanationEs": "Es una promesa con will; su negación es won't."
     },
     {
@@ -127,6 +132,7 @@
         "going to"
       ],
       "answer": "is going to",
+      "translationEs": "¡Mira esas nubes negras! Va a llover.",
       "explanationEs": "Hay evidencia clara ahora: is going to rain."
     },
     {
@@ -139,6 +145,7 @@
         "am going"
       ],
       "answer": "will",
+      "translationEs": "Está sonando el teléfono. ¡Yo contesto!",
       "explanationEs": "Es una decisión del momento: will."
     },
     {
@@ -151,6 +158,7 @@
         "will"
       ],
       "answer": "will",
+      "translationEs": "Creo que mañana hará sol.",
       "explanationEs": "Con I think se da una opinión sobre el futuro: will be."
     },
     {

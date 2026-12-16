@@ -71,6 +71,7 @@
         "be"
       ],
       "answer": "am",
+      "translationEs": "Soy tester de software.",
       "explanationEs": "Con I siempre se usa am."
     },
     {
@@ -83,6 +84,7 @@
         "are"
       ],
       "answer": "is",
+      "translationEs": "Mi hermana es enfermera en Medellín.",
       "explanationEs": "My sister equivale a she, así que va is."
     },
     {
@@ -95,6 +97,7 @@
         "is"
       ],
       "answer": "are",
+      "translationEs": "Juan y Ana son mis compañeros de trabajo.",
       "explanationEs": "Dos personas equivalen a they, así que va are."
     },
     {
@@ -107,6 +110,7 @@
         "is"
       ],
       "answer": "is",
+      "translationEs": "El café está muy caliente.",
       "explanationEs": "The coffee equivale a it, así que va is."
     },
     {
@@ -119,6 +123,7 @@
         "are"
       ],
       "answer": "is",
+      "translationEs": "Él tiene 30 años.",
       "explanationEs": "La edad se dice con to be: he is 30 years old, no he has."
     },
     {
@@ -131,6 +136,7 @@
         "am"
       ],
       "answer": "are",
+      "translationEs": "Todavía no estamos listos para la demo.",
       "explanationEs": "Con we se usa are, también en negativo."
     },
     {
@@ -143,6 +149,7 @@
         "Are"
       ],
       "answer": "Is",
+      "translationEs": "¿La reunión es a las 3 p. m.?",
       "explanationEs": "En la pregunta el verbo va primero; the meeting equivale a it: Is."
     },
     {
@@ -155,6 +162,7 @@
         "aren't"
       ],
       "answer": "aren't",
+      "translationEs": "Mis papás no están en casa en este momento.",
       "explanationEs": "My parents equivale a they: la negación de are es aren't."
     },
     {
