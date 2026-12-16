@@ -85,8 +85,8 @@ jobs:
 
       # Aplica todas las migraciones (src/database/migrations.ts) a una base
       # vacía y compara el resultado con las entidades (lo que haría
-      # `typeorm migration:generate --check`, salvo las diferencias conocidas
-      # que lista el script): falla si hay cambios de esquema sin migración.
+      # `typeorm migration:generate --check`, sin ignorar diferencias): falla
+      # si hay cambios de esquema sin migración.
       - name: Esquema sin migraciones pendientes
         env:
           DATABASE_URL: ${{ env.PG_BASE_URL }}/fluento_schema
@@ -121,6 +121,11 @@ jobs:
           # Host localhost: en producción no se exige sslmode.
           DATABASE_URL: ${{ env.PG_BASE_URL }}/fluento_boot
           PORT: '3000'
+          # En producción el correo debe ir por Brevo; al arrancar no se envía
+          # nada, así que basta una clave ficticia.
+          MAIL_PROVIDER: brevo
+          BREVO_API_KEY: ci-dummy
+          MAIL_FROM_EMAIL: ci@example.com
         run: |
           pnpm start > server.log 2>&1 &
           server_pid=$!

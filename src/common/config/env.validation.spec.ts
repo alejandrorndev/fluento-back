@@ -13,6 +13,9 @@ const productionEnv = {
     'postgres://fluento:s3cr3t-pass@ep-x.us-east-2.aws.neon.tech/fluento?sslmode=verify-full',
   CORS_ORIGIN: 'https://fluento-front-app.vercel.app',
   TRUST_PROXY_HOPS: '2',
+  MAIL_PROVIDER: 'brevo',
+  BREVO_API_KEY: 'xkeysib-s3cr3t-key',
+  MAIL_FROM_EMAIL: 'hola@fluento.app',
 };
 
 /** Valida como lo hace `ConfigModule` (todos los errores juntos). */
@@ -33,6 +36,8 @@ describe('envValidationSchema', () => {
       PORT: 3000,
       DB_MIGRATIONS_RUN: false,
       AUTH_RATE_LIMIT_ENABLED: true,
+      MAIL_PROVIDER: 'log',
+      MAIL_FROM_NAME: 'Fluento',
     });
   });
 
@@ -153,6 +158,61 @@ describe('envValidationSchema', () => {
     expect(error?.message).toContain('"DEFAULT_USER_ID" must be a valid GUID');
   });
 
+  describe('correo', () => {
+    it('MAIL_PROVIDER es log por defecto y no exige Brevo', () => {
+      const result = validateAll(validEnv);
+      expect(result.error).toBeUndefined();
+      expect(result.value).toMatchObject({
+        MAIL_PROVIDER: 'log',
+        MAIL_FROM_NAME: 'Fluento',
+      });
+    });
+
+    it('MAIL_PROVIDER solo acepta brevo o log', () => {
+      expect(
+        validateAll({ ...validEnv, MAIL_PROVIDER: 'smtp' }).error,
+      ).toBeDefined();
+    });
+
+    it('con brevo exige BREVO_API_KEY y MAIL_FROM_EMAIL', () => {
+      const { error } = validateAll({ ...validEnv, MAIL_PROVIDER: 'brevo' });
+
+      expect(error?.details.map((d) => d.path.join('.'))).toEqual([
+        'BREVO_API_KEY',
+        'MAIL_FROM_EMAIL',
+      ]);
+      expect(error?.message).toContain(
+        '"BREVO_API_KEY" es obligatoria con MAIL_PROVIDER=brevo',
+      );
+      expect(error?.message).toContain(
+        '"MAIL_FROM_EMAIL" es obligatoria con MAIL_PROVIDER=brevo',
+      );
+    });
+
+    it('MAIL_FROM_EMAIL debe ser un correo', () => {
+      expect(
+        validateAll({
+          ...validEnv,
+          MAIL_PROVIDER: 'brevo',
+          BREVO_API_KEY: 'k',
+          MAIL_FROM_EMAIL: 'no-es-correo',
+        }).error,
+      ).toBeDefined();
+    });
+
+    it('acepta brevo completo con un nombre de remitente propio', () => {
+      const result = validateAll({
+        ...validEnv,
+        MAIL_PROVIDER: 'brevo',
+        BREVO_API_KEY: 'k',
+        MAIL_FROM_EMAIL: 'hola@fluento.app',
+        MAIL_FROM_NAME: 'Fluento App',
+      });
+      expect(result.error).toBeUndefined();
+      expect(result.value).toMatchObject({ MAIL_FROM_NAME: 'Fluento App' });
+    });
+  });
+
   describe('en producción', () => {
     it('acepta Neon con sslmode seguro, CORS https y TRUST_PROXY_HOPS', () => {
       for (const sslmode of ['require', 'verify-ca', 'verify-full']) {
@@ -191,6 +251,27 @@ describe('envValidationSchema', () => {
       expect(error?.message).toContain(
         '"CORS_ORIGIN" en producción debe ser solo el origen https del front',
       );
+    });
+
+    it('exige MAIL_PROVIDER=brevo', () => {
+      const { MAIL_PROVIDER: _omitted, ...env } = productionEnv;
+
+      expect(validateAll(env).error?.message).toContain(
+        '"MAIL_PROVIDER" es obligatoria en producción y debe ser brevo',
+      );
+      expect(
+        validateAll({ ...productionEnv, MAIL_PROVIDER: 'log' }).error?.message,
+      ).toContain('"MAIL_PROVIDER" en producción debe ser brevo');
+    });
+
+    it('exige BREVO_API_KEY sin mostrar su valor en otros errores', () => {
+      const { BREVO_API_KEY: _omitted, ...env } = productionEnv;
+
+      expect(validateAll(env).error?.message).toContain(
+        '"BREVO_API_KEY" es obligatoria con MAIL_PROVIDER=brevo',
+      );
+      const { error } = validateAll({ ...productionEnv, CORS_ORIGIN: '*' });
+      expect(error?.message).not.toContain(productionEnv.BREVO_API_KEY);
     });
 
     it('exige TRUST_PROXY_HOPS', () => {

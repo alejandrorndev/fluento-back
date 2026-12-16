@@ -114,17 +114,21 @@ El contrato entre ambos es el documento OpenAPI que publica esta API; el front g
    cp .env.example .env
    ```
 
-   | Variable                  | Ejemplo                                                        | Para qué                                                                                                                                                                                                              |
-   | ------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `PORT`                    | `3000`                                                         | Puerto de la API (3000 por defecto)                                                                                                                                                                                   |
-   | `DATABASE_URL`            | `postgres://postgres:CHANGE_ME@localhost:5440/fluento-db`      | Conexión a `fluento-db`                                                                                                                                                                                               |
-   | `DATABASE_URL_TEST`       | `postgres://postgres:CHANGE_ME@localhost:5440/fluento-db-test` | Conexión a `fluento-db-test` (solo pruebas e2e)                                                                                                                                                                       |
-   | `CORS_ORIGIN`             | `http://localhost:5173`                                        | Origen del front permitido por CORS                                                                                                                                                                                   |
-   | `NODE_ENV`                | `development`                                                  | `development` (por defecto), `test` o `production`. En `production` la cookie es `Secure` y se aplican las prohibiciones de abajo                                                                                     |
-   | `DEFAULT_USER_ID`         | un UUID                                                        | Opcional y **solo para desarrollo local**: habilita "Continuar como …" con el usuario fijo que crea `pnpm seed`. Prohibido con `NODE_ENV=production`                                                                  |
-   | `DB_MIGRATIONS_RUN`       | `true`                                                         | `true` aplica las migraciones pendientes al arrancar la app (opcional, `false` por defecto)                                                                                                                           |
-   | `AUTH_RATE_LIMIT_ENABLED` | `true`                                                         | `false` desactiva los límites de intentos (lo usa `.env.test`). Opcional, `true` por defecto; con `NODE_ENV=production` no se puede apagar                                                                            |
-   | `TRUST_PROXY_HOPS`        | `1`                                                            | Opcional: saltos de proxy de confianza para calcular la IP del cliente (`trust proxy` de Express). Solo un entero de 0 a 10; sin él no se confía en `X-Forwarded-For`. En producción (Render detrás de Vercel) es `2` |
+   | Variable                  | Ejemplo                                                        | Para qué                                                                                                                                                                                                                                 |
+   | ------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `PORT`                    | `3000`                                                         | Puerto de la API (3000 por defecto)                                                                                                                                                                                                      |
+   | `DATABASE_URL`            | `postgres://postgres:CHANGE_ME@localhost:5440/fluento-db`      | Conexión a `fluento-db`                                                                                                                                                                                                                  |
+   | `DATABASE_URL_TEST`       | `postgres://postgres:CHANGE_ME@localhost:5440/fluento-db-test` | Conexión a `fluento-db-test` (solo pruebas e2e)                                                                                                                                                                                          |
+   | `CORS_ORIGIN`             | `http://localhost:5173`                                        | Origen del front permitido por CORS                                                                                                                                                                                                      |
+   | `NODE_ENV`                | `development`                                                  | `development` (por defecto), `test` o `production`. En `production` la cookie es `Secure` y se aplican las prohibiciones de abajo                                                                                                        |
+   | `DEFAULT_USER_ID`         | un UUID                                                        | Opcional y **solo para desarrollo local**: habilita "Continuar como …" con el usuario fijo que crea `pnpm seed`. Prohibido con `NODE_ENV=production`                                                                                     |
+   | `DB_MIGRATIONS_RUN`       | `true`                                                         | `true` aplica las migraciones pendientes al arrancar la app (opcional, `false` por defecto)                                                                                                                                              |
+   | `AUTH_RATE_LIMIT_ENABLED` | `true`                                                         | `false` desactiva los límites de intentos (lo usa `.env.test`). Opcional, `true` por defecto; con `NODE_ENV=production` no se puede apagar                                                                                               |
+   | `TRUST_PROXY_HOPS`        | `1`                                                            | Opcional: saltos de proxy de confianza para calcular la IP del cliente (`trust proxy` de Express). Solo un entero de 0 a 10; sin él no se confía en `X-Forwarded-For`. En producción (Render detrás de Vercel) es `2`                    |
+   | `MAIL_PROVIDER`           | `log`                                                          | Cómo salen los correos (restablecer la contraseña): `log` (por defecto) no envía nada y escribe en el log del back el destinatario y el enlace; `brevo` los envía con Brevo. Con `NODE_ENV=production` es obligatoria y debe ser `brevo` |
+   | `BREVO_API_KEY`           | `xkeysib-…`                                                    | API key de Brevo. Obligatoria con `MAIL_PROVIDER=brevo`; secreta (nunca va al log)                                                                                                                                                       |
+   | `MAIL_FROM_EMAIL`         | `hola@tu-dominio.com`                                          | Remitente, verificado en Brevo. Obligatoria con `MAIL_PROVIDER=brevo`                                                                                                                                                                    |
+   | `MAIL_FROM_NAME`          | `Fluento`                                                      | Opcional: nombre del remitente (`Fluento` por defecto)                                                                                                                                                                                   |
 
    La app no arranca si falta una variable obligatoria o tiene un formato inválido.
 
@@ -160,39 +164,41 @@ El contrato entre ambos es el documento OpenAPI que publica esta API; el front g
 | --------------------------------------------------- | ----------------------------------- |
 | API (prefijo `/api/v1`)                             | http://localhost:3000/api/v1        |
 | Salud de la API y la base                           | http://localhost:3000/api/v1/health |
+| Ping (sin tocar la base)                            | http://localhost:3000/api/v1/ping   |
 | Swagger                                             | http://localhost:3000/api/docs      |
 | OpenAPI en JSON (de aquí genera sus tipos el front) | http://localhost:3000/api/docs-json |
 
 ## API
 
-Todas las rutas llevan el prefijo `/api/v1`; Swagger documenta cada cuerpo, respuesta y código de error. Todas exigen una sesión (cookie `fluento_session`) y actúan sobre su usuario, salvo las públicas: `GET /health`, `POST /auth/guest`, `POST /auth/recover`, `POST /auth/login`, `GET /auth/default-user`, `POST /auth/default-user/claim` y `POST /auth/logout`. Las demás, sin sesión, responden 401 `UNAUTHENTICATED`.
+Todas las rutas llevan el prefijo `/api/v1`; Swagger documenta cada cuerpo, respuesta y código de error. Todas exigen una sesión (cookie `fluento_session`) y actúan sobre su usuario, salvo las públicas: `GET /health`, `GET /ping`, `POST /auth/guest`, `POST /auth/recover`, `POST /auth/login`, `GET /auth/default-user`, `POST /auth/default-user/claim`, `POST /auth/logout`, `POST /auth/password-reset/request` y `POST /auth/password-reset/confirm`. Las demás, sin sesión, responden 401 `UNAUTHENTICATED`.
 
-| Grupo            | Rutas                                                                                                                                      | Para qué                                                                                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `health`         | `GET /health`                                                                                                                              | Estado de la API y de la base de datos, con la versión y el commit desplegados                                                                               |
-| `topics`         | `GET /topics`                                                                                                                              | Temas disponibles (incluye "Mis palabras" si el usuario tiene alguna)                                                                                        |
-| `words`          | `GET /words`                                                                                                                               | Palabras con el progreso del usuario (las del seed y las propias), con filtros por tema, nivel y caja                                                        |
-| `my-words`       | `GET /my-words`, `POST /my-words`, `PATCH /my-words/:id`, `DELETE /my-words/:id`                                                           | Listar, agregar, editar y borrar palabras propias                                                                                                            |
-| `study-sessions` | `POST /study-sessions`, `GET /study-sessions/:id`, `POST /study-sessions/:id/answers`, `POST /study-sessions/:id/complete`                 | Crear (diaria o extra) o retomar una sesión, responder y completarla                                                                                         |
-| `survival`       | `GET /survival`                                                                                                                            | Estado de Supervivencia: desbloqueo, récord y partida abierta                                                                                                |
-| `survival-runs`  | `POST /survival-runs`, `GET /survival-runs/:id`, `POST /survival-runs/:id/answers`, `POST /survival-runs/:id/abandon`                      | Empezar (o retomar la abierta) una partida, responder y abandonarla                                                                                          |
-| `grammar`        | `GET /grammar/lessons`, `GET /grammar/lessons/:slug`                                                                                       | Camino de lecciones con su estado (`locked`, `available`, `passed`) y `openAttemptId`, y una lección con su explicación, tabla y ejemplos                    |
-| `grammar`        | `POST /grammar/lessons/:slug/attempts`, `GET /grammar/attempts/:id`                                                                        | Empezar un intento (201) o retomar el abierto de la lección (200), y verlo con lo ya respondido                                                              |
-| `grammar`        | `POST /grammar/attempts/:id/answers`, `POST /grammar/attempts/:id/submit`                                                                  | Responder un ejercicio (se corrige, se guarda y suma al momento) y terminar el intento (puntaje, desbloqueo y bono de primera aprobación)                    |
-| `dialogues`      | `GET /dialogues`, `GET /dialogues/:slug`, `POST /dialogues/:slug/runs`                                                                     | Diálogos con estrellas, estado y `activeRunId`, un diálogo y empezar (o retomar la abierta) una partida                                                      |
-| `dialogue-runs`  | `GET /dialogue-runs/:id`, `POST /dialogue-runs/:id/choices`, `POST /dialogue-runs/:id/abandon`                                             | Ver la partida, elegir una opción del turno y abandonarla                                                                                                    |
-| `stories`        | `GET /stories`, `GET /stories/:slug`, `POST /stories/:slug/runs`                                                                           | Historias con sus finales descubiertos y `activeRunId`, una historia y empezar (o retomar la abierta) una lectura                                            |
-| `story-runs`     | `GET /story-runs/:id`, `POST /story-runs/:id/answer`, `POST /story-runs/:id/decide`, `POST /story-runs/:id/abandon`                        | Ver la lectura, responder la pregunta, tomar la decisión y abandonarla                                                                                       |
-| `listening`      | `POST /listening/sessions`, `GET /listening/sessions/:id`, `POST /listening/sessions/:id/answers`, `POST /listening/sessions/:id/complete` | Crear una sesión de Escuchar (abandona la activa), retomarla, responder un ítem y completarla                                                                |
-| `pronunciation`  | `POST /pronunciation/sessions`, `GET /pronunciation/sessions/:id`, `POST /pronunciation/sessions/:id/complete`                             | Crear una sesión de Pronunciar (abandona la activa), retomarla y completarla                                                                                 |
-| `pronunciation`  | `POST /pronunciation/sessions/:id/attempts`, `POST /pronunciation/sessions/:id/items/:itemId/skip`                                         | Enviar un intento con las alternativas que reconoció el navegador y saltar un ítem                                                                           |
-| `achievements`   | `GET /achievements`                                                                                                                        | Catálogo de logros con el estado y el avance del usuario; antes desbloquea los retroactivos                                                                  |
-| `auth`           | `POST /auth/guest`, `POST /auth/recover`, `GET /auth/default-user`, `POST /auth/default-user/claim`, `POST /auth/logout`                   | Crear un invitado (201, con el código), entrar con el código, "Continuar como …" con el usuario fijo y cerrar la sesión (204, idempotente)                   |
-| `auth`           | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout-all`                                                                         | Crear la cuenta sobre el invitado (201), iniciar sesión con correo y contraseña y cerrar todas las sesiones (204)                                            |
-| `me`             | `GET /me`, `PATCH /me`                                                                                                                     | Usuario de la sesión (tipo, correo, si tiene código) y cambiar el nombre (2–30) o el nivel de inglés                                                         |
-| `me`             | `POST /me/recovery-code`, `PATCH /me/email`, `PATCH /me/password`, `DELETE /me`                                                            | Generar un código nuevo (invitados; cierra las demás sesiones), cambiar correo o contraseña (registrados, con la contraseña actual) y borrar la cuenta (204) |
-| `me/stats`       | `GET /me/stats`                                                                                                                            | Puntos, nivel de juego y racha                                                                                                                               |
-| `dashboard`      | `GET /dashboard`                                                                                                                           | Datos del panel: el día, el progreso, el juego, la gramática y los logros                                                                                    |
+| Grupo            | Rutas                                                                                                                                      | Para qué                                                                                                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `health`         | `GET /health`, `GET /ping`                                                                                                                 | Estado de la API y de la base, con la versión y el commit desplegados; `/ping` solo dice que la API está despierta                                                                                    |
+| `topics`         | `GET /topics`                                                                                                                              | Temas disponibles (incluye "Mis palabras" si el usuario tiene alguna)                                                                                                                                 |
+| `words`          | `GET /words`                                                                                                                               | Palabras con el progreso del usuario (las del seed y las propias), con filtros por tema, nivel y caja                                                                                                 |
+| `my-words`       | `GET /my-words`, `POST /my-words`, `PATCH /my-words/:id`, `DELETE /my-words/:id`                                                           | Listar, agregar, editar y borrar palabras propias                                                                                                                                                     |
+| `study-sessions` | `POST /study-sessions`, `GET /study-sessions/:id`, `POST /study-sessions/:id/answers`, `POST /study-sessions/:id/complete`                 | Crear (diaria o extra) o retomar una sesión, responder y completarla                                                                                                                                  |
+| `survival`       | `GET /survival`                                                                                                                            | Estado de Supervivencia: desbloqueo, récord y partida abierta                                                                                                                                         |
+| `survival-runs`  | `POST /survival-runs`, `GET /survival-runs/:id`, `POST /survival-runs/:id/answers`, `POST /survival-runs/:id/abandon`                      | Empezar (o retomar la abierta) una partida, responder y abandonarla                                                                                                                                   |
+| `grammar`        | `GET /grammar/lessons`, `GET /grammar/lessons/:slug`                                                                                       | Camino de lecciones con su estado (`locked`, `available`, `passed`) y `openAttemptId`, y una lección con su explicación, tabla y ejemplos                                                             |
+| `grammar`        | `POST /grammar/lessons/:slug/attempts`, `GET /grammar/attempts/:id`                                                                        | Empezar un intento (201) o retomar el abierto de la lección (200), y verlo con lo ya respondido                                                                                                       |
+| `grammar`        | `POST /grammar/attempts/:id/answers`, `POST /grammar/attempts/:id/submit`                                                                  | Responder un ejercicio (se corrige, se guarda y suma al momento) y terminar el intento (puntaje, desbloqueo y bono de primera aprobación)                                                             |
+| `dialogues`      | `GET /dialogues`, `GET /dialogues/:slug`, `POST /dialogues/:slug/runs`                                                                     | Diálogos con estrellas, estado y `activeRunId`, un diálogo y empezar (o retomar la abierta) una partida                                                                                               |
+| `dialogue-runs`  | `GET /dialogue-runs/:id`, `POST /dialogue-runs/:id/choices`, `POST /dialogue-runs/:id/abandon`                                             | Ver la partida, elegir una opción del turno y abandonarla                                                                                                                                             |
+| `stories`        | `GET /stories`, `GET /stories/:slug`, `POST /stories/:slug/runs`                                                                           | Historias con sus finales descubiertos y `activeRunId`, una historia y empezar (o retomar la abierta) una lectura                                                                                     |
+| `story-runs`     | `GET /story-runs/:id`, `POST /story-runs/:id/answer`, `POST /story-runs/:id/decide`, `POST /story-runs/:id/abandon`                        | Ver la lectura, responder la pregunta, tomar la decisión y abandonarla                                                                                                                                |
+| `listening`      | `POST /listening/sessions`, `GET /listening/sessions/:id`, `POST /listening/sessions/:id/answers`, `POST /listening/sessions/:id/complete` | Crear una sesión de Escuchar (abandona la activa), retomarla, responder un ítem y completarla                                                                                                         |
+| `pronunciation`  | `POST /pronunciation/sessions`, `GET /pronunciation/sessions/:id`, `POST /pronunciation/sessions/:id/complete`                             | Crear una sesión de Pronunciar (abandona la activa), retomarla y completarla                                                                                                                          |
+| `pronunciation`  | `POST /pronunciation/sessions/:id/attempts`, `POST /pronunciation/sessions/:id/items/:itemId/skip`                                         | Enviar un intento con las alternativas que reconoció el navegador y saltar un ítem                                                                                                                    |
+| `achievements`   | `GET /achievements`                                                                                                                        | Catálogo de logros con el estado y el avance del usuario; antes desbloquea los retroactivos                                                                                                           |
+| `auth`           | `POST /auth/guest`, `POST /auth/recover`, `GET /auth/default-user`, `POST /auth/default-user/claim`, `POST /auth/logout`                   | Crear un invitado (201, con el código), entrar con el código, "Continuar como …" con el usuario fijo y cerrar la sesión (204, idempotente)                                                            |
+| `auth`           | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout-all`                                                                         | Crear la cuenta sobre el invitado (201), iniciar sesión con correo y contraseña y cerrar todas las sesiones (204)                                                                                     |
+| `auth`           | `POST /auth/password-reset/request`, `POST /auth/password-reset/confirm`                                                                   | Pedir el correo para restablecer la contraseña (202 siempre) y elegir una nueva con el token del enlace (204; cierra todas las sesiones). Ver [Restablecer la contraseña](#restablecer-la-contraseña) |
+| `me`             | `GET /me`, `PATCH /me`                                                                                                                     | Usuario de la sesión (tipo, correo, si tiene código) y cambiar el nombre (2–30) o el nivel de inglés                                                                                                  |
+| `me`             | `POST /me/recovery-code`, `PATCH /me/email`, `PATCH /me/password`, `DELETE /me`                                                            | Generar un código nuevo (invitados; cierra las demás sesiones), cambiar correo o contraseña (registrados, con la contraseña actual) y borrar la cuenta (204)                                          |
+| `me/stats`       | `GET /me/stats`                                                                                                                            | Puntos, nivel de juego y racha                                                                                                                                                                        |
+| `dashboard`      | `GET /dashboard`                                                                                                                           | Datos del panel: el día, el progreso, el juego, la gramática y los logros                                                                                                                             |
 
 ### Progreso en las respuestas
 
@@ -226,6 +232,33 @@ Todos los errores tienen la misma forma `{ statusCode, code, message, details? }
 ```
 
 `details` es opcional; lo usan, por ejemplo, los `VALIDATION_ERROR` para indicar qué campos son inválidos.
+
+### Restablecer la contraseña
+
+Para un registrado que olvidó su contraseña (fase 6). Las dos rutas son públicas y, como toda mutación, pasan por el guard de `Origin`.
+
+1. `POST /auth/password-reset/request` con `{ "email": "ana@example.com" }` responde **siempre 202 sin cuerpo**: no dice si el correo existe. Si hay una cuenta registrada con ese correo (sin distinguir mayúsculas), anula sus enlaces anteriores, crea un token (32 bytes aleatorios en base64url; la tabla `password_reset_tokens` guarda solo su SHA-256) que caduca en **30 minutos** y manda el correo "Restablece tu contraseña de Fluento" con el enlace `${CORS_ORIGIN}/restablecer-contrasena?token=<token>`. A un invitado o a un correo desconocido no le manda nada. El correo sale en segundo plano: si el proveedor falla, queda en el log (sin el token ni la clave) y la respuesta sigue siendo 202.
+2. `POST /auth/password-reset/confirm` con `{ "token": "<token>", "newPassword": "una-clave-larga" }` responde **204**: guarda la contraseña nueva (argon2id, de 8 a 128 caracteres como en el registro), marca el token usado y **cierra todas las sesiones** de la cuenta. No inicia sesión: el front manda al login. Un token inexistente, usado o caducado responde 400:
+
+   ```json
+   {
+     "statusCode": 400,
+     "code": "PASSWORD_RESET_TOKEN_INVALID",
+     "message": "El enlace no es válido o ya caducó. Pide uno nuevo."
+   }
+   ```
+
+Límites de intentos (429 `TOO_MANY_ATTEMPTS` con `Retry-After`): pedir, 5 cada 15 minutos por IP y 3 por hora por correo (exista o no la cuenta); confirmar, 10 cada 15 minutos por IP.
+
+**Probar en local.** Con `MAIL_PROVIDER=log` (por defecto) no se envía nada: el back escribe en su log el destinatario y el enlace, listo para abrirlo en el navegador:
+
+```text
+[Mail] Correo (MAIL_PROVIDER=log) para ana@example.com: "Restablece tu contraseña de Fluento"
+…
+http://localhost:5173/restablecer-contrasena?token=…
+```
+
+Para probar el envío real en local, poner en `.env` `MAIL_PROVIDER=brevo`, `BREVO_API_KEY` y `MAIL_FROM_EMAIL` (ver [Correo con Brevo](#4-correo-con-brevo)).
 
 ## Scripts
 
@@ -272,7 +305,8 @@ src/
   database/         conexión de TypeORM y registro de entidades y migraciones
   migrations/       migraciones versionadas
   health/           salud de la API y la base
-  auth/             invitados, código de recuperación, sesiones y cookie, SessionGuard, Origin, límites de intentos, registro, login y cuenta
+  auth/             invitados, código de recuperación, sesiones y cookie, SessionGuard, Origin, límites de intentos, registro, login, cuenta y restablecer la contraseña por correo
+  mail/             envío de correos: Mailer, BrevoMailer (producción) y LogMailer (local y pruebas)
   users/            usuario actual (@CurrentUser), GET /me y PATCH /me (nombre y nivel)
   content/          temas, palabras, palabras propias, validación del contenido y de los grafos (graph-validation.ts)
   review/           repaso espaciado (cajas de Leitner)
@@ -361,7 +395,7 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) corre el
 
 1. Instalación con `pnpm install --frozen-lockfile` (Node 24 y la versión de pnpm de `packageManager`).
 2. `pnpm lint`, `pnpm build` y las pruebas unitarias (`pnpm test`).
-3. **Esquema sin migración pendiente**: aplica todas las migraciones a una base vacía y corre `scripts/migration-check.mjs` (lo mismo que `typeorm migration:generate --check`); falla si una entidad cambió sin su migración en `src/database/migrations.ts`. El script ignora cuatro diferencias conocidas que TypeORM no puede expresar en las entidades (dos índices parciales, un `CHECK` y el default jsonb de `story_runs.options`) y avisa si alguna deja de aparecer.
+3. **Esquema sin migración pendiente**: aplica todas las migraciones a una base vacía y corre `scripts/migration-check.mjs` (lo mismo que `typeorm migration:generate --check`); falla si una entidad cambió sin su migración en `src/database/migrations.ts`. No ignora ninguna diferencia: los índices parciales se declaran en la entidad con `@Index(..., { where })`, los índices por expresión (que TypeORM no sabe expresar) con `@Index(nombre, { synchronize: false })`, los `CHECK` con `@Check(nombre, expresión)` y los defaults jsonb como objeto (TypeORM los compara por valor).
 4. Las e2e, contra su propia base (las variables de `.env.test`, que no está en el repo, se definen en el workflow).
 5. **Arranque como en Render**: `pnpm start` con `NODE_ENV=production` y las variables de `render.yaml` contra una base vacía (aplica las migraciones al arrancar); falla si `/api/v1/health` no responde en 60 s y muestra el log del servidor.
 
@@ -402,7 +436,7 @@ Producción: la API en **Render** (plan Free, Node 24), la base en **Neon** (Pos
 
 ### 2. API en Render
 
-Con el blueprint [`render.yaml`](render.yaml) (New → Blueprint → este repo) se crea el servicio con todo configurado; Render pide al crear los valores de `DATABASE_URL` y `CORS_ORIGIN`. A mano (New → Web Service) los valores son:
+Con el blueprint [`render.yaml`](render.yaml) (New → Blueprint → este repo) se crea el servicio con todo configurado; Render pide al crear los valores de `DATABASE_URL`, `CORS_ORIGIN`, `BREVO_API_KEY` y `MAIL_FROM_EMAIL`. A mano (New → Web Service) los valores son:
 
 | Campo             | Valor                                                                                                                    |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -424,21 +458,36 @@ Variables de entorno:
 | `CORS_ORIGIN`       | `https://<app>.vercel.app` | Exacta, sin barra final: el guard de `Origin` compara el header literal                  |
 | `TRUST_PROXY_HOPS`  | `2`                        | Vercel reemplaza `X-Forwarded-For` por la IP del cliente y Render le agrega la de Vercel |
 | `DB_MIGRATIONS_RUN` | `true`                     | Aplica al arrancar las migraciones que `pnpm deploy:seed` no haya aplicado               |
+| `MAIL_PROVIDER`     | `brevo`                    | Obligatorio en producción (`log` está prohibido)                                         |
+| `BREVO_API_KEY`     | la API key de Brevo        | Secreta (ver [Correo con Brevo](#4-correo-con-brevo))                                    |
+| `MAIL_FROM_EMAIL`   | el remitente verificado    | P. ej. `hola@tu-dominio.com`                                                             |
 | `PORT`              | (no se define)             | Lo pone Render                                                                           |
 
 Con `NODE_ENV=production` la app no arranca si la configuración es peligrosa o incompleta, y reporta todos los problemas juntos (el mensaje nunca incluye el valor de `DATABASE_URL`):
 
 - `CORS_ORIGIN` debe ser solo el origen `https://` del front, sin ruta, query ni barra final (`https://fluento-front-app.vercel.app`); se rechazan `*` y `http://`.
 - `TRUST_PROXY_HOPS` es obligatoria.
+- `MAIL_PROVIDER` debe ser `brevo`, con `BREVO_API_KEY` y `MAIL_FROM_EMAIL` (un correo válido).
 - `DATABASE_URL` debe llevar `sslmode=require`, `verify-ca` o `verify-full` en la query, salvo que el host sea `localhost` o `127.0.0.1` (un Postgres local, como en el CI).
 
 ### 3. Front en Vercel
 
 `CORS_ORIGIN` debe ser la URL de producción del front. Las mutaciones desde otra URL (por ejemplo, las de los deploys de preview de Vercel) responden 403 `FORBIDDEN_ORIGIN`.
 
+### 4. Correo con Brevo
+
+El correo para restablecer la contraseña sale por la API transaccional de [Brevo](https://www.brevo.com) (`POST https://api.brevo.com/v3/smtp/email`, con timeout de 10 s).
+
+1. Crear la cuenta en Brevo.
+2. **Remitente verificado**: en Senders, domains & dedicated IPs → Senders, agregar el correo remitente y verificarlo (o autenticar el dominio, mejor para la entregabilidad). Ese correo es `MAIL_FROM_EMAIL`.
+3. **API key**: en SMTP & API → API Keys, crear una clave y guardarla como `BREVO_API_KEY` en Render (secreta; no va al repo ni al log).
+4. **IPs autorizadas desactivadas**: en Security → Authorised IPs, desactivar el bloqueo por IP. Render no tiene una IP de salida fija en el plan Free, y con el bloqueo activo Brevo rechaza las peticiones (401 `unauthorized`).
+5. Probar: pedir un enlace desde el front y revisar el log de Render. Un fallo aparece como `No se pudo enviar el correo para restablecer la contraseña: Brevo respondió <status> (<código>).`
+
 ### Notas
 
 - `GET /api/v1/health` es público y hace un `SELECT 1`; es el health check de Render. También devuelve `version` y `commit` (ver [Versiones](#versiones)).
+- `GET /api/v1/ping` es público y responde `200 { "pong": true }` con `Cache-Control: no-store`, sin tocar la base ni la sesión y sin límite de intentos. Sirve para que Render no duerma el servicio: un cron de [cron-job.org](https://cron-job.org) lo llama cada 10 minutos de 06:00 a 02:00 (America/Bogota). No usa `/health` para no despertar a Neon (su `SELECT 1` mantendría la base encendida y gastaría horas de cómputo).
 - Swagger (`/api/docs` y `/api/docs-json`) sigue público en producción: solo describe la API, que ya es pública.
 - En el plan Free, Render duerme el servicio tras 15 minutos sin tráfico; la primera petición después tarda en responder mientras arranca.
 - Los límites de intentos se guardan en memoria: valen mientras haya una sola instancia.

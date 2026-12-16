@@ -17,6 +17,8 @@ export const authConfig = {
    * siga usando. El invitado no tiene tope: 365 días deslizantes.
    */
   registeredMaxDays: 180,
+  /** Vida del enlace para restablecer la contraseña (fase 6), en minutos. */
+  passwordResetTokenMinutes: 30,
   /**
    * Límites de intentos, en memoria. Las reglas por IP agrupan IPv6 por su
    * prefijo /64; las de `by: 'user'` cuentan por usuario de la sesión.
@@ -39,6 +41,15 @@ export const authConfig = {
      * frena una búsqueda distribuida del espacio de códigos.
      */
     recoverFailuresGlobal: { max: 300, windowMs: 60 * 60 * 1000 },
+    /** `POST /auth/password-reset/request` (fase 6), por IP. */
+    passwordResetRequest: { max: 5, windowMs: 15 * 60 * 1000 },
+    /**
+     * `POST /auth/password-reset/request`, por correo normalizado (exista o
+     * no la cuenta): frena el envío repetido de correos a una misma persona.
+     */
+    passwordResetEmail: { max: 3, windowMs: 60 * 60 * 1000 },
+    /** `POST /auth/password-reset/confirm` (fase 6), por IP. */
+    passwordResetConfirm: { max: 10, windowMs: 15 * 60 * 1000 },
   },
 } as const;
 

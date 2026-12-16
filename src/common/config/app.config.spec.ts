@@ -22,6 +22,33 @@ describe('buildAppConfig', () => {
       migrationsRun: true,
       rateLimitEnabled: true,
       gitCommit: null,
+      production: false,
+      mail: {
+        provider: 'log',
+        brevoApiKey: '',
+        fromEmail: '',
+        fromName: 'Fluento',
+      },
+    });
+  });
+
+  it('lee la configuración del correo', () => {
+    expect(
+      buildAppConfig({
+        NODE_ENV: 'production',
+        MAIL_PROVIDER: 'brevo',
+        BREVO_API_KEY: 'xkeysib-1',
+        MAIL_FROM_EMAIL: 'hola@fluento.app',
+        MAIL_FROM_NAME: 'Fluento App',
+      }),
+    ).toMatchObject({
+      production: true,
+      mail: {
+        provider: 'brevo',
+        brevoApiKey: 'xkeysib-1',
+        fromEmail: 'hola@fluento.app',
+        fromName: 'Fluento App',
+      },
     });
   });
 

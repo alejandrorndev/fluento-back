@@ -12,6 +12,7 @@ import { Listening1796990000000 } from '../migrations/1796990000000-Listening.js
 import { Pronunciation1797000000000 } from '../migrations/1797000000000-Pronunciation.js';
 import { Accounts1797010000000 } from '../migrations/1797010000000-Accounts.js';
 import { GrammarAnswers1797020000000 } from '../migrations/1797020000000-GrammarAnswers.js';
+import { PasswordResetTokens1797030000000 } from '../migrations/1797030000000-PasswordResetTokens.js';
 
 /**
  * Migraciones de la app, en orden. Se listan por clase, igual que las
@@ -35,4 +36,5 @@ export const MIGRATIONS = [
   Pronunciation1797000000000,
   Accounts1797010000000,
   GrammarAnswers1797020000000,
+  PasswordResetTokens1797030000000,
 ];
