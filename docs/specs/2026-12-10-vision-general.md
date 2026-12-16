@@ -43,12 +43,14 @@ El contrato entre ambos es la especificación OpenAPI que publica el back. El fr
 | **3. Diálogos e historias** | Diálogos guionados con personajes (3 opciones por turno) e historias con decisiones, todo en JSON y sin IA | Práctica de conversación escrita y de lectura |
 | **4. Voz** | Listening (síntesis de voz del navegador) y pronunciación (reconocimiento de voz del navegador) | Práctica de oído y habla |
 | **5. Usuarios** | Varios usuarios con registro opcional: se entra como invitado con nombre y código de recuperación, y se puede crear una cuenta con correo y contraseña sin perder el progreso | Cada persona tiene su propio progreso |
-| **6. Despliegue** | Hosting gratis y sin tarjeta: Vercel o Netlify (front), Render Free (back) y Neon Free (PostgreSQL); restablecer la contraseña por correo y CI. Plan en "Plan de despliegue (fase 6)" | Otras personas pueden usarla desde internet |
+| **6. Despliegue** | Hosting gratis y sin tarjeta: Vercel (front), Render Free (back) y Neon Free (PostgreSQL); restablecer la contraseña por correo con Brevo, CI y versionado. Resumen en "Plan de despliegue (fase 6)" | Otras personas pueden usarla desde internet |
 | **7. Capa de IA** | API de Claude: corrección de redacción, ejercicios según errores, prueba de ubicación, **modo libre** en los diálogos y generación de historias | El contenido se adapta al usuario |
 
-Las fases 0 y 1 se especifican juntas en `2026-12-10-fase-0-1-design.md`; la fase 2, en `2026-12-10-fase-2-design.md`; la fase 3, en `2026-12-15-fase-3-design.md`; la fase 4, en `2026-12-15-fase-4-design.md`; la fase 5, en `2026-12-15-fase-5-design.md`, y su corte 5.1 (Progreso continuo), en `2026-12-15-corte-5-1-progreso-continuo.md`. Las demás se especifican cuando llegue su turno.
+Las fases 0 y 1 se especifican juntas en `2026-12-10-fase-0-1-design.md`; la fase 2, en `2026-12-10-fase-2-design.md`; la fase 3, en `2026-12-15-fase-3-design.md`; la fase 4, en `2026-12-15-fase-4-design.md`; la fase 5, en `2026-12-15-fase-5-design.md`, y su corte 5.1 (Progreso continuo), en `2026-12-15-corte-5-1-progreso-continuo.md`; la fase 6, en `2026-12-16-fase-6-design.md`. Las demás se especifican cuando llegue su turno.
 
-**Estado (2026-12-15):** las fases 0 a 5 están hechas, incluido el corte 5.1 (Progreso continuo: puntos, racha y logros por respuesta, y "Continuar" en todo). La siguiente es la **6, Despliegue**, que incluye restablecer la contraseña por correo; después viene la **7, Capa de IA**. Al desplegar hay que fijar `TRUST_PROXY_HOPS` y no configurar `DEFAULT_USER_ID`: con `NODE_ENV=production` la app no arranca si lo tiene.
+**Estado (2026-12-16):** las fases 0 a 6 están hechas. La 6 (Despliegue) queda completa salvo **comprobar en producción que el back ve la IP real del cliente** con `TRUST_PROXY_HOPS=2`. Fluento está en https://fluento-front-app.vercel.app. La siguiente es la **7, Capa de IA**.
+
+> **Versión 1.0.0.** Los dos repos empezaron en la **0.6.0** (release-please). Al cerrar la fase 6, una vez verificada la IP real, se publica la **1.0.0** en cada repo con un commit que lleve `Release-As: 1.0.0` en el cuerpo (mientras sea 0.x, release-please no salta sola a la 1.0.0). Desde ahí, un cambio incompatible sube la mayor.
 
 > **Cambio de orden (2026-12-15).** La IA pasa al final. Antes, la fase 3 era la capa de IA y los diálogos dependían de ella. Ahora los diálogos e historias van primero y son **guionados**: el contenido está escrito en JSON, como la gramática, y el usuario elige entre opciones. La fase de IA (hoy la 7) agrega sobre las mismas pantallas el modo libre (conversar sin opciones) y la generación de historias. Detalle en `2026-12-15-fase-3-design.md`.
 
@@ -56,19 +58,21 @@ Las fases 0 y 1 se especifican juntas en `2026-12-10-fase-0-1-design.md`; la fas
 
 ## Plan de despliegue (fase 6)
 
-Elegido en la conversación del 2026-12-15: hosting **gratis y sin tarjeta**. Se especifica en detalle al empezar la fase.
+Elegido en la conversación del 2026-12-15 (hosting **gratis y sin tarjeta**) y hecho el 2026-12-15/16. Detalle en `2026-12-16-fase-6-design.md`.
 
 | Pieza | Dónde | Notas |
 |---|---|---|
-| Back (API) | **Render Free** | Se duerme tras 15 minutos sin tráfico; el arranque en frío tarda alrededor de 1 minuto |
-| Base de datos | **Neon Free** | PostgreSQL sin vencimiento, 1 GB, exige SSL en la conexión |
-| Front | **Vercel** o **Netlify** | Sirve la app y hace de proxy de `/api/*` hacia el back |
-| Correo | **Resend** o **Brevo** (plan gratis) | Para restablecer la contraseña |
+| Front | **Vercel** (https://fluento-front-app.vercel.app) | Sirve la app y hace de proxy de `/api/*` hacia el back. Sin variables; el build vacía `VITE_API_URL` |
+| Back (API) | **Render Free** (https://fluento-back.onrender.com, Swagger en `/api/docs`) | `node dist/main.js` con `NODE_OPTIONS=--max-old-space-size=400` (512 MB). Se duerme tras 15 minutos sin tráfico; el arranque en frío tarda alrededor de 1 minuto |
+| Base de datos | **Neon Free** (base `fluentodb`) | PostgreSQL sin vencimiento, 1 GB; conexión directa con `sslmode=verify-full`; sembrada con `pnpm deploy:seed` |
+| Correo | **Brevo** (plan gratis, API HTTPS) | Restablecer la contraseña. Render Free bloquea SMTP. Sin dominio propio el correo puede caer en spam; la app lo avisa |
+| Pinger | **cron-job.org** → `GET /api/v1/ping` | Cada 10 minutos de 06:00 a 02:00 (America/Bogota); no toca Neon. Revisión del consumo el 2027-01-16 |
 
-- **Proxy de `/api/*`**: el host del front reenvía `/api/*` al back, así el front y la API quedan en el mismo sitio y la cookie de sesión `SameSite=Lax` llega al back. Detrás del proxy hay que fijar `TRUST_PROXY_HOPS` para que la IP del cliente (y los límites de intentos) sea la correcta.
-- **Arranque en frío**: mientras el back despierta, el front muestra "Despertando el servidor…". Un pinger gratis (cron-job.org o UptimeRobot) que lo mantenga despierto es opcional.
-- **No usar el Postgres gratis de Render**: vence a los 30 días.
-- Como ya está dicho arriba: `NODE_ENV=production`, sin `DEFAULT_USER_ID`.
+- **Proxy de `/api/*`**: el front y la API quedan en el mismo sitio y la cookie de sesión `SameSite=Lax` llega al back. Detrás del proxy, `TRUST_PROXY_HOPS=2` (Vercel + balanceador de Render); falta comprobarlo con tráfico real.
+- **Arranque en frío**: mientras el back despierta, el front muestra "Despertando el servidor…".
+- **No se usa el Postgres gratis de Render**: vence a los 30 días.
+- **Producción**: `NODE_ENV=production`, sin `DEFAULT_USER_ID`. La app no arranca si `CORS_ORIGIN` no es un origen `https://` limpio, si falta `TRUST_PROXY_HOPS`, si `DATABASE_URL` no exige SSL o si el correo no es Brevo.
+- **CI/CD**: job `ci` en los dos repos, hook `pre-push` y ruleset `proteger-main` (PR + check `ci`). Render y Vercel despliegan `main`; release-please versiona y sincroniza `develop`.
 
 ## Perfil del primer usuario
 
