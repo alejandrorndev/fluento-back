@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/alejandrorndev/fluento-back/compare/v0.9.0...v1.0.0) (2026-12-16)
+
+
+### Mantenimiento
+
+* cierre de la fase 6 (Despliegue) como versión 1.0.0 ([edd6773](https://github.com/alejandrorndev/fluento-back/commit/edd677313e9e0239d42571efc102b9cc6c037d33))
+
 ## [0.9.0](https://github.com/alejandrorndev/fluento-back/compare/v0.8.0...v0.9.0) (2026-12-16)
 
 
