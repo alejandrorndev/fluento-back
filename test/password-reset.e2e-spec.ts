@@ -99,6 +99,9 @@ const confirmReset = (h: Harness, token: unknown, newPassword = NEW_PASSWORD) =>
     .post('/api/v1/auth/password-reset/confirm')
     .send({ token, newPassword });
 
+const verifyReset = (h: Harness, token: unknown) =>
+  http(h).post('/api/v1/auth/password-reset/verify').send({ token });
+
 const login = (h: Harness, email: string, password: string) =>
   http(h).post('/api/v1/auth/login').send({ email, password });
 
@@ -252,6 +255,88 @@ describe('Restablecer la contraseña (e2e)', () => {
         .post('/api/v1/auth/password-reset/request')
         .set('Origin', 'https://evil.example.com')
         .send({ email: 'ana@example.com' })
+        .expect(403);
+
+      expect(response.body).toMatchObject({ code: 'FORBIDDEN_ORIGIN' });
+    });
+  });
+
+  describe('POST /auth/password-reset/verify', () => {
+    it('un token válido → 204 sin cuerpo y no lo consume', async () => {
+      const account = await registered(h);
+      await requestReset(h, account.email).expect(202);
+      const token = lastToken(h);
+
+      const response = await verifyReset(h, token).expect(204);
+      await verifyReset(h, token).expect(204);
+
+      expect(response.text).toBe('');
+      expect(response.headers['set-cookie']).toBeUndefined();
+      const [row] = await h.dataSource.query<{ used_at: Date | null }[]>(
+        'SELECT used_at FROM password_reset_tokens WHERE token_hash = $1',
+        [sha256Hex(token)],
+      );
+      expect(row.used_at).toBeNull();
+      // No cambió la contraseña ni cerró sesiones.
+      await me(h, account.cookie).expect(200);
+      await login(h, account.email, PASSWORD).expect(200);
+      // Confirm sigue funcionando con el mismo token.
+      await confirmReset(h, token).expect(204);
+      await login(h, account.email, NEW_PASSWORD).expect(200);
+    });
+
+    it('un token ya usado → 400 PASSWORD_RESET_TOKEN_INVALID', async () => {
+      const account = await registered(h);
+      await requestReset(h, account.email).expect(202);
+      const token = lastToken(h);
+      await confirmReset(h, token).expect(204);
+
+      const response = await verifyReset(h, token).expect(400);
+
+      expect(response.body).toEqual(INVALID);
+    });
+
+    it('un token caducado (30 min) → 400', async () => {
+      const account = await registered(h);
+      await requestReset(h, account.email).expect(202);
+      const token = lastToken(h);
+      h.clock.set(new Date(START.getTime() + 29 * MINUTE_MS));
+      await verifyReset(h, token).expect(204);
+      h.clock.set(new Date(START.getTime() + 30 * MINUTE_MS));
+
+      const response = await verifyReset(h, token).expect(400);
+
+      expect(response.body).toEqual(INVALID);
+    });
+
+    it('un token inexistente → 400', async () => {
+      const response = await verifyReset(
+        h,
+        'esto-no-es-un-token-de-verdad',
+      ).expect(400);
+
+      expect(response.body).toEqual(INVALID);
+    });
+
+    it.each([
+      ['sin token', undefined],
+      ['vacío', ''],
+      ['no es texto', 12345],
+      ['demasiado largo', 'a'.repeat(129)],
+    ])(
+      'token mal formado (%s) → 400 VALIDATION_ERROR',
+      async (_case, token) => {
+        const response = await verifyReset(h, token).expect(400);
+
+        expect(response.body).toMatchObject({ code: 'VALIDATION_ERROR' });
+      },
+    );
+
+    it('403 FORBIDDEN_ORIGIN desde otro origen', async () => {
+      const response = await http(h)
+        .post('/api/v1/auth/password-reset/verify')
+        .set('Origin', 'https://evil.example.com')
+        .send({ token: 'x' })
         .expect(403);
 
       expect(response.body).toMatchObject({ code: 'FORBIDDEN_ORIGIN' });
@@ -412,5 +497,10 @@ describe('Límites de intentos de restablecer la contraseña (e2e)', () => {
     await confirmReset(h, 'inventado-2').expect(400);
 
     expect429(await confirmReset(h, 'inventado-3').expect(429));
+  });
+
+  it('verificar: comparte la cubeta por IP con confirmar', async () => {
+    // La IP ya gastó los 2 intentos de confirmar en la prueba anterior.
+    expect429(await verifyReset(h, 'inventado-4').expect(429));
   });
 });

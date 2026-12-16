@@ -48,7 +48,10 @@ export const authConfig = {
      * no la cuenta): frena el envío repetido de correos a una misma persona.
      */
     passwordResetEmail: { max: 3, windowMs: 60 * 60 * 1000 },
-    /** `POST /auth/password-reset/confirm` (fase 6), por IP. */
+    /**
+     * `POST /auth/password-reset/confirm` y `/verify` (fase 6), por IP, en
+     * una sola cubeta compartida.
+     */
     passwordResetConfirm: { max: 10, windowMs: 15 * 60 * 1000 },
   },
 } as const;

@@ -101,6 +101,19 @@ export class PasswordResetService {
   }
 
   /**
+   * Comprueba que el token del enlace sirve (existe, no se usó y no caducó)
+   * sin consumirlo ni cambiar nada: el front lo llama al abrir el enlace para
+   * no pedir una contraseña con un enlace muerto. 400
+   * `PASSWORD_RESET_TOKEN_INVALID` si no sirve, igual que `confirm`.
+   */
+  async verify(token: string): Promise<void> {
+    const found = await this.dataSource.manager.findOne(PasswordResetToken, {
+      where: { tokenHash: sha256Hex(token) },
+    });
+    if (!isUsable(found, this.clock.now())) throw invalidToken();
+  }
+
+  /**
    * Cambia la contraseña con el token del enlace, lo marca usado (y anula
    * los demás abiertos del usuario) y cierra todas sus sesiones. No toca el
    * código de recuperación. 400 `PASSWORD_RESET_TOKEN_INVALID` si el token
