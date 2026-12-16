@@ -25,7 +25,8 @@ jobs:
 
     services:
       postgres:
-        image: postgres:16
+        # Copia oficial en ECR Public: Docker Hub limita las descargas anónimas (429).
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_USER: fluento
           POSTGRES_PASSWORD: fluento
