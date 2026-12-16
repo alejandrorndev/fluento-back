@@ -39,6 +39,7 @@ const PUBLIC_ROUTES = [
   'GET /api/v1/ping',
   'POST /api/v1/auth/password-reset/request',
   'POST /api/v1/auth/password-reset/confirm',
+  'POST /api/v1/auth/password-reset/verify',
 ].sort();
 
 interface MeBody {

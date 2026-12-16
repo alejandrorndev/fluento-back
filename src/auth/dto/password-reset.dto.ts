@@ -23,8 +23,8 @@ export class PasswordResetRequestDto {
   email: string;
 }
 
-/** Cuerpo de `POST /auth/password-reset/confirm`. */
-export class PasswordResetConfirmDto {
+/** Cuerpo de `POST /auth/password-reset/verify`: solo el token del enlace. */
+export class PasswordResetVerifyDto {
   @ApiProperty({
     description: 'El token del enlace del correo (`?token=`).',
     maxLength: PASSWORD_RESET_TOKEN_MAX_LENGTH,
@@ -33,7 +33,13 @@ export class PasswordResetConfirmDto {
   @IsString()
   @Length(1, PASSWORD_RESET_TOKEN_MAX_LENGTH)
   token: string;
+}
 
+/**
+ * Cuerpo de `POST /auth/password-reset/confirm`: el token (misma validación
+ * que en `verify`) y la contraseña nueva.
+ */
+export class PasswordResetConfirmDto extends PasswordResetVerifyDto {
   @ApiProperty(NEW_PASSWORD_PROPERTY)
   @IsString()
   @Length(PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH)

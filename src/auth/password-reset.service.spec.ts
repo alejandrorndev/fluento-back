@@ -234,6 +234,50 @@ describe('PasswordResetService.request', () => {
   });
 });
 
+describe('PasswordResetService.verify', () => {
+  it('un token que sirve resuelve sin cambiar nada', async () => {
+    const { service, findOne, update, insert, deleteRows, hasher, sessions } =
+      setup();
+
+    await expect(service.verify('el-token')).resolves.toBeUndefined();
+
+    expect(findOne).toHaveBeenCalledWith(expect.anything(), {
+      where: { tokenHash: sha256Hex('el-token') },
+    });
+    expect(update).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+    expect(deleteRows).not.toHaveBeenCalled();
+    expect(hasher.hash).not.toHaveBeenCalled();
+    expect(sessions.destroyAllForUser).not.toHaveBeenCalled();
+  });
+
+  it('sigue sirviendo un instante antes de caducar', async () => {
+    const { service } = setup({
+      found: tokenRow({ expiresAt: new Date(NOW.getTime() + 1) }),
+    });
+
+    await expect(service.verify('el-token')).resolves.toBeUndefined();
+  });
+
+  it.each([
+    ['inexistente', null],
+    ['usado', tokenRow({ usedAt: NOW })],
+    ['caducado', tokenRow({ expiresAt: NOW })],
+  ])('token %s → 400 PASSWORD_RESET_TOKEN_INVALID', async (_case, found) => {
+    const { service, update } = setup({ found });
+
+    const error = await service.verify('el-token').catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(AppError);
+    expect((error as AppError).toResponse()).toEqual({
+      statusCode: 400,
+      code: 'PASSWORD_RESET_TOKEN_INVALID',
+      message: PASSWORD_RESET_TOKEN_INVALID_MESSAGE,
+    });
+    expect(update).not.toHaveBeenCalled();
+  });
+});
+
 describe('PasswordResetService.confirm', () => {
   it('cambia la contraseña, marca el token usado y cierra todas las sesiones', async () => {
     const { service, update, hasher, sessions, findOne, lockedFind } = setup();
