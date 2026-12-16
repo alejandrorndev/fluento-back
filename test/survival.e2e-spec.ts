@@ -339,8 +339,9 @@ describe('Supervivencia (e2e)', () => {
         expect(hint).not.toContain(correct.toLowerCase());
         expect(current.hint).toMatchObject({
           firstLetter: correct[0],
-          length: correct.length,
-          wordCount: 1,
+          // La respuesta puede ser una expresión ("follow up"): el largo no cuenta los espacios.
+          length: correct.replace(/\s+/g, '').length,
+          wordCount: correct.trim().split(/\s+/).length,
         });
       }
       expect(current.needsHint).toBe(hard.has(current.word.id));
