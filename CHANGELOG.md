@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0](https://github.com/alejandrorndev/fluento-back/compare/v0.8.0...v0.9.0) (2026-12-16)
+
+
+### Funcionalidades
+
+* **auth:** comprobar el enlace de restablecer sin gastarlo ([68d8432](https://github.com/alejandrorndev/fluento-back/commit/68d84325a2883af115e572b367f3b01485b4e455))
+* **auth:** comprobar el enlace de restablecer sin gastarlo ([3ad8509](https://github.com/alejandrorndev/fluento-back/commit/3ad85099351408294070d060e459f09a91d487ff))
+
 ## [0.8.0](https://github.com/alejandrorndev/fluento-back/compare/v0.7.0...v0.8.0) (2026-12-16)
 
 
