@@ -67,8 +67,13 @@ export class StoryRun {
   @Column({ type: 'uuid', nullable: true })
   answerOptionId: string | null;
 
-  /** Ids opacos de la pregunta y de la decisión del nodo actual. */
-  @Column({ type: 'jsonb', default: () => `'{"question":[],"decision":[]}'` })
+  /**
+   * Ids opacos de la pregunta y de la decisión del nodo actual. El default va
+   * como objeto: TypeORM compara los defaults jsonb por valor (Postgres guarda
+   * `'{"decision": [], "question": []}'`, normalizado); como texto nunca
+   * coincidirían.
+   */
+  @Column({ type: 'jsonb', default: { question: [], decision: [] } })
   options: StoryRunOptions;
 
   /** Preguntas acertadas. */

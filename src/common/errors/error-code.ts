@@ -50,6 +50,8 @@ export const ErrorCode = {
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
   NOT_REGISTERED: 'NOT_REGISTERED',
   WRONG_PASSWORD: 'WRONG_PASSWORD',
+  // Fase 6: restablecer la contraseña por correo.
+  PASSWORD_RESET_TOKEN_INVALID: 'PASSWORD_RESET_TOKEN_INVALID',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

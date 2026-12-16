@@ -1,14 +1,35 @@
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { CEFR_LEVELS, type CefrLevel } from '../common/cefr-level.js';
 import { USER_KINDS, type UserKind } from './user-kind.js';
 
+/**
+ * Restricciones de la migración `Accounts`, declaradas aquí para que
+ * `migration:check` no proponga borrarlas:
+ * - `users_email_lower_key`: único sobre `lower("email")`. TypeORM no declara
+ *   índices por expresión; con `synchronize: false` solo lo nombra (tampoco lo
+ *   lee de la base, porque no tiene columnas simples).
+ * - `users_recovery_code_hash_key`: único parcial sobre `recovery_code_hash`.
+ * - `users_registered_credentials_check`: un registrado tiene correo y
+ *   contraseña. TypeORM compara los CHECK solo por nombre.
+ */
 @Entity('users')
+@Index('users_email_lower_key', { synchronize: false })
+@Index('users_recovery_code_hash_key', ['recoveryCodeHash'], {
+  unique: true,
+  where: `"recovery_code_hash" IS NOT NULL`,
+})
+@Check(
+  'users_registered_credentials_check',
+  `"kind" = 'guest' OR ("email" IS NOT NULL AND "password_hash" IS NOT NULL)`,
+)
 export class User {
   @PrimaryGeneratedColumn('uuid', { primaryKeyConstraintName: 'users_pkey' })
   id: string;

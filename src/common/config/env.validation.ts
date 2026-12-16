@@ -10,6 +10,10 @@ export interface EnvVars {
   DB_MIGRATIONS_RUN: boolean;
   AUTH_RATE_LIMIT_ENABLED: boolean;
   TRUST_PROXY_HOPS?: number;
+  MAIL_PROVIDER: 'brevo' | 'log';
+  BREVO_API_KEY?: string;
+  MAIL_FROM_EMAIL?: string;
+  MAIL_FROM_NAME: string;
 }
 
 const postgresUrl = Joi.string().uri({ scheme: ['postgres', 'postgresql'] });
@@ -112,4 +116,39 @@ export const envValidationSchema = Joi.object<EnvVars>({
       'any.required':
         '{{#label}} es obligatoria en producción: número entero de saltos de proxy de confianza (2 en Render detrás de Vercel)',
     }),
+  // Correo (restablecer la contraseña). `log` solo escribe el enlace en el
+  // log: sirve en local y en pruebas, y está prohibido en producción.
+  MAIL_PROVIDER: Joi.when('NODE_ENV', {
+    ...inProduction,
+    then: Joi.string().valid('brevo').required().messages({
+      'any.required':
+        '{{#label}} es obligatoria en producción y debe ser brevo (MAIL_PROVIDER=log solo sirve en desarrollo y pruebas)',
+      'any.only':
+        '{{#label}} en producción debe ser brevo (MAIL_PROVIDER=log solo sirve en desarrollo y pruebas)',
+    }),
+    otherwise: Joi.string().valid('brevo', 'log').default('log'),
+  }),
+  // Obligatorias con MAIL_PROVIDER=brevo. Los mensajes nunca muestran la clave.
+  BREVO_API_KEY: Joi.string()
+    .when('MAIL_PROVIDER', {
+      is: 'brevo',
+      then: Joi.required(),
+      otherwise: Joi.optional(),
+    })
+    .messages({
+      'any.required':
+        '{{#label}} es obligatoria con MAIL_PROVIDER=brevo: la API key de Brevo (SMTP & API → API Keys)',
+    }),
+  MAIL_FROM_EMAIL: Joi.string()
+    .email({ tlds: { allow: false } })
+    .when('MAIL_PROVIDER', {
+      is: 'brevo',
+      then: Joi.required(),
+      otherwise: Joi.optional(),
+    })
+    .messages({
+      'any.required':
+        '{{#label}} es obligatoria con MAIL_PROVIDER=brevo: el correo remitente verificado en Brevo',
+    }),
+  MAIL_FROM_NAME: Joi.string().max(70).default('Fluento'),
 });

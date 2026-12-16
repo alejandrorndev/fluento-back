@@ -1,5 +1,6 @@
 # Blueprint de Render para la API (ver "Despliegue (Render + Neon)" en el README).
-# Sin secretos: DATABASE_URL y CORS_ORIGIN se piden al crear el servicio.
+# Sin secretos: DATABASE_URL, CORS_ORIGIN, BREVO_API_KEY y MAIL_FROM_EMAIL se
+# piden al crear el servicio.
 services:
   - type: web
     name: fluento-back
@@ -34,4 +35,13 @@ services:
         sync: false
       # URL exacta del front en Vercel, sin barra final (https://<app>.vercel.app).
       - key: CORS_ORIGIN
+        sync: false
+      # Correo (restablecer la contraseña): en producción siempre Brevo.
+      - key: MAIL_PROVIDER
+        value: brevo
+      # API key de Brevo (SMTP & API → API Keys). Secreto.
+      - key: BREVO_API_KEY
+        sync: false
+      # Remitente verificado en Brevo (Senders, domains & dedicated IPs).
+      - key: MAIL_FROM_EMAIL
         sync: false

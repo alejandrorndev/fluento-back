@@ -1,4 +1,5 @@
 import { UserAchievement } from '../achievements/user-achievement.entity.js';
+import { PasswordResetToken } from '../auth/password-reset-token.entity.js';
 import { Session } from '../auth/session.entity.js';
 import { Topic } from '../content/topic.entity.js';
 import { Word } from '../content/word.entity.js';
@@ -47,4 +48,5 @@ export const ENTITIES = [
   ListeningSession,
   PronunciationSession,
   Session,
+  PasswordResetToken,
 ];

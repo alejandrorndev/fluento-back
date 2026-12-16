@@ -26,18 +26,18 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-const NormalizeEmail = () =>
+export const NormalizeEmail = () =>
   Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? normalizeEmail(value) : value,
   );
 
-const EMAIL_PROPERTY = {
+export const EMAIL_PROPERTY = {
   example: 'ana@example.com',
   maxLength: EMAIL_MAX_LENGTH,
   description: 'Se recorta y se guarda en minúsculas.',
 } as const;
 
-const NEW_PASSWORD_PROPERTY = {
+export const NEW_PASSWORD_PROPERTY = {
   minLength: PASSWORD_MIN_LENGTH,
   maxLength: PASSWORD_MAX_LENGTH,
   example: 'una-clave-larga',

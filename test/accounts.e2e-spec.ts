@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import request, { type Response } from 'supertest';
@@ -322,6 +323,12 @@ describe('Registro y cuenta (e2e)', () => {
        VALUES ($1, 'first-session', $2)`,
       [userId, at],
     );
+    // Un enlace para restablecer la contraseña (fase 6), ya usado.
+    await q(
+      `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at, used_at)
+       VALUES ($1, $2, $3, $3)`,
+      [userId, randomBytes(32).toString('hex'), at],
+    );
     // Mis palabras, por la API (llena `words.created_by`).
     await http()
       .post('/api/v1/my-words')
@@ -360,6 +367,7 @@ describe('Registro y cuenta (e2e)', () => {
         'dialogue_runs.user_id',
         'grammar_attempts.user_id',
         'listening_sessions.user_id',
+        'password_reset_tokens.user_id',
         'pronunciation_sessions.user_id',
         'sessions.user_id',
         'story_runs.user_id',

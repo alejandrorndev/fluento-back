@@ -18,18 +18,20 @@ import {
 } from './content.enums.js';
 import { Topic } from './topic.entity.js';
 
-@Entity('words')
 /**
  * `words_term_topic_id_key` solo aplica al seed: todas las palabras propias van
  * al tema `my-words`. Las propias tienen además el índice único
  * `words_created_by_lower_term_key` sobre (`created_by`, `lower(term)`) con
- * `source = 'user'` (migración `MyWords`); TypeORM no declara índices de
- * expresiones, por eso no aparece aquí.
+ * `source = 'user'` (migración `MyWords`). TypeORM no declara índices por
+ * expresión: con `synchronize: false` solo lo nombra, para que
+ * `migration:check` no proponga borrarlo; su definición está en la migración.
  */
+@Entity('words')
 @Index('words_term_topic_id_key', ['term', 'topicId'], {
   unique: true,
   where: `"source" = 'seed'`,
 })
+@Index('words_created_by_lower_term_key', { synchronize: false })
 export class Word {
   @PrimaryGeneratedColumn('uuid', { primaryKeyConstraintName: 'words_pkey' })
   id: string;
