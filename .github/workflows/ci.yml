@@ -151,3 +151,28 @@ jobs:
           fi
           echo "Health check OK"
           kill "$server_pid" 2>/dev/null || true
+
+  # Despliega en Render solo cuando el CI pasa en un push a main, llamando al
+  # Deploy Hook de Render (secret RENDER_DEPLOY_HOOK; en Render, Auto-Deploy en
+  # Off para no desplegar dos veces). Sin el secret, el paso se salta.
+  deploy:
+    name: deploy
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Avisar a Render (Deploy Hook)
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "::notice::Sin secret RENDER_DEPLOY_HOOK: no se despliega desde GitHub."
+            exit 0
+          fi
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$RENDER_DEPLOY_HOOK")
+          echo "Render respondió HTTP $status"
+          if [ "${status:0:1}" != "2" ]; then
+            echo "::error::Render no aceptó el deploy (HTTP $status). Revisa el secret RENDER_DEPLOY_HOOK."
+            exit 1
+          fi
