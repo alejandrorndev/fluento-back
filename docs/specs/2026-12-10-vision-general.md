@@ -48,9 +48,9 @@ El contrato entre ambos es la especificación OpenAPI que publica el back. El fr
 
 Las fases 0 y 1 se especifican juntas en `2026-12-10-fase-0-1-design.md`; la fase 2, en `2026-12-10-fase-2-design.md`; la fase 3, en `2026-12-15-fase-3-design.md`; la fase 4, en `2026-12-15-fase-4-design.md`; la fase 5, en `2026-12-15-fase-5-design.md`, y su corte 5.1 (Progreso continuo), en `2026-12-15-corte-5-1-progreso-continuo.md`; la fase 6, en `2026-12-16-fase-6-design.md`. Las demás se especifican cuando llegue su turno.
 
-**Estado (2026-12-16):** las fases 0 a 6 están hechas. La 6 (Despliegue) queda completa salvo **comprobar en producción que el back ve la IP real del cliente** con `TRUST_PROXY_HOPS=2`. Fluento está en https://fluento-front-app.vercel.app. La siguiente es la **7, Capa de IA**.
+**Estado (2026-12-16):** las fases 0 a 6 están hechas. La 6 (Despliegue) está **completada** y cerrada con la **v1.0.0**. Fluento está en https://fluento-front-app.vercel.app. Quedan pendientes de operación: comprobar con tráfico real la IP del cliente (`TRUST_PROXY_HOPS=2`), rotar la clave de Brevo de producción, la revisión del 2027-01-16 y un dominio propio para el correo (detalle en "Pendientes" del spec de la fase 6). La siguiente es la **7, Capa de IA**.
 
-> **Versión 1.0.0.** Los dos repos empezaron en la **0.6.0** (release-please). Al cerrar la fase 6, una vez verificada la IP real, se publica la **1.0.0** en cada repo con un commit que lleve `Release-As: 1.0.0` en el cuerpo (mientras sea 0.x, release-please no salta sola a la 1.0.0). Desde ahí, un cambio incompatible sube la mayor.
+> **Versión 1.0.0.** Los dos repos empezaron en la **0.6.0** (release-please) y durante la fase publicaron back 0.7.0, 0.8.0 y 0.9.0, y front 0.7.0 y 0.8.0. La fase 6 se cierra con la **1.0.0** en cada repo, con un commit que lleva el pie `Release-As: 1.0.0` (con `bump-minor-pre-major`, release-please no salta sola a la 1.0.0). Desde ahí, un cambio incompatible sube la mayor.
 
 > **Cambio de orden (2026-12-15).** La IA pasa al final. Antes, la fase 3 era la capa de IA y los diálogos dependían de ella. Ahora los diálogos e historias van primero y son **guionados**: el contenido está escrito en JSON, como la gramática, y el usuario elige entre opciones. La fase de IA (hoy la 7) agrega sobre las mismas pantallas el modo libre (conversar sin opciones) y la generación de historias. Detalle en `2026-12-15-fase-3-design.md`.
 
@@ -58,7 +58,7 @@ Las fases 0 y 1 se especifican juntas en `2026-12-10-fase-0-1-design.md`; la fas
 
 ## Plan de despliegue (fase 6)
 
-Elegido en la conversación del 2026-12-15 (hosting **gratis y sin tarjeta**) y hecho el 2026-12-15/16. Detalle en `2026-12-16-fase-6-design.md`.
+Elegido en la conversación del 2026-12-15 (hosting **gratis y sin tarjeta**) y hecho el 2026-12-15/16; fase cerrada con la **v1.0.0**. Detalle en `2026-12-16-fase-6-design.md`.
 
 | Pieza | Dónde | Notas |
 |---|---|---|
@@ -68,11 +68,11 @@ Elegido en la conversación del 2026-12-15 (hosting **gratis y sin tarjeta**) y 
 | Correo | **Brevo** (plan gratis, API HTTPS) | Restablecer la contraseña. Render Free bloquea SMTP. Sin dominio propio el correo puede caer en spam; la app lo avisa |
 | Pinger | **cron-job.org** → `GET /api/v1/ping` | Cada 10 minutos de 06:00 a 02:00 (America/Bogota); no toca Neon. Revisión del consumo el 2027-01-16 |
 
-- **Proxy de `/api/*`**: el front y la API quedan en el mismo sitio y la cookie de sesión `SameSite=Lax` llega al back. Detrás del proxy, `TRUST_PROXY_HOPS=2` (Vercel + balanceador de Render); falta comprobarlo con tráfico real.
+- **Proxy de `/api/*`**: el front y la API quedan en el mismo sitio y la cookie de sesión `SameSite=Lax` llega al back. Detrás del proxy, `TRUST_PROXY_HOPS=2` (Vercel + balanceador de Render); falta comprobarlo con tráfico real (pendiente tras la 1.0.0).
 - **Arranque en frío**: mientras el back despierta, el front muestra "Despertando el servidor…".
 - **No se usa el Postgres gratis de Render**: vence a los 30 días.
 - **Producción**: `NODE_ENV=production`, sin `DEFAULT_USER_ID`. La app no arranca si `CORS_ORIGIN` no es un origen `https://` limpio, si falta `TRUST_PROXY_HOPS`, si `DATABASE_URL` no exige SSL o si el correo no es Brevo.
-- **CI/CD**: job `ci` en los dos repos, hook `pre-push` y ruleset `proteger-main` (PR + check `ci`). Render y Vercel despliegan `main`; release-please versiona y sincroniza `develop`.
+- **CI/CD**: job `ci` en los dos repos, hook `pre-push` y ruleset `proteger-main` (PR + check `ci`). Render (conectado al repo por la Render GitHub App, Auto-Deploy "After CI Checks Pass") y Vercel despliegan `main`; release-please versiona y sincroniza `develop`.
 
 ## Perfil del primer usuario
 
