@@ -26,7 +26,7 @@ const { values } = parseArgs({
 });
 
 async function main(): Promise<number> {
-  // `data-source.js` ya cargó el `.env`.
+  // `data-source.js` ya cargó el `.env` (salvo con `pnpm deploy:seed`).
   // `DEFAULT_USER_ID` es opcional: sin él no se crea el usuario fijo.
   const defaultUserId = buildAppConfig(process.env).defaultUserId || undefined;
 

@@ -113,17 +113,17 @@ El contrato entre ambos es el documento OpenAPI que publica esta API; el front g
    cp .env.example .env
    ```
 
-   | Variable                  | Ejemplo                                                        | Para qué                                                                                                                                                              |
-   | ------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `PORT`                    | `3000`                                                         | Puerto de la API (3000 por defecto)                                                                                                                                   |
-   | `DATABASE_URL`            | `postgres://postgres:CHANGE_ME@localhost:5440/fluento-db`      | Conexión a `fluento-db`                                                                                                                                               |
-   | `DATABASE_URL_TEST`       | `postgres://postgres:CHANGE_ME@localhost:5440/fluento-db-test` | Conexión a `fluento-db-test` (solo pruebas e2e)                                                                                                                       |
-   | `CORS_ORIGIN`             | `http://localhost:5173`                                        | Origen del front permitido por CORS                                                                                                                                   |
-   | `NODE_ENV`                | `development`                                                  | `development` (por defecto), `test` o `production`. En `production` la cookie es `Secure` y se aplican las prohibiciones de abajo                                     |
-   | `DEFAULT_USER_ID`         | un UUID                                                        | Opcional y **solo para desarrollo local**: habilita "Continuar como …" con el usuario fijo que crea `pnpm seed`. Prohibido con `NODE_ENV=production`                  |
-   | `DB_MIGRATIONS_RUN`       | `true`                                                         | `true` aplica las migraciones pendientes al arrancar la app (opcional, `false` por defecto)                                                                           |
-   | `AUTH_RATE_LIMIT_ENABLED` | `true`                                                         | `false` desactiva los límites de intentos (lo usa `.env.test`). Opcional, `true` por defecto; con `NODE_ENV=production` no se puede apagar                            |
-   | `TRUST_PROXY_HOPS`        | `1`                                                            | Opcional: saltos de proxy de confianza para calcular la IP del cliente (`trust proxy` de Express). Solo un entero de 0 a 10; sin él no se confía en `X-Forwarded-For` |
+   | Variable                  | Ejemplo                                                        | Para qué                                                                                                                                                                                                              |
+   | ------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `PORT`                    | `3000`                                                         | Puerto de la API (3000 por defecto)                                                                                                                                                                                   |
+   | `DATABASE_URL`            | `postgres://postgres:CHANGE_ME@localhost:5440/fluento-db`      | Conexión a `fluento-db`                                                                                                                                                                                               |
+   | `DATABASE_URL_TEST`       | `postgres://postgres:CHANGE_ME@localhost:5440/fluento-db-test` | Conexión a `fluento-db-test` (solo pruebas e2e)                                                                                                                                                                       |
+   | `CORS_ORIGIN`             | `http://localhost:5173`                                        | Origen del front permitido por CORS                                                                                                                                                                                   |
+   | `NODE_ENV`                | `development`                                                  | `development` (por defecto), `test` o `production`. En `production` la cookie es `Secure` y se aplican las prohibiciones de abajo                                                                                     |
+   | `DEFAULT_USER_ID`         | un UUID                                                        | Opcional y **solo para desarrollo local**: habilita "Continuar como …" con el usuario fijo que crea `pnpm seed`. Prohibido con `NODE_ENV=production`                                                                  |
+   | `DB_MIGRATIONS_RUN`       | `true`                                                         | `true` aplica las migraciones pendientes al arrancar la app (opcional, `false` por defecto)                                                                                                                           |
+   | `AUTH_RATE_LIMIT_ENABLED` | `true`                                                         | `false` desactiva los límites de intentos (lo usa `.env.test`). Opcional, `true` por defecto; con `NODE_ENV=production` no se puede apagar                                                                            |
+   | `TRUST_PROXY_HOPS`        | `1`                                                            | Opcional: saltos de proxy de confianza para calcular la IP del cliente (`trust proxy` de Express). Solo un entero de 0 a 10; sin él no se confía en `X-Forwarded-For`. En producción (Render detrás de Vercel) es `2` |
 
    La app no arranca si falta una variable obligatoria o tiene un formato inválido.
 
@@ -230,10 +230,10 @@ Todos los errores tienen la misma forma `{ statusCode, code, message, details? }
 
 | Script                             | Qué hace                                                                                                                                                                                                                                                                                    |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm start`                       | Compila y arranca la API                                                                                                                                                                                                                                                                    |
+| `pnpm start`                       | Arranca la API ya compilada (`dist/main.js`, sin recompilar); es lo que corre Render. Ejecuta antes `pnpm build`                                                                                                                                                                            |
 | `pnpm start:dev`                   | Arranca la API y la reinicia al guardar cambios; con `DB_MIGRATIONS_RUN=true` aplica también las migraciones nuevas                                                                                                                                                                         |
 | `pnpm start:debug`                 | Como `start:dev`, con el inspector de Node activo                                                                                                                                                                                                                                           |
-| `pnpm start:prod`                  | Arranca la API ya compilada (`dist/main.js`)                                                                                                                                                                                                                                                |
+| `pnpm start:prod`                  | Igual que `pnpm start`                                                                                                                                                                                                                                                                      |
 | `pnpm build`                       | Compila a `dist/`                                                                                                                                                                                                                                                                           |
 | `pnpm lint`                        | ESLint sobre `src/` y `test/`                                                                                                                                                                                                                                                               |
 | `pnpm format`                      | Formatea `src/` y `test/` con Prettier                                                                                                                                                                                                                                                      |
@@ -247,7 +247,7 @@ Todos los errores tienen la misma forma `{ statusCode, code, message, details? }
 | `pnpm migration:revert`            | Compila y revierte la última migración aplicada                                                                                                                                                                                                                                             |
 | `pnpm migration:show`              | Compila y lista las migraciones indicando cuáles están aplicadas                                                                                                                                                                                                                            |
 | `pnpm seed`                        | Compila y carga en `DATABASE_URL` el vocabulario, la gramática, los diálogos y las historias de `content/` (u otras carpetas: `--dir`, `--grammar-dir`, `--dialogues-dir` o `--stories-dir`) y el usuario fijo con sus estadísticas; es idempotente y exige no tener migraciones pendientes |
-| `pnpm deploy`                      | `nest deploy`, incluido por el generador de Nest (sin uso en el entorno local)                                                                                                                                                                                                              |
+| `pnpm deploy:seed [archivo]`       | Compila, aplica las migraciones pendientes y carga el contenido en la base del archivo de entorno indicado (`.env.neon` por defecto, o `SEED_ENV_FILE`), sin leer `.env`. Ver [Despliegue](#despliegue-render--neon)                                                                        |
 
 ## Estructura del proyecto
 
@@ -352,6 +352,72 @@ pnpm lint && pnpm build && pnpm test && pnpm test:e2e
 ```
 
 Las e2e necesitan la base `fluento-db-test` disponible. En una máquina cargada pueden pasarse del tiempo por defecto; en ese caso, `pnpm test:e2e --testTimeout=60000`.
+
+## Despliegue (Render + Neon)
+
+Producción: la API en **Render** (plan Free, Node 24), la base en **Neon** (PostgreSQL) y el front en **Vercel**. El front reescribe `/api/*` hacia Render (rewrite externo), así que una petición recorre navegador → edge de Vercel → balanceador de Render → app, y para el navegador todo es del mismo origen (la URL de Vercel).
+
+### 1. Base de datos en Neon
+
+1. Crear el proyecto y la base en Neon.
+2. Copiar la cadena de conexión **directa** (el host sin `-pooler`) y terminarla en `?sslmode=verify-full`.
+3. Guardarla en `.env.neon`, en la raíz del repo (lo ignora git; nunca se sube):
+
+   ```dotenv
+   DATABASE_URL=postgres://<usuario>:<contraseña>@<host-directo>.neon.tech/<base>?sslmode=verify-full
+   ```
+
+   Sin `DEFAULT_USER_ID`: el usuario fijo es solo de desarrollo local.
+
+4. Aplicar las migraciones y cargar el contenido:
+
+   ```bash
+   pnpm deploy:seed              # usa .env.neon
+   pnpm deploy:seed otro.env     # u otro archivo (también SEED_ENV_FILE=otro.env)
+   ```
+
+   - Compila, aplica las migraciones pendientes (`typeorm migration:run`) y corre el seed (`dist/seed/main.js`).
+   - Solo usa las variables del archivo: no carga `.env` y descarta las variables de la app que vengan del shell, para no tocar por error la base local.
+   - Antes de empezar muestra el destino sin credenciales (`Destino: <host>/<base> (verify-full)`).
+   - Se niega si el archivo no existe, si no define `DATABASE_URL` o si define `DEFAULT_USER_ID`.
+   - Es idempotente: se puede repetir tras cada cambio de contenido; si no hay nada nuevo, no cambia nada.
+
+### 2. API en Render
+
+Con el blueprint [`render.yaml`](render.yaml) (New → Blueprint → este repo) se crea el servicio con todo configurado; Render pide al crear los valores de `DATABASE_URL` y `CORS_ORIGIN`. A mano (New → Web Service) los valores son:
+
+| Campo             | Valor                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Runtime / región  | Node, Virginia (cerca de Neon `us-east`), plan Free                                                                      |
+| Rama              | `main`                                                                                                                   |
+| Build Command     | `corepack enable && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NODE_ENV=development pnpm install --frozen-lockfile && pnpm build` |
+| Start Command     | `node dist/main.js`                                                                                                      |
+| Health Check Path | `/api/v1/health`                                                                                                         |
+
+`NODE_ENV=development` en la instalación es a propósito: Render aplica `NODE_ENV=production` también al build y pnpm omitiría las devDependencies, entre ellas `@nestjs/cli` (que compila).
+
+Variables de entorno:
+
+| Variable            | Valor                      | Nota                                                                                     |
+| ------------------- | -------------------------- | ---------------------------------------------------------------------------------------- |
+| `NODE_VERSION`      | `24`                       | Versión de Node del build y del runtime                                                  |
+| `NODE_ENV`          | `production`               | Cookie `Secure`; prohíbe `DEFAULT_USER_ID` y apagar los límites de intentos              |
+| `DATABASE_URL`      | la de `.env.neon`          | Secreta                                                                                  |
+| `CORS_ORIGIN`       | `https://<app>.vercel.app` | Exacta, sin barra final: el guard de `Origin` compara el header literal                  |
+| `TRUST_PROXY_HOPS`  | `2`                        | Vercel reemplaza `X-Forwarded-For` por la IP del cliente y Render le agrega la de Vercel |
+| `DB_MIGRATIONS_RUN` | `true`                     | Aplica al arrancar las migraciones que `pnpm deploy:seed` no haya aplicado               |
+| `PORT`              | (no se define)             | Lo pone Render                                                                           |
+
+### 3. Front en Vercel
+
+`CORS_ORIGIN` debe ser la URL de producción del front. Las mutaciones desde otra URL (por ejemplo, las de los deploys de preview de Vercel) responden 403 `FORBIDDEN_ORIGIN`.
+
+### Notas
+
+- `GET /api/v1/health` es público y hace un `SELECT 1`; es el health check de Render.
+- Swagger (`/api/docs` y `/api/docs-json`) sigue público en producción: solo describe la API, que ya es pública.
+- En el plan Free, Render duerme el servicio tras 15 minutos sin tráfico; la primera petición después tarda en responder mientras arranca.
+- Los límites de intentos se guardan en memoria: valen mientras haya una sola instancia.
 
 ## Flujo de trabajo
 
