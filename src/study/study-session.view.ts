@@ -17,11 +17,17 @@ import {
   expectedWrittenAnswer,
   writeInstruction,
 } from './exercise.rules.js';
+import { choiceHint, needsHint, writeHint } from './hint.rules.js';
 import type { PlanItem } from './session-plan.js';
 import type { StudySession } from './study-session.entity.js';
 
 /** Palabras por id: las del plan y sus opciones que siguen existiendo. */
 export type WordsById = ReadonlyMap<string, Word>;
+
+/** `user_words.wrongCount` por id de palabra; falta si la palabra es nueva. */
+export type WrongCountsByWord = ReadonlyMap<string, number>;
+
+const NO_WRONG_COUNTS: WrongCountsByWord = new Map();
 
 /** Texto con que se muestra una palabra propia que se borró. */
 export const DELETED_WORD_TEXT = '(palabra borrada)';
@@ -105,12 +111,14 @@ export function toExerciseResult(
 /**
  * Un ejercicio tal como lo ve el front. Sin `attempt` no incluye nada que
  * revele la respuesta (salvo la tarjeta de presentación de una palabra nueva,
- * que la muestra a propósito).
+ * que la muestra a propósito). `hint` se calcula aquí desde el ejercicio y la
+ * palabra (ver `hint.rules.ts`) y `needsHint` desde `wrongCounts`.
  */
 export function toExerciseDto(
   item: PlanItem,
   words: WordsById,
   attempt?: Attempt,
+  wrongCounts: WrongCountsByWord = NO_WRONG_COUNTS,
 ): ExerciseDto {
   const word = wordOf(words, item.wordId);
   const tail = {
@@ -124,6 +132,7 @@ export function toExerciseDto(
         : null,
     result: attempt ? toExerciseResult(item, word, attempt) : null,
   };
+  const hintFlag = { needsHint: needsHint(wrongCounts.get(word.id)) };
 
   if (item.type === 'choice') {
     return {
@@ -145,6 +154,8 @@ export function toExerciseDto(
         text: wordOf(words, option.wordId).meaningEs,
       })),
       ...tail,
+      hint: choiceHint(item),
+      ...hintFlag,
     };
   }
   return {
@@ -174,6 +185,8 @@ export function toExerciseDto(
           },
     options: null,
     ...tail,
+    hint: writeHint(expectedWrittenAnswer(word), word.exampleEs),
+    ...hintFlag,
   };
 }
 
@@ -254,6 +267,7 @@ export function toStudySessionDto(
   attempts: readonly Attempt[],
   words: WordsById,
   summary: SessionSummaryDto | null,
+  wrongCounts: WrongCountsByWord = NO_WRONG_COUNTS,
 ): StudySessionDto {
   const byExercise = new Map(attempts.map((a) => [a.exerciseId, a]));
   return {
@@ -264,7 +278,7 @@ export function toStudySessionDto(
     completedAt: session.completedAt?.toISOString() ?? null,
     progress: toProgress(session),
     exercises: session.plan.map((item) =>
-      toExerciseDto(item, words, byExercise.get(item.exerciseId)),
+      toExerciseDto(item, words, byExercise.get(item.exerciseId), wrongCounts),
     ),
     summary: session.status === 'completed' ? summary : null,
   };

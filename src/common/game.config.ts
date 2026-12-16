@@ -13,6 +13,17 @@ export const gameConfig = {
     5: 'write',
   },
   choice: { optionsCount: 4 },
+  /**
+   * Pistas de los ejercicios de palabras (estudio y Supervivencia). El back
+   * da el material en cada ejercicio (`hint`) y `needsHint`; el front decide
+   * cuándo mostrarla.
+   */
+  hints: {
+    /** `needsHint` es true si `user_words.wrongCount` llega a este valor. */
+    wordWrongCountThreshold: 3,
+    /** Fallos en la sesión/partida tras los que el front muestra la pista. */
+    sessionMistakesThreshold: 3,
+  },
   points: {
     choice: 10,
     write: 15,

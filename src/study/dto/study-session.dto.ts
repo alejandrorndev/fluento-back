@@ -4,6 +4,7 @@ import {
   NEW_ACHIEVEMENTS_PROPERTY,
 } from '../../achievements/dto/achievement.dto.js';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
+import { gameConfig } from '../../common/game.config.js';
 import {
   PARTS_OF_SPEECH,
   type PartOfSpeech,
@@ -240,6 +241,66 @@ export class WritePromptDto {
   instruction: string | null;
 }
 
+/** Pista de un `choice`: opciones incorrectas que el front puede tachar. */
+export class ChoiceHintDto {
+  @ApiProperty({
+    type: [String],
+    format: 'uuid',
+    description:
+      'Ids (de `options[].id`) de opciones incorrectas que la pista tacha: 2 con las 4 opciones habituales; siempre deja al menos una incorrecta y nunca incluye la correcta. Estables: no cambian al recargar/reanudar, y un reintento (mismas opciones en otro orden) tacha las mismas.',
+  })
+  eliminatedOptionIds: string[];
+}
+
+/** Pista de un `write`, calculada sobre la respuesta esperada. */
+export class WriteHintDto {
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Primer carácter de la respuesta esperada (tal como se escribe, p. ej. "p" o "I"). null si la respuesta tiene un solo carácter (sería la respuesta entera).',
+    example: 'p',
+  })
+  firstLetter: string | null;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Caracteres de la respuesta esperada sin contar espacios ("give up" → 6).',
+    example: 9,
+  })
+  length: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Palabras de la respuesta esperada ("give up" → 2).',
+    example: 1,
+  })
+  wordCount: number;
+
+  @ApiProperty({
+    type: 'integer',
+    isArray: true,
+    description:
+      'Caracteres de cada palabra, en orden ("give up" → [4, 2]); sirve para dibujar los huecos.',
+    example: [9],
+  })
+  wordLengths: number[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Traducción al español del ejemplo; null si la palabra no la tiene o si contiene la respuesta.',
+    example: 'Tuvimos que posponer la reunión.',
+  })
+  exampleEs: string | null;
+}
+
+const HINT_DESCRIPTION = `Material de la pista; el front la muestra tras varios fallos (${gameConfig.hints.sessionMistakesThreshold} en la sesión o partida, \`gameConfig.hints.sessionMistakesThreshold\`). Nunca contiene la respuesta. Siempre presente, también en ejercicios creados antes de existir las pistas (se calcula al leer).`;
+
 const exerciseCommon = {
   exerciseId: { format: 'uuid' },
   isNew: { description: 'La palabra no se había estudiado antes.' },
@@ -255,6 +316,9 @@ const exerciseCommon = {
     type: ExerciseResultDto,
     nullable: true,
     description: 'null mientras no se responde.',
+  },
+  needsHint: {
+    description: `true si al usuario le cuesta esta palabra: su \`wrongCount\` en \`user_words\` llega a ${gameConfig.hints.wordWrongCountThreshold}. El front puede ofrecer la pista desde el principio. false en una palabra nueva.`,
   },
 } as const;
 
@@ -292,6 +356,12 @@ export class ChoiceExerciseDto {
 
   @ApiProperty(exerciseCommon.result)
   result: ExerciseResultDto | null;
+
+  @ApiProperty({ type: ChoiceHintDto, description: HINT_DESCRIPTION })
+  hint: ChoiceHintDto;
+
+  @ApiProperty(exerciseCommon.needsHint)
+  needsHint: boolean;
 }
 
 /**
@@ -333,6 +403,12 @@ export class WriteExerciseDto {
 
   @ApiProperty(exerciseCommon.result)
   result: ExerciseResultDto | null;
+
+  @ApiProperty({ type: WriteHintDto, description: HINT_DESCRIPTION })
+  hint: WriteHintDto;
+
+  @ApiProperty(exerciseCommon.needsHint)
+  needsHint: boolean;
 }
 
 /** Un ejercicio de la sesión; se distingue por `type`. */
