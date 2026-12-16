@@ -49,7 +49,8 @@
         "be"
       ],
       "answer": "am",
-      "explanationEs": "Aquí va am."
+      "explanationEs": "Aquí va am.",
+      "translationEs": "Estoy cerca de casa."
     },
     {
       "type": "choice",
@@ -61,7 +62,8 @@
         "be"
       ],
       "answer": "am",
-      "explanationEs": "Aquí va am."
+      "explanationEs": "Aquí va am.",
+      "translationEs": "Estoy en el trabajo."
     },
     {
       "type": "choice",
@@ -73,7 +75,8 @@
         "be"
       ],
       "answer": "am",
-      "explanationEs": "Aquí va am."
+      "explanationEs": "Aquí va am.",
+      "translationEs": "Estoy cerca de la escuela."
     },
     {
       "type": "choice",
@@ -85,7 +88,8 @@
         "be"
       ],
       "answer": "am",
-      "explanationEs": "Aquí va am."
+      "explanationEs": "Aquí va am.",
+      "translationEs": "Estoy en la oficina."
     },
     {
       "type": "order",
@@ -108,7 +112,8 @@
         "be"
       ],
       "answer": "am",
-      "explanationEs": "Aquí va am."
+      "explanationEs": "Aquí va am.",
+      "translationEs": "Estoy cerca del parque."
     },
     {
       "type": "choice",
@@ -120,7 +125,8 @@
         "be"
       ],
       "answer": "am",
-      "explanationEs": "Aquí va am."
+      "explanationEs": "Aquí va am.",
+      "translationEs": "Estoy en el gimnasio."
     },
     {
       "type": "choice",
@@ -132,7 +138,8 @@
         "be"
       ],
       "answer": "am",
-      "explanationEs": "Aquí va am."
+      "explanationEs": "Aquí va am.",
+      "translationEs": "Estoy cerca del banco."
     },
     {
       "type": "choice",
@@ -144,7 +151,8 @@
         "be"
       ],
       "answer": "am",
-      "explanationEs": "Aquí va am."
+      "explanationEs": "Aquí va am.",
+      "translationEs": "Estoy en la tienda."
     },
     {
       "type": "order",

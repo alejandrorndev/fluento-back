@@ -82,6 +82,7 @@
         "seeing"
       ],
       "answer": "seen",
+      "translationEs": "He visto esa película tres veces.",
       "explanationEs": "Después de have va el participio: seen."
     },
     {
@@ -94,6 +95,7 @@
         "is"
       ],
       "answer": "has",
+      "translationEs": "Ella ha terminado su tarea.",
       "explanationEs": "Con she se usa has + participio."
     },
     {
@@ -106,6 +108,7 @@
         "Did"
       ],
       "answer": "Have",
+      "translationEs": "¿Alguna vez has estado en México?",
       "explanationEs": "Para preguntar por experiencias: Have you ever + participio."
     },
     {
@@ -118,6 +121,7 @@
         "since"
       ],
       "answer": "since",
+      "translationEs": "Hemos vivido aquí desde 2018.",
       "explanationEs": "2018 es el punto de inicio: since."
     },
     {
@@ -130,6 +134,7 @@
         "from"
       ],
       "answer": "for",
+      "translationEs": "Ellos han trabajado en esta empresa durante cinco años.",
       "explanationEs": "Five years es una duración: for."
     },
     {
@@ -142,6 +147,7 @@
         "do"
       ],
       "answer": "done",
+      "translationEs": "Él todavía no ha hecho la revisión de código.",
       "explanationEs": "Después de hasn't va el participio de do: done."
     },
     {
@@ -154,6 +160,7 @@
         "have lose"
       ],
       "answer": "have lost",
+      "translationEs": "He perdido mis llaves. No puedo abrir la puerta.",
       "explanationEs": "Acción reciente con resultado ahora: have + participio lost."
     },
     {
@@ -166,6 +173,7 @@
         "saw"
       ],
       "answer": "saw",
+      "translationEs": "La vi ayer en el supermercado.",
       "explanationEs": "Yesterday dice cuándo pasó: se usa pasado simple."
     },
     {

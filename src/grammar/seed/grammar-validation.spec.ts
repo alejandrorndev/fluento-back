@@ -18,6 +18,7 @@ function choice(overrides: Json = {}): Json {
     options: ['is', 'are', 'am', 'be'],
     answer: 'are',
     explanationEs: 'Con they se usa are.',
+    translationEs: 'Ellos están en la oficina.',
     ...overrides,
   };
 }
@@ -83,6 +84,14 @@ describe('validateGrammarContent', () => {
       title: 'El verbo to be',
       cefrLevel: 'A1',
       content: { table: null },
+    });
+    expect(result.exercises[0]).toEqual({
+      type: 'choice',
+      promptEn: 'They ___ at the office.',
+      options: ['is', 'are', 'am', 'be'],
+      answer: 'are',
+      explanationEs: 'Con they se usa are.',
+      translationEs: 'Ellos están en la oficina.',
     });
     expect(result.exercises[8]).toEqual({
       type: 'order',
@@ -202,6 +211,9 @@ describe('validateGrammarContent', () => {
       [choice({ options: ['is', 'Is', 'am', 'are'] }), 'options'],
       [choice({ answer: 'were' }), 'answer'],
       [choice({ explanationEs: '' }), 'explanationEs'],
+      [choice({ translationEs: undefined }), 'translationEs'],
+      [choice({ translationEs: '  ' }), 'translationEs'],
+      [choice({ translationEs: 42 }), 'translationEs'],
     ];
     for (const [exercise, field] of cases) {
       const issues = issuesOf([file(withExercise(exercise))]);
@@ -209,6 +221,36 @@ describe('validateGrammarContent', () => {
         expect.objectContaining({ field, exercise: '#1' }),
       ]);
     }
+  });
+
+  it('recorta translationEs y avisa con el mismo formato que los demás campos', () => {
+    const [result] = validateGrammarContent([
+      file(
+        lesson({
+          exercises: [
+            choice({ translationEs: '  Ellos están en la oficina.  ' }),
+            ...(lesson().exercises as Json[]).slice(1),
+          ],
+        }),
+      ),
+    ]);
+    expect(result.exercises[0]).toMatchObject({
+      translationEs: 'Ellos están en la oficina.',
+    });
+
+    const [issue] = issuesOf([
+      file(
+        lesson({
+          exercises: [
+            choice({ translationEs: undefined }),
+            ...(lesson().exercises as Json[]).slice(1),
+          ],
+        }),
+      ),
+    ]);
+    expect(formatIssue(issue)).toBe(
+      '01-verb-to-be.json, ejercicio #1, campo translationEs: es obligatorio',
+    );
   });
 
   it('valida cada order: palabras, answer y alsoAccepted', () => {

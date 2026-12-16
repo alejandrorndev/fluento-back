@@ -8,13 +8,16 @@ import {
   grammarPoints,
   isOrderCorrect,
   isPassed,
+  lacksTranslations,
   lessonStatuses,
   normalizeSentence,
   sameWords,
   sentenceWords,
+  withLessonTranslations,
 } from './grammar.rules.js';
 import type {
   AttemptChoiceExercise,
+  AttemptExercise,
   AttemptOrderExercise,
   GrammarChoiceContent,
   GrammarOrderContent,
@@ -34,6 +37,7 @@ const choice: GrammarChoiceContent = {
   options: ['is', 'are', 'am', 'be'],
   answer: 'are',
   explanationEs: 'Con they se usa are.',
+  translationEs: 'Ellos están en la oficina.',
 };
 
 const order: GrammarOrderContent = {
@@ -94,6 +98,7 @@ describe('buildAttemptExercises', () => {
       ],
       answer: 'are',
       explanationEs: 'Con they se usa are.',
+      translationEs: 'Ellos están en la oficina.',
       outcome: null,
     });
     expect(o).toMatchObject({
@@ -138,6 +143,90 @@ describe('buildAttemptExercises', () => {
       .join(' ');
     expect(sentence).toBe('will pass if you study you');
     expect(isOrderCorrect(sentence, order)).toBe(false);
+  });
+});
+
+describe('withLessonTranslations', () => {
+  /** Ejercicios de un intento creado antes de `translationEs`. */
+  function legacyAttempt(): AttemptExercise[] {
+    return buildAttemptExercises([choice, order], IDENTITY, ids()).map(
+      (exercise) => {
+        if (exercise.type !== 'choice') return exercise;
+        const { translationEs: _omitted, ...legacy } = exercise;
+        return legacy as unknown as AttemptExercise;
+      },
+    );
+  }
+
+  it('toma la traducción del choice de la lección con igual promptEn y answer', () => {
+    const exercises = legacyAttempt();
+    expect(lacksTranslations(exercises)).toBe(true);
+
+    const filled = withLessonTranslations(exercises, [order, choice]);
+
+    expect(filled[0]).toEqual({
+      ...exercises[0],
+      translationEs: 'Ellos están en la oficina.',
+    });
+    expect(lacksTranslations(filled)).toBe(false);
+    // No muta la entrada.
+    expect(exercises[0]).not.toHaveProperty('translationEs');
+  });
+
+  it('si la lección cambió la frase o la respuesta, queda null', () => {
+    const exercises = legacyAttempt();
+
+    const otherPrompt = withLessonTranslations(exercises, [
+      { ...choice, promptEn: 'They ___ in the office.' },
+    ]);
+    const otherAnswer = withLessonTranslations(exercises, [
+      { ...choice, answer: 'is' },
+    ]);
+    const noLesson = withLessonTranslations(exercises, []);
+
+    expect(otherPrompt[0]).toMatchObject({
+      type: 'choice',
+      translationEs: null,
+    });
+    expect(otherAnswer[0]).toMatchObject({
+      type: 'choice',
+      translationEs: null,
+    });
+    expect(noLesson[0]).toMatchObject({ type: 'choice', translationEs: null });
+  });
+
+  it('deja el order intacto', () => {
+    const exercises = legacyAttempt();
+
+    const filled = withLessonTranslations(exercises, [choice, order]);
+
+    expect(filled[1]).toBe(exercises[1]);
+    expect(filled[1]).not.toHaveProperty('translationEs');
+  });
+
+  it('no pisa una traducción ya guardada', () => {
+    const exercises = buildAttemptExercises([choice], IDENTITY, ids());
+    const saved = { ...exercises[0], translationEs: 'Guardada.' };
+
+    const filled = withLessonTranslations([saved], [choice]);
+
+    expect(filled[0]).toBe(saved);
+    expect(filled[0]).toMatchObject({ translationEs: 'Guardada.' });
+  });
+
+  it('conserva el resto del ejercicio, incluido lo respondido', () => {
+    const [legacy] = legacyAttempt();
+    const answered = {
+      ...legacy,
+      outcome: { answerGiven: 'is', correct: false },
+    } as AttemptExercise;
+
+    const [filled] = withLessonTranslations([answered], [choice]);
+
+    expect(filled).toEqual({
+      ...answered,
+      translationEs: 'Ellos están en la oficina.',
+    });
   });
 });
 

@@ -67,6 +67,7 @@
         "be"
       ],
       "answer": "is",
+      "translationEs": "El café se cultiva en Colombia.",
       "explanationEs": "Coffee es singular: is + participio."
     },
     {
@@ -79,6 +80,7 @@
         "does"
       ],
       "answer": "are",
+      "translationEs": "Estos teléfonos son fabricados en China.",
       "explanationEs": "These phones es plural: are + participio."
     },
     {
@@ -91,6 +93,7 @@
         "stole"
       ],
       "answer": "stolen",
+      "translationEs": "Mi bicicleta fue robada anoche.",
       "explanationEs": "En la pasiva va el participio: stolen."
     },
     {
@@ -103,6 +106,7 @@
         "was"
       ],
       "answer": "was",
+      "translationEs": "El correo fue enviado ayer.",
       "explanationEs": "Pasado y sujeto singular: was sent."
     },
     {
@@ -115,6 +119,7 @@
         "being"
       ],
       "answer": "be",
+      "translationEs": "La nueva oficina será inaugurada el próximo mes.",
       "explanationEs": "Pasiva en futuro: will be + participio."
     },
     {
@@ -127,6 +132,7 @@
         "with"
       ],
       "answer": "by",
+      "translationEs": "Esta canción fue escrita por mi cantante favorito.",
       "explanationEs": "Quien hace la acción se introduce con by."
     },
     {
@@ -139,6 +145,7 @@
         "wrote"
       ],
       "answer": "was written",
+      "translationEs": "Hamlet fue escrito por Shakespeare.",
       "explanationEs": "Hamlet recibe la acción: was + participio written."
     },
     {
@@ -151,6 +158,7 @@
         "is spoken"
       ],
       "answer": "is spoken",
+      "translationEs": "Aquí se habla español.",
       "explanationEs": "\"Aquí se habla español\" se dice con pasiva: is spoken."
     },
     {

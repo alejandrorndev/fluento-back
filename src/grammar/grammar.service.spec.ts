@@ -1,0 +1,382 @@
+import { jest } from '@jest/globals';
+import type { DataSource, EntityManager } from 'typeorm';
+import { FakeClock } from '../common/clock/testing/fake-clock.js';
+import type { ProgressUpdateDto } from '../progress-award/dto/progress-update.dto.js';
+import type { ProgressAwardService } from '../progress-award/progress-award.service.js';
+import type { User } from '../users/user.entity.js';
+import { GrammarAttempt } from './grammar-attempt.entity.js';
+import { GrammarLesson } from './grammar-lesson.entity.js';
+import { GrammarService } from './grammar.service.js';
+import type {
+  AttemptChoiceExercise,
+  AttemptExercise,
+  AttemptOrderExercise,
+  GrammarExerciseContent,
+} from './grammar.types.js';
+
+const USER = { id: 'user-1', timezone: 'America/Bogota' } as User;
+const TRANSLATION = 'Ellos están en la oficina.';
+
+const CONTENT: GrammarExerciseContent[] = [
+  {
+    type: 'choice',
+    promptEn: 'They ___ at the office.',
+    options: ['is', 'are', 'am', 'be'],
+    answer: 'are',
+    explanationEs: 'Con they se usa are.',
+    translationEs: TRANSLATION,
+  },
+  {
+    type: 'order',
+    promptEs: 'Ordena: Ella está cansada.',
+    words: ['tired', 'is', 'she'],
+    answer: 'She is tired.',
+    alsoAccepted: [],
+    explanationEs: null,
+  },
+];
+
+function lesson(): GrammarLesson {
+  return {
+    id: 'lesson-1',
+    slug: 'verb-to-be',
+    order: 1,
+    title: 'El verbo to be',
+    cefrLevel: 'A1',
+    summaryEs: 'Quién eres.',
+    content: { explanationEs: ['Uno.', 'Dos.'], table: null, examples: [] },
+    exercises: CONTENT,
+  } as unknown as GrammarLesson;
+}
+
+function choiceExercise(
+  over: Partial<AttemptChoiceExercise> = {},
+): AttemptChoiceExercise {
+  return {
+    exerciseId: 'ex-choice',
+    type: 'choice',
+    promptEn: 'They ___ at the office.',
+    options: [
+      { optionId: 'opt-is', text: 'is' },
+      { optionId: 'opt-are', text: 'are' },
+      { optionId: 'opt-am', text: 'am' },
+      { optionId: 'opt-be', text: 'be' },
+    ],
+    answer: 'are',
+    explanationEs: 'Con they se usa are.',
+    translationEs: TRANSLATION,
+    outcome: null,
+    ...over,
+  };
+}
+
+function orderExercise(): AttemptOrderExercise {
+  return {
+    exerciseId: 'ex-order',
+    type: 'order',
+    promptEs: 'Ordena: Ella está cansada.',
+    words: [
+      { wordId: 'w-is', text: 'is' },
+      { wordId: 'w-she', text: 'she' },
+      { wordId: 'w-tired', text: 'tired' },
+    ],
+    answer: 'She is tired.',
+    alsoAccepted: [],
+    explanationEs: null,
+    outcome: null,
+  };
+}
+
+/** Intento guardado antes de `translationEs`: su JSON no trae el campo. */
+function legacyChoiceExercise(): AttemptExercise {
+  const { translationEs: _omitted, ...legacy } = choiceExercise();
+  return legacy as unknown as AttemptExercise;
+}
+
+function attempt(exercises: AttemptExercise[]): GrammarAttempt {
+  return {
+    id: 'attempt-1',
+    userId: USER.id,
+    lessonId: 'lesson-1',
+    lesson: lesson(),
+    exercises,
+    status: 'open',
+    score: null,
+    total: exercises.length,
+    pointsAwarded: 0,
+    startedAt: new Date(),
+    submittedAt: null,
+  } as GrammarAttempt;
+}
+
+function progressDto(points: number): ProgressUpdateDto {
+  return {
+    pointsAwarded: points,
+    dailyBonus: 0,
+    totalPoints: 100 + points,
+    gameLevel: 2,
+    currentStreak: 3,
+    streakExtended: false,
+    newAchievements: [],
+  };
+}
+
+/** `current`: el intento que devuelve `findOne` (null: no hay abierto). */
+function setup(current: GrammarAttempt | null) {
+  const save = jest.fn(<T>(entity: T) => Promise.resolve(entity));
+  const findOne = jest.fn((entity: unknown, _options?: unknown) =>
+    Promise.resolve(entity === GrammarLesson ? lesson() : current),
+  );
+  const manager = {
+    find: jest.fn((entity: unknown) =>
+      Promise.resolve(entity === GrammarLesson ? [lesson()] : []),
+    ),
+    findBy: jest.fn(() => Promise.resolve([])),
+    findOne,
+    create: jest.fn((_entity: unknown, data: object) => ({
+      id: 'attempt-new',
+      ...data,
+    })),
+    save,
+  } as unknown as EntityManager;
+  const dataSource = {
+    manager,
+    transaction: (fn: (m: EntityManager) => unknown) => fn(manager),
+  } as unknown as DataSource;
+  const progressAward = {
+    award: jest.fn((_m: EntityManager, _u: User, points: number) =>
+      Promise.resolve(progressDto(points)),
+    ),
+  } as unknown as ProgressAwardService;
+  const service = new GrammarService(
+    dataSource,
+    progressAward,
+    new FakeClock(),
+    () => 0.5,
+  );
+  return { service, manager, save, findOne };
+}
+
+describe('GrammarService: translationEs', () => {
+  it('al crear un intento copia translationEs al ejercicio choice guardado', async () => {
+    const { service, save } = setup(null);
+
+    const { attempt: dto, created } = await service.startAttempt(
+      USER,
+      'verb-to-be',
+    );
+
+    expect(created).toBe(true);
+    const saved = save.mock.calls[0][0] as GrammarAttempt;
+    expect(saved.exercises[0]).toMatchObject({
+      type: 'choice',
+      translationEs: TRANSLATION,
+    });
+    expect(saved.exercises[1]).not.toHaveProperty('translationEs');
+    // El intento recién creado no la expone.
+    expect(JSON.stringify(dto)).not.toContain(TRANSLATION);
+    expect(dto.exercises[0]).not.toHaveProperty('translationEs');
+  });
+
+  it('el intento en curso no muestra la traducción de los ejercicios sin responder', async () => {
+    const { service } = setup(attempt([choiceExercise(), orderExercise()]));
+
+    const dto = await service.getAttempt(USER, 'attempt-1');
+
+    expect(JSON.stringify(dto)).not.toContain(TRANSLATION);
+    expect(dto.exercises[0]).not.toHaveProperty('translationEs');
+    expect(dto.results).toEqual([]);
+  });
+
+  it('al responder bien, el resultado trae translationEs', async () => {
+    const { service } = setup(attempt([choiceExercise(), orderExercise()]));
+
+    const response = await service.answer(USER, 'attempt-1', {
+      exerciseId: 'ex-choice',
+      optionId: 'opt-are',
+    });
+
+    expect(response.result).toMatchObject({
+      correct: true,
+      translationEs: TRANSLATION,
+    });
+  });
+
+  it('al responder mal, el resultado también trae translationEs', async () => {
+    const { service } = setup(attempt([choiceExercise(), orderExercise()]));
+
+    const response = await service.answer(USER, 'attempt-1', {
+      exerciseId: 'ex-choice',
+      optionId: 'opt-is',
+    });
+
+    expect(response.result).toMatchObject({
+      correct: false,
+      answerGiven: 'is',
+      translationEs: TRANSLATION,
+    });
+  });
+
+  it('en order translationEs es null', async () => {
+    const { service } = setup(attempt([choiceExercise(), orderExercise()]));
+
+    const response = await service.answer(USER, 'attempt-1', {
+      exerciseId: 'ex-order',
+      wordIds: ['w-she', 'w-is', 'w-tired'],
+    });
+
+    expect(response.result).toMatchObject({
+      type: 'order',
+      correct: true,
+      translationEs: null,
+    });
+  });
+
+  it('en un intento antiguo sin el campo, el resultado toma la traducción de la lección y queda guardada', async () => {
+    const { service, findOne, save } = setup(
+      attempt([legacyChoiceExercise(), orderExercise()]),
+    );
+
+    const response = await service.answer(USER, 'attempt-1', {
+      exerciseId: 'ex-choice',
+      optionId: 'opt-are',
+    });
+
+    expect(response.result.translationEs).toBe(TRANSLATION);
+    expect(findOne).toHaveBeenCalledWith(
+      GrammarLesson,
+      expect.objectContaining({ where: { id: 'lesson-1' } }),
+    );
+    const saved = save.mock.calls[0][0] as GrammarAttempt;
+    expect(saved.exercises[0]).toMatchObject({ translationEs: TRANSLATION });
+    expect(saved.exercises[1]).not.toHaveProperty('translationEs');
+  });
+
+  it('en un intento antiguo cuya frase cambió en la lección, translationEs es null', async () => {
+    const legacy = {
+      ...legacyChoiceExercise(),
+      promptEn: 'They ___ at home.',
+    } as AttemptExercise;
+    const { service } = setup(attempt([legacy]));
+
+    const response = await service.answer(USER, 'attempt-1', {
+      exerciseId: 'ex-choice',
+      optionId: 'opt-are',
+    });
+
+    expect(response.result.translationEs).toBeNull();
+  });
+
+  it('un intento que ya trae las traducciones no consulta la lección', async () => {
+    const { service, findOne } = setup(
+      attempt([choiceExercise(), orderExercise()]),
+    );
+
+    await service.answer(USER, 'attempt-1', {
+      exerciseId: 'ex-choice',
+      optionId: 'opt-are',
+    });
+
+    expect(findOne).toHaveBeenCalledTimes(1);
+    expect(findOne).not.toHaveBeenCalledWith(GrammarLesson, expect.anything());
+  });
+
+  it('al continuar un intento antiguo, lo respondido trae la traducción de la lección y lo pendiente no', async () => {
+    const answered = {
+      ...legacyChoiceExercise(),
+      outcome: { answerGiven: 'is', correct: false },
+    } as AttemptExercise;
+    const pending = {
+      ...legacyChoiceExercise(),
+      exerciseId: 'ex-choice-2',
+    };
+    const { service, save } = setup(attempt([answered, pending]));
+
+    const dto = await service.getAttempt(USER, 'attempt-1');
+
+    expect(dto.results).toEqual([
+      expect.objectContaining({
+        exerciseId: 'ex-choice',
+        translationEs: TRANSLATION,
+      }),
+    ]);
+    expect(dto.exercises[1]).not.toHaveProperty('translationEs');
+    expect(JSON.stringify(dto.exercises)).not.toContain(TRANSLATION);
+    // Leer no guarda nada.
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('al reanudar con startAttempt un intento antiguo, lo respondido trae la traducción', async () => {
+    const answered = {
+      ...legacyChoiceExercise(),
+      outcome: { answerGiven: 'are', correct: true },
+    } as AttemptExercise;
+    const { service } = setup(attempt([answered, orderExercise()]));
+
+    const { attempt: dto, created } = await service.startAttempt(
+      USER,
+      'verb-to-be',
+    );
+
+    expect(created).toBe(false);
+    expect(dto.results[0]).toMatchObject({ translationEs: TRANSLATION });
+  });
+
+  it('al continuar, solo los ejercicios ya respondidos traen la traducción', async () => {
+    const { service } = setup(
+      attempt([
+        choiceExercise({ outcome: { answerGiven: 'are', correct: true } }),
+        choiceExercise({
+          exerciseId: 'ex-choice-2',
+          translationEs: 'Otra traducción.',
+        }),
+      ]),
+    );
+
+    const dto = await service.getAttempt(USER, 'attempt-1');
+
+    expect(dto.results).toEqual([
+      expect.objectContaining({
+        exerciseId: 'ex-choice',
+        translationEs: TRANSLATION,
+      }),
+    ]);
+    expect(JSON.stringify(dto)).not.toContain('Otra traducción.');
+  });
+
+  it('al terminar, cada resultado choice trae su traducción (también en un intento antiguo)', async () => {
+    const { service, manager } = setup(
+      attempt([
+        choiceExercise({ outcome: { answerGiven: 'is', correct: false } }),
+        { ...orderExercise(), outcome: { answerGiven: 'x', correct: false } },
+        // Intento antiguo: la toma de la lección.
+        {
+          ...legacyChoiceExercise(),
+          exerciseId: 'ex-legacy',
+          outcome: { answerGiven: 'are', correct: true },
+        },
+      ]),
+    );
+    (manager as unknown as { createQueryBuilder: unknown }).createQueryBuilder =
+      () => {
+        const chain = {
+          insert: () => chain,
+          into: () => chain,
+          values: () => chain,
+          orIgnore: () => chain,
+          execute: () => Promise.resolve({}),
+        };
+        return chain;
+      };
+    (manager as unknown as { findOneOrFail: unknown }).findOneOrFail = () =>
+      Promise.resolve({ attempts: 0, bestScore: 0, passedAt: null });
+
+    const result = await service.submit(USER, 'attempt-1');
+
+    expect(result.results.map((r) => r.translationEs)).toEqual([
+      TRANSLATION,
+      null,
+      TRANSLATION,
+    ]);
+  });
+});

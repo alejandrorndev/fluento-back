@@ -66,6 +66,7 @@
         "to"
       ],
       "answer": "in",
+      "translationEs": "Mi cumpleaños es en junio.",
       "explanationEs": "Con meses se usa in."
     },
     {
@@ -78,6 +79,7 @@
         "on"
       ],
       "answer": "at",
+      "translationEs": "La daily es a las 9:30 a. m.",
       "explanationEs": "Con horas exactas se usa at."
     },
     {
@@ -90,6 +92,7 @@
         "in"
       ],
       "answer": "on",
+      "translationEs": "No trabajo los domingos.",
       "explanationEs": "Con días de la semana se usa on."
     },
     {
@@ -102,6 +105,7 @@
         "in"
       ],
       "answer": "in",
+      "translationEs": "Vivo en Colombia.",
       "explanationEs": "Con países y ciudades se usa in."
     },
     {
@@ -114,6 +118,7 @@
         "to"
       ],
       "answer": "on",
+      "translationEs": "Hay una foto de mi familia en la pared.",
       "explanationEs": "La pared es una superficie: on the wall."
     },
     {
@@ -126,6 +131,7 @@
         "on"
       ],
       "answer": "at",
+      "translationEs": "Normalmente leo por la noche.",
       "explanationEs": "Se dice at night, no in the night."
     },
     {
@@ -138,6 +144,7 @@
         "in"
       ],
       "answer": "at",
+      "translationEs": "Hoy ella está en casa porque está enferma.",
       "explanationEs": "La expresión fija es at home."
     },
     {
@@ -150,6 +157,7 @@
         "on"
       ],
       "answer": "on",
+      "translationEs": "Lanzamos la nueva versión el 5 de mayo.",
       "explanationEs": "Con fechas concretas se usa on."
     },
     {

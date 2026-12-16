@@ -65,6 +65,7 @@
         "am live"
       ],
       "answer": "live",
+      "translationEs": "Vivo en Bogotá.",
       "explanationEs": "Con I el verbo va en forma base: I live."
     },
     {
@@ -77,6 +78,7 @@
         "working"
       ],
       "answer": "works",
+      "translationEs": "Mi hermana trabaja en un banco.",
       "explanationEs": "My sister equivale a she: el verbo lleva -s."
     },
     {
@@ -89,6 +91,7 @@
         "watchs"
       ],
       "answer": "watches",
+      "translationEs": "Él ve televisión todas las noches.",
       "explanationEs": "Los verbos terminados en -ch agregan -es: watches."
     },
     {
@@ -101,6 +104,7 @@
         "has"
       ],
       "answer": "has",
+      "translationEs": "Laura tiene dos gatos.",
       "explanationEs": "Con he o she, have cambia a has."
     },
     {
@@ -113,6 +117,7 @@
         "isn't"
       ],
       "answer": "don't",
+      "translationEs": "Ellos no trabajan los domingos.",
       "explanationEs": "Con they la negación del presente simple es don't."
     },
     {
@@ -125,6 +130,7 @@
         "isn't"
       ],
       "answer": "doesn't",
+      "translationEs": "La app no funciona sin internet.",
       "explanationEs": "The app equivale a it: la negación es doesn't."
     },
     {
@@ -137,6 +143,7 @@
         "Do"
       ],
       "answer": "Does",
+      "translationEs": "¿Tu hermano juega fútbol?",
       "explanationEs": "Your brother equivale a he: la pregunta empieza con does."
     },
     {
@@ -149,6 +156,7 @@
         "eat"
       ],
       "answer": "eat",
+      "translationEs": "Ella no come carne.",
       "explanationEs": "Después de doesn't el verbo va en forma base, sin -s."
     },
     {

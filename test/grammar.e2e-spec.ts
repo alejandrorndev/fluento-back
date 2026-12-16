@@ -346,6 +346,8 @@ describe('Gramática (e2e)', () => {
       'correct',
       'alsoAccepted',
       'explanationEs',
+      'translationEs',
+      'Estoy cerca de casa',
       'outcome',
       'She is tired',
     ]) {
@@ -395,12 +397,14 @@ describe('Gramática (e2e)', () => {
       answerGiven: 'am',
       correctAnswer: 'am',
       explanationEs: 'Aquí va am.',
+      translationEs: 'Estoy cerca de casa.',
     });
     expect(result.results[6]).toMatchObject({
       type: 'choice',
       correct: false,
       answerGiven: 'is',
       correctAnswer: 'am',
+      translationEs: 'Estoy en el gimnasio.',
     });
     expect(result.results[9]).toEqual({
       exerciseId: expect.stringMatching(UUID) as unknown,
@@ -409,6 +413,7 @@ describe('Gramática (e2e)', () => {
       answerGiven: 'study pass if will you you',
       correctAnswer: 'you will pass if you study',
       explanationEs: null,
+      translationEs: null,
     });
 
     await expect(statsRow()).resolves.toEqual({
@@ -624,6 +629,7 @@ describe('Gramática (e2e)', () => {
         answerGiven: 'is',
         correctAnswer: 'am',
         explanationEs: 'Aquí va am.',
+        translationEs: 'Estoy cerca de casa.',
       },
       pointsAwarded: 0,
       answered: 1,
@@ -650,6 +656,7 @@ describe('Gramática (e2e)', () => {
         correct: true,
         answerGiven: 'she is tired',
         correctAnswer: 'She is tired.',
+        translationEs: null,
       },
       pointsAwarded: 5,
       answered: 2,
@@ -678,6 +685,128 @@ describe('Gramática (e2e)', () => {
       correct: true,
     });
     expect(stored[1].outcome).toBeNull();
+  });
+
+  it('translationEs: se guarda en el intento y solo llega al responder (acierte o no); null en order; los intentos antiguos la toman de la lección', async () => {
+    const attempt = await startOk(LESSON_1);
+    const right = await answersFor(attempt.id, () => true);
+    const wrong = await answersFor(attempt.id, () => false);
+
+    // Copiada al intento al crearlo; el order no la lleva.
+    const stored = await storedExercises(attempt.id);
+    expect(stored[0]).toMatchObject({
+      type: 'choice',
+      translationEs: 'Estoy cerca de casa.',
+    });
+    expect(stored[4]).not.toHaveProperty('translationEs');
+    // Antes de responder no se expone en ningún lado.
+    expect(JSON.stringify(attempt)).not.toContain('translationEs');
+    const fresh = (await getAttempt(attempt.id).expect(200))
+      .body as GrammarAttemptDto;
+    expect(JSON.stringify(fresh)).not.toContain('translationEs');
+
+    const hit = await answerOk(attempt.id, right[0]);
+    expect(hit.result).toMatchObject({
+      correct: true,
+      translationEs: 'Estoy cerca de casa.',
+    });
+    const miss = await answerOk(attempt.id, wrong[1]);
+    expect(miss.result).toMatchObject({
+      correct: false,
+      translationEs: 'Estoy en el trabajo.',
+    });
+
+    // Al continuar: en results la de lo respondido; nada en exercises.
+    const resumed = (await getAttempt(attempt.id).expect(200))
+      .body as GrammarAttemptDto;
+    expect(resumed.results.map((r) => r.translationEs)).toEqual([
+      'Estoy cerca de casa.',
+      'Estoy en el trabajo.',
+    ]);
+    expect(JSON.stringify(resumed.exercises)).not.toContain('translationEs');
+    expect(JSON.stringify(resumed.exercises)).not.toContain(
+      'Estoy cerca de la escuela',
+    );
+
+    // Intento guardado antes del campo: su JSON no lo trae → se toma de la
+    // lección (mismo promptEn y answer) y queda guardada al responder.
+    const stripTranslations = () =>
+      dataSource.query(
+        `UPDATE grammar_attempts
+         SET exercises = (
+           SELECT jsonb_agg(e - 'translationEs' ORDER BY i)
+           FROM jsonb_array_elements(exercises) WITH ORDINALITY AS t(e, i)
+         )
+         WHERE id = $1`,
+        [attempt.id],
+      );
+    await stripTranslations();
+    const legacyResumed = (await getAttempt(attempt.id).expect(200))
+      .body as GrammarAttemptDto;
+    expect(legacyResumed.results.map((r) => r.translationEs)).toEqual([
+      'Estoy cerca de casa.',
+      'Estoy en el trabajo.',
+    ]);
+    expect(JSON.stringify(legacyResumed.exercises)).not.toContain(
+      'translationEs',
+    );
+    // Leer no la guarda.
+    expect(
+      (await storedExercises(attempt.id)).some((e) => 'translationEs' in e),
+    ).toBe(false);
+
+    const legacy = await answerOk(attempt.id, right[2]);
+    expect(legacy.result).toMatchObject({
+      correct: true,
+      translationEs: 'Estoy cerca de la escuela.',
+    });
+    const filled = await storedExercises(attempt.id);
+    expect(filled[2]).toMatchObject({
+      translationEs: 'Estoy cerca de la escuela.',
+    });
+    expect(filled[3]).toMatchObject({ translationEs: 'Estoy en la oficina.' });
+    expect(filled[4]).not.toHaveProperty('translationEs');
+    // Lo pendiente sigue sin exponerse.
+    const afterLegacy = (await getAttempt(attempt.id).expect(200))
+      .body as GrammarAttemptDto;
+    expect(JSON.stringify(afterLegacy.exercises)).not.toContain(
+      'translationEs',
+    );
+    expect(JSON.stringify(afterLegacy.exercises)).not.toContain(
+      'Estoy en la oficina',
+    );
+
+    // La lección cambió la frase desde que se creó el intento: queda null.
+    await stripTranslations();
+    const [{ exercises: original }] = await dataSource.query<
+      { exercises: unknown }[]
+    >('SELECT exercises FROM grammar_lessons WHERE slug = $1', [LESSON_1]);
+    await dataSource.query(
+      `UPDATE grammar_lessons
+       SET exercises = jsonb_set(exercises, '{3,promptEn}', '"I ___ at the bank."')
+       WHERE slug = $1`,
+      [LESSON_1],
+    );
+    try {
+      const changed = await answerOk(attempt.id, right[3]);
+      expect(changed.result).toMatchObject({
+        correct: true,
+        translationEs: null,
+      });
+      const resumedChanged = (await getAttempt(attempt.id).expect(200))
+        .body as GrammarAttemptDto;
+      expect(resumedChanged.results.map((r) => r.translationEs)).toEqual([
+        'Estoy cerca de casa.',
+        'Estoy en el trabajo.',
+        'Estoy cerca de la escuela.',
+        null,
+      ]);
+    } finally {
+      await dataSource.query(
+        'UPDATE grammar_lessons SET exercises = $1 WHERE slug = $2',
+        [JSON.stringify(original), LESSON_1],
+      );
+    }
   });
 
   it('responder: 409 si se repite, 404 si el ejercicio o el intento no son, 400 si no corresponde', async () => {
@@ -1017,6 +1146,15 @@ describe('Gramática (e2e)', () => {
     expect(
       schemas.GrammarExerciseResultDto.properties.explanationEs,
     ).toMatchObject({ type: 'string', nullable: true });
+    expect(
+      schemas.GrammarExerciseResultDto.properties.translationEs,
+    ).toMatchObject({ type: 'string', nullable: true });
+    expect(schemas.GrammarExerciseResultDto.required).toContain(
+      'translationEs',
+    );
+    expect(
+      schemas.GrammarChoiceExerciseDto.properties.translationEs,
+    ).toBeUndefined();
     expect(schemas.GrammarAnswerDto.required).toEqual(['exerciseId']);
     expect(schemas.DashboardDto.required).toContain('grammar');
     expect(schemas.DashboardGrammarDto.properties.nextLesson).toMatchObject({
