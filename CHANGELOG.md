@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/alejandrorndev/fluento-back/compare/v1.0.0...v1.1.0) (2026-12-16)
+
+
+### Funcionalidades
+
+* **grammar:** traducción de la frase completa al responder ([fd971e0](https://github.com/alejandrorndev/fluento-back/commit/fd971e0d00f05e99d5fed3e2c1eef375d65b1dcc))
+* **grammar:** traducción de la frase completa al responder ([45e9cab](https://github.com/alejandrorndev/fluento-back/commit/45e9cab778e8a83c0fff4ef4e25af76961da73be))
+
 ## [1.0.0](https://github.com/alejandrorndev/fluento-back/compare/v0.9.0...v1.0.0) (2026-12-16)
 
 
