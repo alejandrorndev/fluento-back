@@ -22,6 +22,7 @@ import {
   type WordsById,
 } from '../study/study-session.view.js';
 import type { User } from '../users/user.entity.js';
+import type { ExerciseDto } from '../study/dto/study-session.dto.js';
 import type {
   SurvivalAbandonResultDto,
   SurvivalAnswerResultDto,
@@ -186,7 +187,7 @@ export class SurvivalService {
         pointsAwarded: run.pointsAwarded,
         isNewRecord,
         nextExercise: next
-          ? toExerciseDto(next, await this.wordsById(manager, [next]))
+          ? await this.exerciseDto(manager, user.id, next)
           : null,
         newAchievements: progress.newAchievements,
         progress,
@@ -348,11 +349,22 @@ export class SurvivalService {
       maxLives: gameConfig.survival.lives,
       score: run.score,
       bestScore,
-      exercise: item
-        ? toExerciseDto(item, await this.wordsById(manager, [item]))
-        : null,
+      exercise: item ? await this.exerciseDto(manager, run.userId, item) : null,
       pointsAwarded: run.pointsAwarded,
     };
+  }
+
+  /** El ejercicio para la API, con `needsHint` según `user_words`. */
+  private async exerciseDto(
+    manager: EntityManager,
+    userId: string,
+    item: PlanItem,
+  ): Promise<ExerciseDto> {
+    const words = await this.wordsById(manager, [item]);
+    const wrongCounts = await this.review.wrongCounts(manager, userId, [
+      item.wordId,
+    ]);
+    return toExerciseDto(item, words, undefined, wrongCounts);
   }
 
   /** Palabras del ejercicio (objetivo y opciones). */

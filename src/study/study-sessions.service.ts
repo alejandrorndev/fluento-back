@@ -224,9 +224,15 @@ export class StudySessionsService {
         manager,
         planWordIds(retry ? [item, retry] : [item]),
       );
+      // Ya con el `wrongCount` de esta respuesta.
+      const wrongCounts = retry
+        ? await this.review.wrongCounts(manager, user.id, [retry.wordId])
+        : undefined;
       return {
         ...toExerciseResult(item, word, attempt),
-        retryExercise: retry ? toExerciseDto(retry, words) : null,
+        retryExercise: retry
+          ? toExerciseDto(retry, words, undefined, wrongCounts)
+          : null,
         sessionProgress: toProgress(session),
         stats: {
           totalPoints: progress.totalPoints,
@@ -439,7 +445,12 @@ export class StudySessionsService {
       session.status === 'completed'
         ? await this.summaryOf(manager, session, user)
         : null;
-    return toStudySessionDto(session, attempts, words, summary);
+    const wrongCounts = await this.review.wrongCounts(
+      manager,
+      user.id,
+      session.plan.map((item) => item.wordId),
+    );
+    return toStudySessionDto(session, attempts, words, summary, wrongCounts);
   }
 
   private async wordsById(

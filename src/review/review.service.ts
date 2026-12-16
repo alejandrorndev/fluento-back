@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { type EntityManager, LessThanOrEqual } from 'typeorm';
+import { type EntityManager, In, LessThanOrEqual } from 'typeorm';
 import { gameConfig } from '../common/game.config.js';
 import { nextBox, nextReviewOn } from './review.rules.js';
 import { UserWord } from './user-word.entity.js';
@@ -118,6 +118,23 @@ export class ReviewService {
       .getRepository(UserWord)
       .find({ select: { wordId: true }, where: { userId } });
     return new Set(rows.map((row) => row.wordId));
+  }
+
+  /**
+   * `wrongCount` de las palabras empezadas de `wordIds`; las que no tienen
+   * fila (nuevas) no aparecen. Solo lectura.
+   */
+  async wrongCounts(
+    manager: EntityManager,
+    userId: string,
+    wordIds: readonly string[],
+  ): Promise<Map<string, number>> {
+    if (wordIds.length === 0) return new Map();
+    const rows = await manager.getRepository(UserWord).find({
+      select: { wordId: true, wrongCount: true },
+      where: { userId, wordId: In([...wordIds]) },
+    });
+    return new Map(rows.map((row) => [row.wordId, row.wrongCount]));
   }
 
   /** Palabras empezadas (con fila en `user_words`). */

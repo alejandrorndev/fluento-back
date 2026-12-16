@@ -1,4 +1,6 @@
+import { gameConfig } from '../common/game.config.js';
 import type { Word } from '../content/word.entity.js';
+import type { ChoiceExerciseDto } from './dto/study-session.dto.js';
 import type { Attempt } from './attempt.entity.js';
 import type { PlanItem } from './session-plan.js';
 import type { StudySession } from './study-session.entity.js';
@@ -93,6 +95,8 @@ describe('toExerciseDto', () => {
         exampleEs: 'Lo posponer.',
       },
       result: null,
+      hint: { eliminatedOptionIds: expect.any(Array) as string[] },
+      needsHint: false,
     });
   });
 
@@ -112,6 +116,68 @@ describe('toExerciseDto', () => {
       options: null,
       presentation: null,
       result: null,
+      hint: {
+        firstLetter: 'b',
+        length: 4,
+        wordCount: 1,
+        wordLengths: [4],
+        exampleEs: 'Lo reservar.',
+      },
+      needsHint: false,
+    });
+  });
+
+  describe('pista', () => {
+    it('choice: tacha 2 opciones incorrectas, nunca la correcta', () => {
+      const { hint } = toExerciseDto(choice, words) as ChoiceExerciseDto;
+      expect(hint.eliminatedOptionIds).toHaveLength(2);
+      expect(hint.eliminatedOptionIds).not.toContain('op-w1');
+    });
+
+    it('choice: igual al recargar y en el reintento', () => {
+      const first = toExerciseDto(choice, words) as ChoiceExerciseDto;
+      const retry = toExerciseDto(
+        {
+          ...choice,
+          exerciseId: 'e9',
+          isRetry: true,
+          options: [...(choice.options ?? [])].reverse(),
+        },
+        words,
+      ) as ChoiceExerciseDto;
+      expect((toExerciseDto(choice, words) as ChoiceExerciseDto).hint).toEqual(
+        first.hint,
+      );
+      expect(retry.hint.eliminatedOptionIds.sort()).toEqual(
+        [...first.hint.eliminatedOptionIds].sort(),
+      );
+    });
+
+    it('write: sobre el texto del marcador, no sobre term', () => {
+      const marked = new Map([
+        ...words,
+        [
+          'w5',
+          {
+            ...makeWord('w5', 'postpone', 'posponer'),
+            exampleEn: 'We {{postponed}} it.',
+          },
+        ],
+      ]);
+      const dto = toExerciseDto({ ...write, wordId: 'w5' }, marked);
+      expect(dto.hint).toMatchObject({ firstLetter: 'p', length: 9 });
+    });
+
+    it('needsHint según el wrongCount de la palabra', () => {
+      const threshold = gameConfig.hints.wordWrongCountThreshold;
+      const at = new Map([['w2', threshold]]);
+      const below = new Map([['w2', threshold - 1]]);
+      expect(toExerciseDto(write, words, undefined, at).needsHint).toBe(true);
+      expect(toExerciseDto(write, words, undefined, below).needsHint).toBe(
+        false,
+      );
+      // El conteo es por palabra: otra palabra no cuenta.
+      expect(toExerciseDto(choice, words, undefined, at).needsHint).toBe(false);
     });
   });
 
@@ -315,6 +381,23 @@ describe('resumen y sesión', () => {
       completedAt: null,
       summary: null,
     });
+  });
+
+  it('pasa los wrongCount a cada ejercicio (needsHint)', () => {
+    const wrongCounts = new Map([
+      ['w2', gameConfig.hints.wordWrongCountThreshold],
+    ]);
+    const dto = toStudySessionDto(session, attempts, words, null, wrongCounts);
+    expect(
+      dto.exercises.map((exercise) => [
+        exercise.exerciseId,
+        exercise.needsHint,
+      ]),
+    ).toEqual([
+      ['e1', false],
+      ['e2', true],
+      ['e3', true],
+    ]);
   });
 
   it('planWordIds junta objetivos y opciones sin repetir', () => {

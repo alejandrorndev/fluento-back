@@ -514,6 +514,137 @@ describe('Sesiones de estudio (e2e)', () => {
     });
   });
 
+  describe('pista (hint) y needsHint', () => {
+    /** La respuesta correcta de un ejercicio, como texto visible. */
+    const correctText = async (sessionId: string, exercise: ExerciseDto) => {
+      if (exercise.type === 'write') {
+        return markerText(byId.get(exercise.word.id)!.example_en)!;
+      }
+      const correct = await correctOptionId(sessionId, exercise.exerciseId);
+      return exercise.options.find((o) => o.id === correct)!.text;
+    };
+
+    it('trae el material de la pista sin la respuesta correcta', async () => {
+      await setProgress('agenda', 3, '2026-12-10');
+      await setProgress('follow up', 4, '2026-12-10');
+      await setProgress('delay', 1, '2026-12-10');
+      await setNewWordsPerDay(2);
+
+      const session = (await start().expect(201)).body as StudySessionDto;
+      expect(session.exercises.map((e) => e.type)).toEqual(
+        expect.arrayContaining(['write', 'choice']),
+      );
+      for (const exercise of session.exercises) {
+        const answer = await correctText(session.id, exercise);
+        expect(JSON.stringify(exercise.hint).toLowerCase()).not.toContain(
+          answer.toLowerCase(),
+        );
+        if (exercise.type === 'choice') {
+          const correct = await correctOptionId(
+            session.id,
+            exercise.exerciseId,
+          );
+          expect(exercise.hint.eliminatedOptionIds).toHaveLength(2);
+          expect(exercise.hint.eliminatedOptionIds).not.toContain(correct);
+          const optionIds = exercise.options.map((o) => o.id);
+          for (const id of exercise.hint.eliminatedOptionIds) {
+            expect(optionIds).toContain(id);
+          }
+        }
+      }
+
+      const writes = Object.fromEntries(
+        session.exercises
+          .filter((e) => e.type === 'write')
+          .map((e) => [termOf(e), e.hint]),
+      );
+      expect(writes.agenda).toEqual({
+        firstLetter: 'a',
+        length: 6,
+        wordCount: 1,
+        wordLengths: [6],
+        exampleEs: 'Por favor envía el orden del día antes de la llamada.',
+      });
+      expect(writes['follow up']).toEqual({
+        firstLetter: 'f',
+        length: 8,
+        wordCount: 2,
+        wordLengths: [6, 2],
+        exampleEs: 'Haré seguimiento con el cliente mañana.',
+      });
+
+      // El plan guardado no tiene pistas: se calculan al leer (también en
+      // sesiones abiertas antes de existir), y son las mismas al recargar.
+      const [{ plan }] = await dataSource.query<{ plan: PlanItem[] }[]>(
+        'SELECT plan FROM study_sessions WHERE id = $1',
+        [session.id],
+      );
+      expect(JSON.stringify(plan)).not.toContain('hint');
+      const reloaded = (await getSession(session.id).expect(200))
+        .body as StudySessionDto;
+      expect(reloaded.exercises.map((e) => e.hint)).toEqual(
+        session.exercises.map((e) => e.hint),
+      );
+    });
+
+    it('el reintento tacha las mismas opciones', async () => {
+      await setProgress('delay', 1, '2026-12-10');
+      await setNewWordsPerDay(0);
+
+      const session = (await start().expect(201)).body as StudySessionDto;
+      const [exercise] = session.exercises;
+      expect(exercise.type).toBe('choice');
+      const result = (
+        await answer(
+          session.id,
+          exercise.exerciseId,
+          await wrongAnswer(session.id, exercise),
+        ).expect(201)
+      ).body as AnswerResultDto;
+      const retry = result.retryExercise!;
+      expect(retry).toMatchObject({ type: 'choice', isRetry: true });
+      if (retry.type !== 'choice' || exercise.type !== 'choice') return;
+      expect([...retry.hint.eliminatedOptionIds].sort()).toEqual(
+        [...exercise.hint.eliminatedOptionIds].sort(),
+      );
+    });
+
+    it('needsHint según user_words.wrongCount de la palabra', async () => {
+      await setProgress('agenda', 3, '2026-12-10');
+      await setProgress('delay', 1, '2026-12-10');
+      await setNewWordsPerDay(1);
+      await dataSource.query(
+        'UPDATE user_words SET wrong_count = $1 WHERE user_id = $2 AND word_id = $3',
+        [3, userId, words.get('agenda')!.id],
+      );
+      await dataSource.query(
+        'UPDATE user_words SET wrong_count = $1 WHERE user_id = $2 AND word_id = $3',
+        [2, userId, words.get('delay')!.id],
+      );
+
+      const session = (await start().expect(201)).body as StudySessionDto;
+      const flags = Object.fromEntries(
+        session.exercises.map((e) => [termOf(e), e.needsHint]),
+      );
+      expect(flags.agenda).toBe(true);
+      expect(flags.delay).toBe(false);
+      // La palabra nueva no tiene fila.
+      const fresh = session.exercises.find((e) => e.isNew)!;
+      expect(fresh.needsHint).toBe(false);
+
+      // Al fallar `delay` llega a 3: el reintento ya lo indica.
+      const delay = session.exercises.find((e) => termOf(e) === 'delay')!;
+      const result = (
+        await answer(
+          session.id,
+          delay.exerciseId,
+          await wrongAnswer(session.id, delay),
+        ).expect(201)
+      ).body as AnswerResultDto;
+      expect(result.retryExercise?.needsHint).toBe(true);
+    });
+  });
+
   describe('reglas de repaso con reloj controlado', () => {
     it('una palabra acertada no vuelve hasta su fecha', async () => {
       const first = (await start({ topicId: topics.travel }).expect(201))
@@ -900,5 +1031,24 @@ describe('Sesiones de estudio (e2e)', () => {
     expect(schemas.WriteExerciseDto.properties.type).toMatchObject({
       enum: ['write'],
     });
+    expect(schemas.ChoiceExerciseDto.properties.hint).toMatchObject({
+      allOf: [{ $ref: '#/components/schemas/ChoiceHintDto' }],
+    });
+    expect(schemas.WriteExerciseDto.properties.hint).toMatchObject({
+      allOf: [{ $ref: '#/components/schemas/WriteHintDto' }],
+    });
+    expect(schemas.ChoiceExerciseDto.properties.needsHint).toMatchObject({
+      type: 'boolean',
+    });
+    expect(Object.keys(schemas.WriteHintDto.properties).sort()).toEqual([
+      'exampleEs',
+      'firstLetter',
+      'length',
+      'wordCount',
+      'wordLengths',
+    ]);
+    expect(Object.keys(schemas.ChoiceHintDto.properties)).toEqual([
+      'eliminatedOptionIds',
+    ]);
   });
 });

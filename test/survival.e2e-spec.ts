@@ -307,6 +307,52 @@ describe('Supervivencia (e2e)', () => {
     expect(JSON.stringify(current)).not.toContain('wordId');
   });
 
+  it('trae la pista sin la respuesta y needsHint según wrongCount', async () => {
+    // Cajas 1–2 dan `choice`; 3–5 dan `write`. Las impares fallaron 3 veces.
+    await startWords(20, (i) => (i % 2 === 0 ? 1 : 4));
+    await dataSource.query(
+      'UPDATE user_words SET wrong_count = 3 WHERE user_id = $1 AND word_id = ANY($2)',
+      [userId, wordIds.slice(0, 20).filter((_, i) => i % 2 === 1)],
+    );
+    const hard = new Set(wordIds.slice(0, 20).filter((_, i) => i % 2 === 1));
+
+    const run = (await start().expect(201)).body as SurvivalRunDto;
+    const reloaded = (await getRun(run.id).expect(200)).body as SurvivalRunDto;
+    expect(reloaded.exercise!.hint).toEqual(run.exercise!.hint);
+
+    const exercises: ExerciseDto[] = [run.exercise!];
+    let current = run.exercise!;
+    for (let i = 0; i < 4; i++) {
+      const item = await storedExercise(run.id);
+      expect(JSON.stringify(item)).not.toContain('hint');
+      const correct =
+        current.type === 'write'
+          ? markerText(examples.get(item.wordId)!)!
+          : item.options!.find((o) => o.wordId === item.wordId)!.optionId;
+      const hint = JSON.stringify(current.hint).toLowerCase();
+      if (current.type === 'choice') {
+        expect(current.hint.eliminatedOptionIds).toHaveLength(2);
+        expect(current.hint.eliminatedOptionIds).not.toContain(correct);
+        const meaning = current.options.find((o) => o.id === correct)!.text;
+        expect(hint).not.toContain(meaning.toLowerCase());
+      } else {
+        expect(hint).not.toContain(correct.toLowerCase());
+        expect(current.hint).toMatchObject({
+          firstLetter: correct[0],
+          length: correct.length,
+          wordCount: 1,
+        });
+      }
+      expect(current.needsHint).toBe(hard.has(current.word.id));
+      const result = await play(run.id, current, true);
+      current = result.nextExercise!;
+      exercises.push(current);
+    }
+    expect(new Set(exercises.map((e) => e.type))).toEqual(
+      new Set(['choice', 'write']),
+    );
+  });
+
   it('una partida hasta perder: vidas, puntos por acierto al instante, actividad y récord', async () => {
     // La última actividad fue ayer: la primera respuesta mueve la racha.
     await dataSource.query(
