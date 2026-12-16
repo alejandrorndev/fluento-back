@@ -246,6 +246,7 @@ Todos los errores tienen la misma forma `{ statusCode, code, message, details? }
 | `pnpm migration:run`               | Compila y aplica las migraciones pendientes en `DATABASE_URL`                                                                                                                                                                                                                               |
 | `pnpm migration:revert`            | Compila y revierte la última migración aplicada                                                                                                                                                                                                                                             |
 | `pnpm migration:show`              | Compila y lista las migraciones indicando cuáles están aplicadas                                                                                                                                                                                                                            |
+| `pnpm migration:check`             | Compila y falla si las entidades difieren del esquema de `DATABASE_URL` (que debe tener todas las migraciones aplicadas): detecta un cambio de esquema sin migración. Lo usa el CI                                                                                                          |
 | `pnpm seed`                        | Compila y carga en `DATABASE_URL` el vocabulario, la gramática, los diálogos y las historias de `content/` (u otras carpetas: `--dir`, `--grammar-dir`, `--dialogues-dir` o `--stories-dir`) y el usuario fijo con sus estadísticas; es idempotente y exige no tener migraciones pendientes |
 | `pnpm deploy:seed [archivo]`       | Compila, aplica las migraciones pendientes y carga el contenido en la base del archivo de entorno indicado (`.env.neon` por defecto, o `SEED_ENV_FILE`), sin leer `.env`. Ver [Despliegue](#despliegue-render--neon)                                                                        |
 
@@ -353,6 +354,22 @@ pnpm lint && pnpm build && pnpm test && pnpm test:e2e
 
 Las e2e necesitan la base `fluento-db-test` disponible. En una máquina cargada pueden pasarse del tiempo por defecto; en ese caso, `pnpm test:e2e --testTimeout=60000`.
 
+## Integración continua
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) corre el job `ci` en cada pull request y cada push a `main` y `develop` (una ejecución nueva del mismo ref cancela la anterior). Es el check requerido antes de que Render despliegue `main`. Con un PostgreSQL 16 efímero, comprueba en orden:
+
+1. Instalación con `pnpm install --frozen-lockfile` (Node 24 y la versión de pnpm de `packageManager`).
+2. `pnpm lint`, `pnpm build` y las pruebas unitarias (`pnpm test`).
+3. **Esquema sin migración pendiente**: aplica todas las migraciones a una base vacía y corre `scripts/migration-check.mjs` (lo mismo que `typeorm migration:generate --check`); falla si una entidad cambió sin su migración en `src/database/migrations.ts`. El script ignora cuatro diferencias conocidas que TypeORM no puede expresar en las entidades (dos índices parciales, un `CHECK` y el default jsonb de `story_runs.options`) y avisa si alguna deja de aparecer.
+4. Las e2e, contra su propia base (las variables de `.env.test`, que no está en el repo, se definen en el workflow).
+5. **Arranque como en Render**: `pnpm start` con `NODE_ENV=production` y las variables de `render.yaml` contra una base vacía (aplica las migraciones al arrancar); falla si `/api/v1/health` no responde en 60 s y muestra el log del servidor.
+
+En local, el paso 3 es `pnpm migration:check` con `DATABASE_URL` apuntando a una base migrada.
+
+### Antes de cada push (hook local)
+
+`pnpm install` activa el hook versionado `.githooks/pre-push` (`git config core.hooksPath .githooks`). Antes de cada `git push` corre lint y las pruebas unitarias (en el front también el formato; en el back también el build) y cancela el push si algo falla. Para una emergencia: `git push --no-verify`; el CI lo revisa igual en GitHub.
+
 ## Despliegue (Render + Neon)
 
 Producción: la API en **Render** (plan Free, Node 24), la base en **Neon** (PostgreSQL) y el front en **Vercel**. El front reescribe `/api/*` hacia Render (rewrite externo), así que una petición recorre navegador → edge de Vercel → balanceador de Render → app, y para el navegador todo es del mismo origen (la URL de Vercel).
@@ -407,6 +424,12 @@ Variables de entorno:
 | `TRUST_PROXY_HOPS`  | `2`                        | Vercel reemplaza `X-Forwarded-For` por la IP del cliente y Render le agrega la de Vercel |
 | `DB_MIGRATIONS_RUN` | `true`                     | Aplica al arrancar las migraciones que `pnpm deploy:seed` no haya aplicado               |
 | `PORT`              | (no se define)             | Lo pone Render                                                                           |
+
+Con `NODE_ENV=production` la app no arranca si la configuración es peligrosa o incompleta, y reporta todos los problemas juntos (el mensaje nunca incluye el valor de `DATABASE_URL`):
+
+- `CORS_ORIGIN` debe ser solo el origen `https://` del front, sin ruta, query ni barra final (`https://fluento-front-app.vercel.app`); se rechazan `*` y `http://`.
+- `TRUST_PROXY_HOPS` es obligatoria.
+- `DATABASE_URL` debe llevar `sslmode=require`, `verify-ca` o `verify-full` en la query, salvo que el host sea `localhost` o `127.0.0.1` (un Postgres local, como en el CI).
 
 ### 3. Front en Vercel
 
