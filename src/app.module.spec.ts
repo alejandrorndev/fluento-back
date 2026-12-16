@@ -1,7 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
-import { AppModule } from './app.module.js';
 import { DatabaseModule } from './database/database.module.js';
 
 @Global()
@@ -39,6 +38,9 @@ describe('AppModule', () => {
   });
 
   it('se construye', async () => {
+    // Import dinámico: `ConfigModule.forRoot` valida el entorno al cargar el
+    // módulo, así que las variables tienen que existir antes (en CI no hay `.env`).
+    const { AppModule } = await import('./app.module.js');
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     })

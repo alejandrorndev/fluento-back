@@ -1,0 +1,9 @@
+#!/bin/sh
+# Antes de cada `git push`: lint, compilación y pruebas unitarias. Si algo falla, el push se cancela.
+# Emergencia: `git push --no-verify` (el CI lo revisa igual en GitHub).
+set -e
+echo "pre-push: lint, build y pruebas unitarias…"
+pnpm lint
+pnpm build
+pnpm test --silent
+echo "pre-push: OK"

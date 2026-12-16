@@ -14,29 +14,29 @@ describe('HealthController', () => {
     return { controller, status, response: { status } as unknown as Response };
   }
 
-  it('responde 200 si la base está arriba', async () => {
-    const { controller, status, response } = setup({
+  it('responde 200 si la base está arriba, con versión y commit', async () => {
+    const body: HealthResponseDto = {
       status: 'ok',
       database: 'up',
-    });
+      version: '0.6.0',
+      commit: 'a1b2c3d',
+    };
+    const { controller, status, response } = setup(body);
 
-    await expect(controller.check(response)).resolves.toEqual({
-      status: 'ok',
-      database: 'up',
-    });
+    await expect(controller.check(response)).resolves.toEqual(body);
     expect(status).not.toHaveBeenCalled();
   });
 
-  it('responde 503 si la base está caída', async () => {
-    const { controller, status, response } = setup({
+  it('responde 503 si la base está caída, también con versión y commit', async () => {
+    const body: HealthResponseDto = {
       status: 'error',
       database: 'down',
-    });
+      version: '0.6.0',
+      commit: null,
+    };
+    const { controller, status, response } = setup(body);
 
-    await expect(controller.check(response)).resolves.toEqual({
-      status: 'error',
-      database: 'down',
-    });
+    await expect(controller.check(response)).resolves.toEqual(body);
     expect(status).toHaveBeenCalledWith(503);
   });
 });

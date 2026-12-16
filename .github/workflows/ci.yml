@@ -1,0 +1,148 @@
+# Integración continua: valida cada PR y cada push a main/develop antes de que
+# Render despliegue (ver "Integración continua" en el README).
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+# Una ejecución nueva del mismo ref cancela la anterior.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # El nombre del job es el check requerido de la rama: no cambiarlo.
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fluento
+          POSTGRES_PASSWORD: fluento
+          POSTGRES_DB: fluento_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fluento -d fluento_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Credenciales solo del contenedor de servicio (efímero), no secretos.
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: fluento
+      PGPASSWORD: fluento
+      PG_BASE_URL: postgres://fluento:fluento@localhost:5432
+      # No hay .env en CI; que ningún script intente cargarlo.
+      FLUENTO_SKIP_DOTENV: '1'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Sin `version`: usa el campo packageManager de package.json.
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Instalar Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+
+      - name: Pruebas unitarias
+        run: pnpm test
+
+      # Bases separadas: e2e, comprobación de esquema y arranque en limpio.
+      - name: Crear bases de prueba
+        run: |
+          for db in fluento_e2e fluento_schema fluento_boot; do
+            psql -v ON_ERROR_STOP=1 -d fluento_ci -c "CREATE DATABASE \"$db\""
+          done
+
+      # Aplica todas las migraciones (src/database/migrations.ts) a una base
+      # vacía y compara el resultado con las entidades (lo que haría
+      # `typeorm migration:generate --check`, salvo las diferencias conocidas
+      # que lista el script): falla si hay cambios de esquema sin migración.
+      - name: Esquema sin migraciones pendientes
+        env:
+          DATABASE_URL: ${{ env.PG_BASE_URL }}/fluento_schema
+        run: |
+          node node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js
+          node scripts/migration-check.mjs
+
+      - name: Pruebas e2e
+        env:
+          # setup-e2e.ts cambia DATABASE_URL por DATABASE_URL_TEST (deben diferir).
+          DATABASE_URL: ${{ env.PG_BASE_URL }}/fluento_ci
+          DATABASE_URL_TEST: ${{ env.PG_BASE_URL }}/fluento_e2e
+          CORS_ORIGIN: http://localhost:5173
+          # Usuario fijo que usan las e2e (el mismo de .env.example).
+          DEFAULT_USER_ID: 029e5e6d-fc62-48d2-bacb-3856daf09a14
+          # Lo que pone .env.test (no está en el repo).
+          AUTH_RATE_LIMIT_ENABLED: 'false'
+        run: >-
+          node --experimental-vm-modules --no-warnings=ExperimentalWarning
+          node_modules/jest/bin/jest.js --config ./test/jest-e2e.config.mjs
+          --testTimeout=60000
+
+      # Arranca dist/main.js como en Render (render.yaml) contra una base vacía
+      # y espera a que responda el health check.
+      - name: Arranque como en Render
+        env:
+          NODE_ENV: production
+          NODE_OPTIONS: --max-old-space-size=400
+          DB_MIGRATIONS_RUN: 'true'
+          TRUST_PROXY_HOPS: '2'
+          CORS_ORIGIN: https://example.vercel.app
+          # Host localhost: en producción no se exige sslmode.
+          DATABASE_URL: ${{ env.PG_BASE_URL }}/fluento_boot
+          PORT: '3000'
+        run: |
+          pnpm start > server.log 2>&1 &
+          server_pid=$!
+          ok=false
+          for _ in $(seq 1 60); do
+            if curl -fsS --max-time 5 http://localhost:3000/api/v1/health 2>/dev/null; then
+              ok=true
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              echo "::error::El servidor terminó antes de responder"
+              break
+            fi
+            sleep 1
+          done
+          echo
+          if [ "$ok" != true ]; then
+            echo "::error::/api/v1/health no respondió en 60 s"
+            echo "----- log del servidor -----"
+            cat server.log
+            kill "$server_pid" 2>/dev/null || true
+            exit 1
+          fi
+          echo "Health check OK"
+          kill "$server_pid" 2>/dev/null || true

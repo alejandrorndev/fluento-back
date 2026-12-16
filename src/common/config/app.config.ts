@@ -18,6 +18,11 @@ export interface AppConfig {
   migrationsRun: boolean;
   /** Límites de intentos activos (`AUTH_RATE_LIMIT_ENABLED`, por defecto sí). */
   rateLimitEnabled: boolean;
+  /**
+   * Commit desplegado: los 7 primeros caracteres de `RENDER_GIT_COMMIT` (la
+   * inyecta Render), o null si no existe (local, CI).
+   */
+  gitCommit: string | null;
 }
 
 type Env = Record<string, string | undefined>;
@@ -37,6 +42,7 @@ export function buildAppConfig(env: Env): AppConfig {
     trustProxyHops: env.TRUST_PROXY_HOPS ? Number(env.TRUST_PROXY_HOPS) : null,
     migrationsRun: env.DB_MIGRATIONS_RUN === 'true',
     rateLimitEnabled: env.AUTH_RATE_LIMIT_ENABLED !== 'false',
+    gitCommit: env.RENDER_GIT_COMMIT ? env.RENDER_GIT_COMMIT.slice(0, 7) : null,
   };
 }
 

@@ -1,0 +1,78 @@
+# Versionado con release-please (ver "Versiones" en el README). Con cada push a
+# main abre o actualiza el PR "chore(main): release X.Y.Z"; al fusionarlo crea
+# el tag vX.Y.Z, la Release de GitHub y el CHANGELOG, y luego trae main a develop.
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+
+# Una release a la vez: nunca se cancela una en curso.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      # Con GITHUB_TOKEN el PR de la release no dispararía el CI, y el ruleset
+      # de main exige el check `ci`: hace falta un PAT. Sin él, se falla aquí.
+      - name: Comprobar el token
+        env:
+          RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_PLEASE_TOKEN" ]; then
+            echo "::error::Falta el secret RELEASE_PLEASE_TOKEN (PAT fine-grained con Contents y Pull requests en lectura y escritura). Sin él, el PR de la release no dispararía el CI; no se usa GITHUB_TOKEN."
+            exit 1
+          fi
+
+      # La configuración (release-type node, tags vX.Y.Z, secciones del
+      # CHANGELOG) está en release-please-config.json y la versión actual en
+      # .release-please-manifest.json.
+      - name: release-please
+        id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          target-branch: main
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Tras una release, develop recibe el commit de la versión y el CHANGELOG.
+  # develop no está protegida, así que se empuja directo.
+  sync-develop:
+    name: sync-develop
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          fetch-depth: 0
+
+      - name: Fusionar main en develop
+        env:
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout develop
+          if ! git merge --no-ff origin/main -m "chore: sincroniza main en develop tras la release ${TAG_NAME}"; then
+            git merge --abort || true
+            echo "::error::Conflicto al fusionar main en develop tras la release ${TAG_NAME}. Hay que hacer el merge a mano: git checkout develop && git merge origin/main, resolver los conflictos y hacer push."
+            exit 1
+          fi
+          git push origin develop

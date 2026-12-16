@@ -1,12 +1,13 @@
 {
   "name": "fluento-back",
-  "version": "0.0.1",
+  "version": "0.6.0",
   "description": "",
   "author": "",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
+    "prepare": "node scripts/install-hooks.mjs",
     "build": "nest build",
     "format": "prettier --write --no-error-on-unmatched-pattern \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "node dist/main.js",
@@ -23,6 +24,7 @@
     "migration:run": "nest build && typeorm migration:run -d dist/database/data-source.js",
     "migration:revert": "nest build && typeorm migration:revert -d dist/database/data-source.js",
     "migration:show": "nest build && typeorm migration:show -d dist/database/data-source.js",
+    "migration:check": "nest build && node scripts/migration-check.mjs",
     "seed": "nest build && node dist/seed/main.js",
     "deploy:seed": "nest build && node scripts/deploy-seed.mjs"
   },

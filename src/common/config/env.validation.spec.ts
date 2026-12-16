@@ -6,6 +6,23 @@ const validEnv = {
   DEFAULT_USER_ID: '029e5e6d-fc62-48d2-bacb-3856daf09a14',
 };
 
+/** Un entorno de producción válido (Render detrás de Vercel, base en Neon). */
+const productionEnv = {
+  NODE_ENV: 'production',
+  DATABASE_URL:
+    'postgres://fluento:s3cr3t-pass@ep-x.us-east-2.aws.neon.tech/fluento?sslmode=verify-full',
+  CORS_ORIGIN: 'https://fluento-front-app.vercel.app',
+  TRUST_PROXY_HOPS: '2',
+};
+
+/** Valida como lo hace `ConfigModule` (todos los errores juntos). */
+function validateAll(env: Record<string, string>) {
+  return envValidationSchema.validate(env, {
+    abortEarly: false,
+    allowUnknown: true,
+  });
+}
+
 describe('envValidationSchema', () => {
   it('acepta un entorno válido y da valor por defecto a PORT', () => {
     const result = envValidationSchema.validate(validEnv);
@@ -71,12 +88,12 @@ describe('envValidationSchema', () => {
   });
 
   it('NODE_ENV solo acepta development, test o production', () => {
-    for (const NODE_ENV of ['development', 'test', 'production']) {
-      const { DEFAULT_USER_ID: _omitted, ...env } = validEnv;
+    for (const NODE_ENV of ['development', 'test']) {
       expect(
-        envValidationSchema.validate({ ...env, NODE_ENV }).error,
+        envValidationSchema.validate({ ...validEnv, NODE_ENV }).error,
       ).toBeUndefined();
     }
+    expect(envValidationSchema.validate(productionEnv).error).toBeUndefined();
     expect(
       envValidationSchema.validate({ ...validEnv, NODE_ENV: 'prod' }).error,
     ).toBeDefined();
@@ -84,8 +101,8 @@ describe('envValidationSchema', () => {
 
   it('en producción prohíbe DEFAULT_USER_ID', () => {
     const { error } = envValidationSchema.validate({
-      ...validEnv,
-      NODE_ENV: 'production',
+      ...productionEnv,
+      DEFAULT_USER_ID: validEnv.DEFAULT_USER_ID,
     });
 
     expect(error?.message).toContain('"DEFAULT_USER_ID" is not allowed');
@@ -96,8 +113,7 @@ describe('envValidationSchema', () => {
 
     expect(
       envValidationSchema.validate({
-        ...env,
-        NODE_ENV: 'production',
+        ...productionEnv,
         AUTH_RATE_LIMIT_ENABLED: 'false',
       }).error,
     ).toBeDefined();
@@ -135,5 +151,110 @@ describe('envValidationSchema', () => {
     });
 
     expect(error?.message).toContain('"DEFAULT_USER_ID" must be a valid GUID');
+  });
+
+  describe('en producción', () => {
+    it('acepta Neon con sslmode seguro, CORS https y TRUST_PROXY_HOPS', () => {
+      for (const sslmode of ['require', 'verify-ca', 'verify-full']) {
+        const result = validateAll({
+          ...productionEnv,
+          DATABASE_URL: `postgres://u:p@db.example.com:5432/app?sslmode=${sslmode}`,
+        });
+        expect(result.error).toBeUndefined();
+      }
+      expect(validateAll(productionEnv).value).toMatchObject({
+        TRUST_PROXY_HOPS: 2,
+      });
+    });
+
+    it('acepta un Postgres local sin sslmode (CI)', () => {
+      for (const host of ['localhost', '127.0.0.1']) {
+        expect(
+          validateAll({
+            ...productionEnv,
+            DATABASE_URL: `postgres://postgres:postgres@${host}:5432/fluento`,
+          }).error,
+        ).toBeUndefined();
+      }
+    });
+
+    it.each([
+      ['*'],
+      ['http://fluento-front-app.vercel.app'],
+      ['https://fluento-front-app.vercel.app/'],
+      ['https://fluento-front-app.vercel.app/app'],
+      ['https://fluento-front-app.vercel.app?x=1'],
+      ['fluento-front-app.vercel.app'],
+    ])('rechaza CORS_ORIGIN=%s', (CORS_ORIGIN) => {
+      const { error } = validateAll({ ...productionEnv, CORS_ORIGIN });
+
+      expect(error?.message).toContain(
+        '"CORS_ORIGIN" en producción debe ser solo el origen https del front',
+      );
+    });
+
+    it('exige TRUST_PROXY_HOPS', () => {
+      const { TRUST_PROXY_HOPS: _omitted, ...env } = productionEnv;
+
+      expect(validateAll(env).error?.message).toContain(
+        '"TRUST_PROXY_HOPS" es obligatoria en producción',
+      );
+    });
+
+    it.each([
+      ['sin sslmode', ''],
+      ['con sslmode=disable', '?sslmode=disable'],
+      ['con sslmode=prefer', '?sslmode=prefer'],
+    ])('rechaza DATABASE_URL remota %s', (_case, query) => {
+      const { error } = validateAll({
+        ...productionEnv,
+        DATABASE_URL: `postgres://fluento:s3cr3t-pass@ep-x.neon.tech/fluento${query}`,
+      });
+
+      expect(error?.message).toContain(
+        '"DATABASE_URL" en producción debe incluir sslmode=require',
+      );
+    });
+
+    it('el error de DATABASE_URL no muestra la URL ni la contraseña', () => {
+      const { error } = validateAll({
+        ...productionEnv,
+        DATABASE_URL: 'postgres://fluento:s3cr3t-pass@ep-x.neon.tech/fluento',
+      });
+
+      expect(error).toBeDefined();
+      expect(error?.message).not.toContain('s3cr3t-pass');
+      expect(error?.message).not.toContain('ep-x.neon.tech');
+      for (const detail of error?.details ?? []) {
+        expect(detail.message).not.toContain('s3cr3t-pass');
+      }
+    });
+
+    it('reporta todos los errores juntos', () => {
+      const { TRUST_PROXY_HOPS: _omitted, ...env } = productionEnv;
+      const { error } = validateAll({
+        ...env,
+        DATABASE_URL: 'postgres://fluento:s3cr3t-pass@ep-x.neon.tech/fluento',
+        CORS_ORIGIN: '*',
+      });
+
+      expect(error?.details.map((d) => d.path.join('.'))).toEqual([
+        'DATABASE_URL',
+        'CORS_ORIGIN',
+        'TRUST_PROXY_HOPS',
+      ]);
+    });
+
+    it('fuera de producción no cambia nada', () => {
+      for (const NODE_ENV of ['development', 'test']) {
+        expect(
+          validateAll({
+            NODE_ENV,
+            DATABASE_URL: 'postgres://u:p@db.example.com/app',
+            CORS_ORIGIN: 'http://localhost:5173',
+          }).error,
+        ).toBeUndefined();
+      }
+    });
   });
 });
