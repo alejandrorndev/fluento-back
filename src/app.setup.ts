@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { APP_VERSION } from './common/app-version.js';
 import { appConfig, type AppConfigType } from './common/config/app.config.js';
 import { AllExceptionsFilter } from './common/errors/all-exceptions.filter.js';
 import { ErrorResponseDto } from './common/errors/error-response.dto.js';
@@ -9,15 +8,6 @@ import { createValidationPipe } from './common/errors/validation.js';
 
 export const API_PREFIX = 'api/v1';
 export const DOCS_PATH = 'api/docs';
-
-// `package.json` está en la raíz, tanto desde `src` como desde `dist`.
-function readPackageVersion(): string {
-  const raw = readFileSync(
-    join(import.meta.dirname, '..', 'package.json'),
-    'utf8',
-  );
-  return (JSON.parse(raw) as { version: string }).version;
-}
 
 /**
  * Configuración HTTP de la app. La usan `main.ts` y las pruebas de
@@ -43,7 +33,7 @@ export function setupApp(app: INestApplication): void {
     new DocumentBuilder()
       .setTitle('Fluento API')
       .setDescription('API de Fluento para aprender vocabulario en inglés.')
-      .setVersion(readPackageVersion())
+      .setVersion(APP_VERSION)
       .build(),
     { extraModels: [ErrorResponseDto] },
   );

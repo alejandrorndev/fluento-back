@@ -21,6 +21,7 @@ describe('buildAppConfig', () => {
       trustProxyHops: null,
       migrationsRun: true,
       rateLimitEnabled: true,
+      gitCommit: null,
     });
   });
 
@@ -49,6 +50,16 @@ describe('buildAppConfig', () => {
   it('TRUST_PROXY_HOPS da el número de saltos de proxy', () => {
     expect(buildAppConfig({ TRUST_PROXY_HOPS: '1' }).trustProxyHops).toBe(1);
     expect(buildAppConfig({}).trustProxyHops).toBeNull();
+  });
+
+  it('gitCommit son los 7 primeros caracteres de RENDER_GIT_COMMIT, o null', () => {
+    expect(
+      buildAppConfig({
+        RENDER_GIT_COMMIT: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678',
+      }).gitCommit,
+    ).toBe('a1b2c3d');
+    expect(buildAppConfig({ RENDER_GIT_COMMIT: '' }).gitCommit).toBeNull();
+    expect(buildAppConfig({}).gitCommit).toBeNull();
   });
 
   it('DEFAULT_USER_ID es opcional', () => {

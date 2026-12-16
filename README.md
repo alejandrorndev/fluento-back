@@ -19,6 +19,7 @@ Este repositorio contiene la API (NestJS), las migraciones, el contenido precarg
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Lecciones de gramática](#lecciones-de-gramática)
 - [Pruebas y calidad](#pruebas-y-calidad)
+- [Versiones](#versiones)
 - [Flujo de trabajo](#flujo-de-trabajo)
 
 ## Funcionalidades
@@ -168,7 +169,7 @@ Todas las rutas llevan el prefijo `/api/v1`; Swagger documenta cada cuerpo, resp
 
 | Grupo            | Rutas                                                                                                                                      | Para qué                                                                                                                                                     |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `health`         | `GET /health`                                                                                                                              | Estado de la API y de la base de datos                                                                                                                       |
+| `health`         | `GET /health`                                                                                                                              | Estado de la API y de la base de datos, con la versión y el commit desplegados                                                                               |
 | `topics`         | `GET /topics`                                                                                                                              | Temas disponibles (incluye "Mis palabras" si el usuario tiene alguna)                                                                                        |
 | `words`          | `GET /words`                                                                                                                               | Palabras con el progreso del usuario (las del seed y las propias), con filtros por tema, nivel y caja                                                        |
 | `my-words`       | `GET /my-words`, `POST /my-words`, `PATCH /my-words/:id`, `DELETE /my-words/:id`                                                           | Listar, agregar, editar y borrar palabras propias                                                                                                            |
@@ -437,10 +438,43 @@ Con `NODE_ENV=production` la app no arranca si la configuración es peligrosa o 
 
 ### Notas
 
-- `GET /api/v1/health` es público y hace un `SELECT 1`; es el health check de Render.
+- `GET /api/v1/health` es público y hace un `SELECT 1`; es el health check de Render. También devuelve `version` y `commit` (ver [Versiones](#versiones)).
 - Swagger (`/api/docs` y `/api/docs-json`) sigue público en producción: solo describe la API, que ya es pública.
 - En el plan Free, Render duerme el servicio tras 15 minutos sin tráfico; la primera petición después tarda en responder mientras arranca.
 - Los límites de intentos se guardan en memoria: valen mientras haya una sola instancia.
+
+## Versiones
+
+La API sigue [SemVer](https://semver.org/lang/es/) (`MAYOR.MENOR.PARCHE`) y versiona por separado del front. La versión vive en `package.json` (y en `.release-please-manifest.json`) y la sube **release-please** ([`.github/workflows/release-please.yml`](.github/workflows/release-please.yml), configurado en [`release-please-config.json`](release-please-config.json)) a partir de los mensajes de commit convencionales. La primera versión es la **0.6.0**; solo cuentan los commits posteriores a ella. No se edita `CHANGELOG.md` a mano: lo crea y lo actualiza release-please.
+
+Qué sube cada tipo de commit (mientras la versión sea 0.x):
+
+| Commit                                                             | Sube                        | En el CHANGELOG                        |
+| ------------------------------------------------------------------ | --------------------------- | -------------------------------------- |
+| `feat:`                                                            | la menor (0.6.0 → 0.7.0)    | Funcionalidades                        |
+| `fix:`, `perf:`, `revert:`                                         | el parche (0.6.0 → 0.6.1)   | Correcciones, Rendimiento, Reversiones |
+| `feat!:`, `fix!:` o `BREAKING CHANGE:` en el cuerpo                | la menor (no salta a 1.0.0) | Su sección                             |
+| `docs:`, `test:`, `ci:`, `chore:`, `refactor:`, `style:`, `build:` | nada por sí solos           | No aparecen                            |
+
+Desde la 1.0.0, un cambio incompatible sube la mayor y un `feat:` la menor.
+
+Flujo:
+
+1. El desarrollo se fusiona en `develop` y el dueño abre el PR de `develop` a `main`.
+2. Con cada push a `main`, release-please abre (o actualiza) el PR **"chore(main): release X.Y.Z"**, con la nueva versión en `package.json` y el `CHANGELOG.md`.
+3. Al fusionar ese PR, release-please crea el tag `vX.Y.Z`, la Release de GitHub con sus notas y el `CHANGELOG.md`.
+4. El job `sync-develop` fusiona `main` en `develop` ("chore: sincroniza main en develop tras la release vX.Y.Z") para que `develop` tenga la versión nueva. Si hay conflicto, el job falla y el merge se hace a mano.
+
+Con **squash merge**, el commit que llega a `main` es el título del PR: ese título es el que tiene que seguir el formato convencional (`feat: …`, `fix: …`), porque es lo único que ve release-please.
+
+El workflow usa el secret `RELEASE_PLEASE_TOKEN`, un PAT fine-grained con permiso de lectura y escritura en _Contents_ y _Pull requests_ de este repo: los PR creados con `GITHUB_TOKEN` no disparan el CI, y el ruleset de `main` exige el check `ci`. Sin el secret, el workflow falla con un error en lugar de usar `GITHUB_TOKEN`.
+
+Dónde se ve la versión:
+
+- `GET /api/v1/health` devuelve `version` (la de `package.json`) y `commit` (los 7 primeros caracteres de `RENDER_GIT_COMMIT`, que inyecta Render; `null` en local y en el CI), también con la base caída: `{ "status": "ok", "database": "up", "version": "0.6.0", "commit": "a1b2c3d" }`.
+- Swagger (`/api/docs`) muestra la misma versión.
+- En el front, en Ajustes → "Acerca de" (versión del front y del servidor).
+- En las Releases y los tags `vX.Y.Z` de GitHub, y en `CHANGELOG.md`.
 
 ## Flujo de trabajo
 
