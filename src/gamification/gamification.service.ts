@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { DataSource, type EntityManager } from 'typeorm';
+import { Between, DataSource, type EntityManager } from 'typeorm';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { localDateIn } from '../common/clock/local-date.js';
 import { isNewSurvivalRecord } from '../survival/survival.rules.js';
@@ -14,6 +14,7 @@ import {
   toStatsView,
 } from './stats.rules.js';
 import { UserStats } from './user-stats.entity.js';
+import { UserStudyDay } from './user-study-day.entity.js';
 
 function stateOf(stats: UserStats): StatsState {
   return {
@@ -75,8 +76,10 @@ export class GamificationService {
 
   /**
    * Registra una actividad del usuario `today` (su zona): bloquea la fila,
-   * suma `points` y, si es la primera actividad del día, el bono diario y la
-   * racha. Idempotente el mismo día. Con `activity: false` solo suma puntos.
+   * suma `points` y, si es la primera actividad del día, el bono diario, la
+   * racha y el día en `user_study_days` (semana del panel). Idempotente el
+   * mismo día. Con `activity: false` solo suma puntos. Devuelve además
+   * `dailyBonusOn` (bonus de las metas del día) de la fila bloqueada.
    */
   async recordActivity(
     manager: EntityManager,
@@ -84,7 +87,11 @@ export class GamificationService {
     points: number,
     today: string,
     activity = true,
-  ): Promise<{ state: StatsState; outcome: ActivityOutcome }> {
+  ): Promise<{
+    state: StatsState;
+    outcome: ActivityOutcome;
+    dailyBonusOn: string | null;
+  }> {
     const stats = await this.lock(manager, userId);
     const result = recordActivity(stateOf(stats), points, today, activity);
     if (
@@ -94,7 +101,86 @@ export class GamificationService {
     ) {
       await this.save(manager, stats, result.state);
     }
-    return result;
+    if (result.outcome.streakExtended) {
+      await manager
+        .createQueryBuilder()
+        .insert()
+        .into(UserStudyDay)
+        .values({ userId, day: today })
+        .orIgnore()
+        .execute();
+    }
+    return { ...result, dailyBonusOn: stats.dailyBonusOn };
+  }
+
+  /**
+   * Otorga el bonus de las metas del día (`points`) si aún no se dio `today`:
+   * bloquea la fila, marca `dailyBonusOn = today` y suma los puntos con
+   * `addPoints` (recalcula el nivel). Idempotente: con la fila bloqueada, dos
+   * llamadas el mismo día solo suman una vez. `awarded` dice si lo dio esta
+   * llamada.
+   */
+  async awardDailyBonus(
+    manager: EntityManager,
+    userId: string,
+    today: string,
+    points: number,
+  ): Promise<{ state: StatsState; awarded: boolean }> {
+    const stats = await this.lock(manager, userId);
+    if (stats.dailyBonusOn === today) {
+      return { state: stateOf(stats), awarded: false };
+    }
+    stats.dailyBonusOn = today;
+    const state = await this.save(
+      manager,
+      stats,
+      addPoints(stateOf(stats), points),
+    );
+    return { state, awarded: true };
+  }
+
+  /**
+   * Bloquea la fila (como las escrituras) y devuelve `dailyBonusOn`: para
+   * decidir el bonus de las metas del día dentro de una transacción.
+   */
+  async lockDailyBonusOn(
+    manager: EntityManager,
+    userId: string,
+  ): Promise<string | null> {
+    return (await this.lock(manager, userId)).dailyBonusOn;
+  }
+
+  /** Último día en que se dio el bonus de las metas del día, sin bloquear. */
+  async dailyBonusOn(
+    manager: EntityManager,
+    userId: string,
+  ): Promise<string | null> {
+    const stats = await manager.findOne(UserStats, {
+      select: { id: true, dailyBonusOn: true },
+      where: { userId },
+    });
+    if (!stats) {
+      throw GamificationErrors.statsMissing();
+    }
+    return stats.dailyBonusOn;
+  }
+
+  /**
+   * Días entre `from` y `to` (inclusive, `YYYY-MM-DD`) que contaron para la
+   * racha (`user_study_days`), en orden.
+   */
+  async studyDays(
+    manager: EntityManager,
+    userId: string,
+    from: string,
+    to: string,
+  ): Promise<string[]> {
+    const rows = await manager.find(UserStudyDay, {
+      select: { day: true },
+      where: { userId, day: Between(from, to) },
+      order: { day: 'ASC' },
+    });
+    return rows.map((row) => row.day);
   }
 
   /** Récord de Supervivencia (aciertos de la mejor partida), sin bloquear. */

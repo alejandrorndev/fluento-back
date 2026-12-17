@@ -4,8 +4,10 @@ import type { AchievementsService } from '../achievements/achievements.service.j
 import type { AchievementDto } from '../achievements/dto/achievement.dto.js';
 import { FakeClock } from '../common/clock/testing/fake-clock.js';
 import { GamificationService } from '../gamification/gamification.service.js';
+import type { StatsState } from '../gamification/stats.rules.js';
 import { UserStats } from '../gamification/user-stats.entity.js';
 import type { User } from '../users/user.entity.js';
+import type { DailyGoalsService } from './daily-goals.service.js';
 import { ProgressAwardService } from './progress-award.service.js';
 
 // 03:00 UTC del 11 es aún el 10 en Bogotá (UTC-5).
@@ -18,7 +20,7 @@ const ACHIEVEMENT: AchievementDto = {
   icon: '👣',
 };
 
-function setup(initial: Partial<UserStats>) {
+function setup(initial: Partial<UserStats>, settled: StatsState | null = null) {
   const row = Object.assign(new UserStats(), {
     userId: user.id,
     totalPoints: 0,
@@ -27,12 +29,33 @@ function setup(initial: Partial<UserStats>) {
     longestStreak: 0,
     lastStudyOn: null,
     bestSurvivalScore: 0,
+    dailyBonusOn: null,
     ...initial,
   });
   const findOne = jest.fn(() => Promise.resolve(row));
   const findOneBy = jest.fn(() => Promise.resolve(row));
   const save = jest.fn((entity: UserStats) => Promise.resolve(entity));
-  const manager = { findOne, findOneBy, save } as unknown as EntityManager;
+  // `user_study_days`: INSERT … ON CONFLICT DO NOTHING del día estudiado.
+  const values = jest.fn();
+  const insertBuilder = {
+    insert: () => insertBuilder,
+    into: () => insertBuilder,
+    values: (v: unknown) => {
+      values(v);
+      return insertBuilder;
+    },
+    orIgnore: () => insertBuilder,
+    execute: () => Promise.resolve({ raw: [] }),
+  };
+  const manager = {
+    findOne,
+    findOneBy,
+    save,
+    createQueryBuilder: () => insertBuilder,
+  } as unknown as EntityManager;
+  const settle = jest.fn<DailyGoalsService['settle']>(() =>
+    Promise.resolve(settled),
+  );
   const evaluate = jest.fn<AchievementsService['evaluate']>(() =>
     Promise.resolve([ACHIEVEMENT]),
   );
@@ -41,9 +64,10 @@ function setup(initial: Partial<UserStats>) {
   const service = new ProgressAwardService(
     gamification,
     { evaluate } as unknown as AchievementsService,
+    { settle } as unknown as DailyGoalsService,
     clock,
   );
-  return { service, manager, row, findOne, save, evaluate };
+  return { service, manager, row, findOne, save, evaluate, values, settle };
 }
 
 describe('ProgressAwardService.award', () => {
@@ -77,8 +101,51 @@ describe('ProgressAwardService.award', () => {
     expect(evaluate).toHaveBeenCalledWith(manager, user.id);
   });
 
+  it('la primera actividad del día guarda el día en user_study_days', async () => {
+    const { service, manager, values } = setup({ lastStudyOn: '2026-12-09' });
+    await service.award(manager, user, 10);
+    expect(values).toHaveBeenCalledWith({ userId: user.id, day: '2026-12-10' });
+  });
+
+  it('cierra las metas del día con dailyBonusOn de la fila bloqueada; el bonus entra en totalPoints', async () => {
+    const withBonus: StatsState = {
+      totalPoints: 145,
+      gameLevel: 2,
+      currentStreak: 3,
+      longestStreak: 3,
+      lastStudyOn: '2026-12-10',
+    };
+    const { service, manager, settle, evaluate } = setup(
+      {
+        totalPoints: 100,
+        currentStreak: 3,
+        longestStreak: 3,
+        lastStudyOn: '2026-12-10',
+        dailyBonusOn: '2026-12-09',
+      },
+      withBonus,
+    );
+    const progress = await service.award(manager, user, 15);
+    expect(settle).toHaveBeenCalledWith(
+      manager,
+      user,
+      '2026-12-10',
+      '2026-12-09',
+    );
+    expect(progress).toMatchObject({
+      pointsAwarded: 15,
+      dailyBonus: 0,
+      totalPoints: 145,
+      gameLevel: 2,
+    });
+    // Los logros se evalúan después del bonus (ven sus puntos).
+    expect(settle.mock.invocationCallOrder[0]).toBeLessThan(
+      evaluate.mock.invocationCallOrder[0],
+    );
+  });
+
   it('segunda actividad del mismo día: sin bono ni racha', async () => {
-    const { service, manager } = setup({
+    const { service, manager, values } = setup({
       totalPoints: 90,
       currentStreak: 3,
       longestStreak: 3,
@@ -93,6 +160,7 @@ describe('ProgressAwardService.award', () => {
       currentStreak: 3,
       streakExtended: false,
     });
+    expect(values).not.toHaveBeenCalled();
   });
 
   it('activity false: no toca racha ni bono y no guarda si no hay puntos', async () => {

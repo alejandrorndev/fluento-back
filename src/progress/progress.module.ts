@@ -5,6 +5,7 @@ import { DialoguesModule } from '../dialogues/dialogues.module.js';
 import { GamificationModule } from '../gamification/gamification.module.js';
 import { GrammarModule } from '../grammar/grammar.module.js';
 import { ListeningModule } from '../listening/listening.module.js';
+import { ProgressAwardModule } from '../progress-award/progress-award.module.js';
 import { PronunciationModule } from '../pronunciation/pronunciation.module.js';
 import { ReviewModule } from '../review/review.module.js';
 import { StoriesModule } from '../stories/stories.module.js';
@@ -28,6 +29,7 @@ import { LevelUpService } from './level-up.service.js';
     StoriesModule,
     ListeningModule,
     PronunciationModule,
+    ProgressAwardModule,
   ],
   controllers: [DashboardController],
   providers: [DashboardService, LevelUpService],

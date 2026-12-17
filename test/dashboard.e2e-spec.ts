@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -10,7 +11,12 @@ import {
   appConfig,
   type AppConfigType,
 } from '../src/common/config/app.config.js';
+import { gameConfig } from '../src/common/game.config.js';
 import { markerText } from '../src/content/example-text.js';
+import type {
+  DialogueRunDto,
+  DialogueTurnResultDto,
+} from '../src/dialogues/dto/dialogues.dto.js';
 import type { DashboardDto } from '../src/progress/dto/dashboard.dto.js';
 import { runSeed } from '../src/seed/run-seed.js';
 import type {
@@ -30,6 +36,13 @@ const STORY_FIXTURES = join(import.meta.dirname, 'fixtures', 'stories');
 const START = new Date('2026-12-10T15:00:00Z');
 /** Con este azar, `shuffle` no cambia el orden: el plan es predecible. */
 const IDENTITY: Random = () => 0.999999;
+
+/** Guion del diálogo de prueba `coffee-order`: la opción best de cada nodo. */
+const COFFEE = JSON.parse(
+  readFileSync(join(DIALOGUE_FIXTURES, '01-coffee-order.json'), 'utf8'),
+) as {
+  nodes: Record<string, { choices?: { textEn: string; quality: string }[] }>;
+};
 
 interface WordRow {
   id: string;
@@ -70,6 +83,48 @@ describe('Panel (e2e)', () => {
        VALUES ($1, $2, $3, '2026-12-20', '2026-12-01', now())`,
       [userId, byTerm.get(term)!.id, box],
     );
+  /**
+   * Juega `coffee-order` hasta el final eligiendo siempre la mejor opción;
+   * devuelve los turnos.
+   */
+  async function finishDialogue(): Promise<DialogueTurnResultDto[]> {
+    const run = (
+      await http().post('/api/v1/dialogues/coffee-order/runs').expect(201)
+    ).body as DialogueRunDto;
+    let node = run.node;
+    const results: DialogueTurnResultDto[] = [];
+    for (let turn = 0; turn < 20; turn += 1) {
+      const best = COFFEE.nodes[node.nodeId].choices!.find(
+        (c) => c.quality === 'best',
+      )!.textEn;
+      const choiceId = node.choices.find((c) => c.textEn === best)!.id;
+      const result = (
+        await http()
+          .post(`/api/v1/dialogue-runs/${run.id}/choices`)
+          .send({ choiceId })
+          .expect(200)
+      ).body as DialogueTurnResultDto;
+      results.push(result);
+      if (result.finished) return results;
+      node = result.node;
+    }
+    throw new Error('El diálogo no terminó');
+  }
+  /** Inicia, responde y completa la sesión del día (todas bien). */
+  async function studySession(): Promise<void> {
+    const session = await start();
+    await answerAll(session);
+    await http()
+      .post(`/api/v1/study-sessions/${session.id}/complete`)
+      .expect(200);
+  }
+  const dailyBonusOn = async (): Promise<string | null> => {
+    const [row] = await dataSource.query<{ day: string | null }[]>(
+      'SELECT daily_bonus_on::text AS day FROM user_stats WHERE user_id = $1',
+      [userId],
+    );
+    return row.day;
+  };
   const setNewWordsPerDay = (count: number) =>
     dataSource.query('UPDATE users SET new_words_per_day = $1 WHERE id = $2', [
       count,
@@ -165,7 +220,7 @@ describe('Panel (e2e)', () => {
       `TRUNCATE attempts, study_sessions, user_words, user_achievements,
          dialogue_runs, user_dialogues, story_runs, user_story_endings,
          listening_sessions, pronunciation_sessions, user_grammar_lessons,
-         grammar_attempts`,
+         grammar_attempts, user_study_days`,
     );
     // Los fixtures de palabras no tienen A1: B2 conserva el comportamiento
     // previo (las 7 palabras disponibles) y nunca sugiere subir.
@@ -176,7 +231,8 @@ describe('Panel (e2e)', () => {
     );
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1,
-         current_streak = 0, longest_streak = 0, last_study_on = NULL
+         current_streak = 0, longest_streak = 0, last_study_on = NULL,
+         daily_bonus_on = NULL
        WHERE user_id = $1`,
       [userId],
     );
@@ -217,7 +273,37 @@ describe('Panel (e2e)', () => {
         nextReviewOn: null,
       },
       vocabulary: { total: 7, started: 0, mastered: 0 },
+      // Jueves 2026-12-10 en Bogotá: la semana va del lunes 7 al domingo 13.
+      week: [
+        { date: '2026-12-07', weekday: 'L', studied: false, isToday: false },
+        { date: '2026-12-08', weekday: 'M', studied: false, isToday: false },
+        { date: '2026-12-09', weekday: 'X', studied: false, isToday: false },
+        { date: '2026-12-10', weekday: 'J', studied: false, isToday: true },
+        { date: '2026-12-11', weekday: 'V', studied: false, isToday: false },
+        { date: '2026-12-12', weekday: 'S', studied: false, isToday: false },
+        { date: '2026-12-13', weekday: 'D', studied: false, isToday: false },
+      ],
+      dailyGoals: {
+        items: [
+          // Sin sesión: lo que tendría la del día (0 repasos + 5 nuevas).
+          { id: 'session', done: 0, target: 5, completed: false },
+          { id: 'newWords', done: 0, target: 5, completed: false },
+          { id: 'dialogue', done: 0, target: 1, completed: false },
+        ],
+        completedCount: 0,
+        total: 3,
+      },
+      dailyBonus: { points: gameConfig.dailyBonus.points, awarded: false },
       levelUp: null,
+      // B2: sin nivel seleccionable por encima, sin avance (no se consulta).
+      levelProgress: {
+        nextLevel: null,
+        percent: 0,
+        consolidated: 0,
+        required: 0,
+        grammarPassed: 0,
+        grammarTotal: 0,
+      },
       // B2: las lecciones de gramática (A1, A2) son de repaso; no hay siguiente.
       grammar: {
         nextLesson: null,
@@ -470,6 +556,51 @@ describe('Panel (e2e)', () => {
     });
   });
 
+  it('levelProgress: avance hacia la sugerencia con los mismos umbrales (palabras 75 %, gramática 25 %)', async () => {
+    // A2 en los fixtures: 2 palabras del seed (pide ceil(80 % × 2) = 2) y 1
+    // lección de gramática.
+    await setLevel('A2');
+    await expect(dashboard()).resolves.toMatchObject({
+      levelProgress: {
+        nextLevel: 'B1',
+        percent: 0,
+        consolidated: 0,
+        required: 2,
+        grammarPassed: 0,
+        grammarTotal: 1,
+      },
+    });
+
+    await startWord('late', 3);
+    // Caja 2 no cuenta como consolidada.
+    await startWord('luggage', 2);
+    // floor(100 × 0,75 × 1/2) = 37.
+    await expect(dashboard()).resolves.toMatchObject({
+      levelProgress: { percent: 37, consolidated: 1 },
+      levelUp: null,
+    });
+
+    await dataSource.query(
+      `UPDATE user_words SET box = 3 WHERE user_id = $1 AND word_id = $2`,
+      [userId, byTerm.get('luggage')!.id],
+    );
+    await expect(dashboard()).resolves.toMatchObject({
+      levelProgress: { percent: 75, consolidated: 2 },
+      levelUp: null,
+    });
+
+    await dataSource.query(
+      `INSERT INTO user_grammar_lessons (user_id, lesson_id, best_score, attempts, passed_at)
+       SELECT $1, id, 5, 1, now() FROM grammar_lessons WHERE cefr_level = 'A2'`,
+      [userId],
+    );
+    // 100 exactamente cuando se cumple la condición de `levelUp`.
+    await expect(dashboard()).resolves.toMatchObject({
+      levelProgress: { nextLevel: 'B1', percent: 100, grammarPassed: 1 },
+      levelUp: { nextLevel: 'B1', reason: 'mastery' },
+    });
+  });
+
   it('"Ahora no" se reinicia al cambiar de nivel (PATCH /me), no al repetir el mismo', async () => {
     await setLevel('A2');
     await startWord('late', 3);
@@ -507,6 +638,170 @@ describe('Panel (e2e)', () => {
     });
   });
 
+  describe('semana, metas del día y bonus (inicio H)', () => {
+    const goal = async (id: string) =>
+      (await dashboard()).dailyGoals.items.find((item) => item.id === id)!;
+
+    it('estudiar hoy marca el día en la semana; al día siguiente sigue marcado y hoy cambia', async () => {
+      const session = await start();
+      const [first] = session.exercises;
+      await http()
+        .post(`/api/v1/study-sessions/${session.id}/answers`)
+        .send({
+          exerciseId: first.exerciseId,
+          answer: await answerValue(session.id, first, false),
+        })
+        .expect(201);
+
+      const today = (await dashboard()).week;
+      expect(today.filter((day) => day.studied).map((day) => day.date)).toEqual(
+        ['2026-12-10'],
+      );
+      // Meta "sesión": el avance de la sesión abierta (sin completarla).
+      await expect(goal('session')).resolves.toEqual({
+        id: 'session',
+        done: 1,
+        target: 7,
+        completed: false,
+      });
+
+      clock.advanceDays(1);
+      const { week, stats } = await dashboard();
+      expect(stats).toMatchObject({ studiedToday: false, currentStreak: 1 });
+      expect(week.find((day) => day.isToday)).toEqual({
+        date: '2026-12-11',
+        weekday: 'V',
+        studied: false,
+        isToday: true,
+      });
+      expect(week.find((day) => day.date === '2026-12-10')).toMatchObject({
+        studied: true,
+        isToday: false,
+      });
+    });
+
+    it('la semana empieza el lunes en la zona del usuario', async () => {
+      // Lunes 2026-12-14 03:00 UTC: en Bogotá aún es el domingo 13.
+      clock.set(new Date('2026-12-14T03:00:00Z'));
+      const sunday = (await dashboard()).week;
+      expect(sunday[0].date).toBe('2026-12-07');
+      expect(sunday.at(-1)).toMatchObject({
+        date: '2026-12-13',
+        isToday: true,
+      });
+
+      clock.set(new Date('2026-12-14T15:00:00Z'));
+      const monday = (await dashboard()).week;
+      expect(monday[0]).toMatchObject({
+        date: '2026-12-14',
+        weekday: 'L',
+        isToday: true,
+      });
+    });
+
+    it('completar las 3 metas otorga el bonus una sola vez y suma puntos; al día siguiente se reinicia', async () => {
+      await setNewWordsPerDay(3);
+      // El objetivo de la meta "sesión" es el mismo antes, durante y después.
+      await expect(goal('session')).resolves.toEqual({
+        id: 'session',
+        done: 0,
+        target: 3,
+        completed: false,
+      });
+      await studySession();
+
+      const before = await dashboard();
+      expect(before.dailyGoals).toEqual({
+        items: [
+          { id: 'session', done: 3, target: 3, completed: true },
+          { id: 'newWords', done: 3, target: 3, completed: true },
+          { id: 'dialogue', done: 0, target: 1, completed: false },
+        ],
+        completedCount: 2,
+        total: 3,
+      });
+      expect(before.dailyBonus.awarded).toBe(false);
+
+      // El último turno del diálogo cierra la tercera meta: el bonus entra
+      // en esa misma respuesta (en totalPoints, no en pointsAwarded).
+      const turns = await finishDialogue();
+      const earned = turns.reduce(
+        (sum, turn) => sum + turn.progress.pointsAwarded,
+        0,
+      );
+      const bonus = gameConfig.dailyBonus.points;
+      expect(turns.at(-1)!.progress.totalPoints).toBe(
+        before.stats.totalPoints + earned + bonus,
+      );
+
+      const after = await dashboard();
+      expect(after.dailyGoals.completedCount).toBe(3);
+      expect(after.dailyBonus).toEqual({ points: bonus, awarded: true });
+      expect(after.stats.totalPoints).toBe(
+        before.stats.totalPoints + earned + bonus,
+      );
+      await expect(dailyBonusOn()).resolves.toBe('2026-12-10');
+
+      // Otro diálogo y otra lectura del panel: no se vuelve a dar.
+      const again = await finishDialogue();
+      const earnedAgain = again.reduce(
+        (sum, turn) => sum + turn.progress.pointsAwarded,
+        0,
+      );
+      await expect(dashboard()).resolves.toMatchObject({
+        stats: { totalPoints: after.stats.totalPoints + earnedAgain },
+        dailyBonus: { awarded: true },
+      });
+
+      // Al día siguiente las metas y el bonus se reinician.
+      clock.advanceDays(1);
+      const tomorrow = await dashboard();
+      expect(tomorrow.dailyGoals.completedCount).toBe(0);
+      expect(tomorrow.dailyGoals.items.map((item) => item.done)).toEqual([
+        0, 0, 0,
+      ]);
+      // Mañana: sin repasos vencidos (acertadas, vuelven en 2 días) y 3 nuevas.
+      expect(tomorrow.dailyGoals.items[0]).toEqual({
+        id: 'session',
+        done: 0,
+        target: 3,
+        completed: false,
+      });
+      expect(tomorrow.dailyBonus).toEqual({ points: bonus, awarded: false });
+      expect(tomorrow.stats.totalPoints).toBe(
+        after.stats.totalPoints + earnedAgain,
+      );
+    });
+
+    it('si las metas se cumplen sin una acción (cambió el cupo), el panel da el bonus una vez aunque se lea en paralelo', async () => {
+      await setNewWordsPerDay(5);
+      await studySession();
+      // Con un cupo mayor la meta de palabras queda en 5 de 7 (las que
+      // quedan sin ver): el diálogo no cierra las tres metas.
+      await setNewWordsPerDay(9);
+      await finishDialogue();
+      const pending = await dashboard();
+      expect(pending.dailyGoals.items[1]).toEqual({
+        id: 'newWords',
+        done: 5,
+        target: 7,
+        completed: false,
+      });
+      expect(pending.dailyBonus.awarded).toBe(false);
+
+      await setNewWordsPerDay(5);
+      const [first, second] = await Promise.all([dashboard(), dashboard()]);
+      const bonus = gameConfig.dailyBonus.points;
+      for (const read of [first, second]) {
+        expect(read.dailyGoals.completedCount).toBe(3);
+        expect(read.dailyBonus).toEqual({ points: bonus, awarded: true });
+      }
+      await expect(dashboard()).resolves.toMatchObject({
+        stats: { totalPoints: pending.stats.totalPoints + bonus },
+      });
+    });
+  });
+
   it('Swagger documenta /dashboard y los campos nuevos con su nulabilidad', async () => {
     const response = await http().get('/api/docs-json').expect(200);
     const document = response.body as {
@@ -522,8 +817,11 @@ describe('Panel (e2e)', () => {
     expect(schemas.DashboardDto.required?.sort()).toEqual(
       [
         'achievements',
+        'dailyBonus',
+        'dailyGoals',
         'dialogues',
         'grammar',
+        'levelProgress',
         'levelUp',
         'listening',
         'pronunciation',
@@ -532,7 +830,57 @@ describe('Panel (e2e)', () => {
         'today',
         'user',
         'vocabulary',
+        'week',
       ].sort(),
+    );
+    expect(schemas.DashboardDto.properties.week).toMatchObject({
+      type: 'array',
+      minItems: 7,
+      maxItems: 7,
+      items: { $ref: '#/components/schemas/DashboardWeekDayDto' },
+    });
+    expect(schemas.DashboardWeekDayDto.required?.sort()).toEqual(
+      ['date', 'isToday', 'studied', 'weekday'].sort(),
+    );
+    expect(schemas.DashboardWeekDayDto.properties.date).toMatchObject({
+      type: 'string',
+      format: 'date',
+    });
+    expect(schemas.DashboardWeekDayDto.properties.weekday).toMatchObject({
+      allOf: [{ $ref: '#/components/schemas/WeekdayLetter' }],
+    });
+    expect(schemas.WeekdayLetter).toMatchObject({
+      enum: ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
+    });
+    expect(schemas.DashboardDailyGoalsDto.required?.sort()).toEqual(
+      ['completedCount', 'items', 'total'].sort(),
+    );
+    expect(schemas.DashboardDailyGoalDto.required?.sort()).toEqual(
+      ['completed', 'done', 'id', 'target'].sort(),
+    );
+    expect(schemas.DailyGoalId).toMatchObject({
+      enum: ['session', 'newWords', 'dialogue'],
+    });
+    expect(schemas.DashboardLevelProgressDto.required?.sort()).toEqual(
+      [
+        'consolidated',
+        'grammarPassed',
+        'grammarTotal',
+        'nextLevel',
+        'percent',
+        'required',
+      ].sort(),
+    );
+    expect(
+      schemas.DashboardLevelProgressDto.properties.nextLevel,
+    ).toMatchObject({ nullable: true, enum: ['A1', 'A2', 'B1', 'B2'] });
+    expect(schemas.DashboardLevelProgressDto.properties.percent).toMatchObject({
+      type: 'integer',
+      minimum: 0,
+      maximum: 100,
+    });
+    expect(schemas.DashboardDailyBonusDto.required?.sort()).toEqual(
+      ['awarded', 'points'].sort(),
     );
     expect(schemas.DashboardGrammarDto.required?.sort()).toEqual(
       ['nextLesson', 'passed', 'total'].sort(),

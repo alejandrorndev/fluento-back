@@ -8,6 +8,7 @@ import { DialogueRun } from '../dialogues/dialogue-run.entity.js';
 import { Dialogue } from '../dialogues/dialogue.entity.js';
 import { UserDialogue } from '../dialogues/user-dialogue.entity.js';
 import { UserStats } from '../gamification/user-stats.entity.js';
+import { UserStudyDay } from '../gamification/user-study-day.entity.js';
 import { GrammarAttempt } from '../grammar/grammar-attempt.entity.js';
 import { GrammarLesson } from '../grammar/grammar-lesson.entity.js';
 import { UserGrammarLesson } from '../grammar/user-grammar-lesson.entity.js';
@@ -71,6 +72,7 @@ describe('buildDataSourceOptions', () => {
       UserStoryEnding,
     ]);
     expect(entities).toContain(PronunciationSession);
+    expect(entities).toContain(UserStudyDay);
     expect(options.migrations).toBe(MIGRATIONS);
     expect(MIGRATIONS.map((m) => m.name).slice(0, 10)).toEqual([
       'InitialContent1796918754179',

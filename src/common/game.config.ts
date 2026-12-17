@@ -42,6 +42,26 @@ export const gameConfig = {
     streakEvery: 5,
     dailyBonus: 30,
   },
+  /**
+   * Metas del día del panel (inicio H): sesión de estudio, palabras nuevas y
+   * diálogo. Sin recompensa por meta: solo `dailyBonus` al cumplir las tres.
+   */
+  dailyGoals: {
+    /**
+     * Meta "sesión" cuando hoy no hay sesión abierta ni completada: los
+     * ejercicios de una sesión completa (`session.maxExercises`).
+     */
+    sessionExercises: 15,
+    /** Diálogos completados que pide la meta "diálogo". */
+    dialogues: 1,
+  },
+  /**
+   * Bonus por cumplir las tres metas del día (`dailyGoals`), una vez por día
+   * local del usuario. Distinto de `points.dailyBonus` (primera actividad).
+   */
+  dailyBonus: {
+    points: 30,
+  },
   /** Modo Supervivencia (fase 2, corte 6). */
   survival: {
     /** Vidas al empezar una partida. */

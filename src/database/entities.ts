@@ -7,6 +7,7 @@ import { DialogueRun } from '../dialogues/dialogue-run.entity.js';
 import { Dialogue } from '../dialogues/dialogue.entity.js';
 import { UserDialogue } from '../dialogues/user-dialogue.entity.js';
 import { UserStats } from '../gamification/user-stats.entity.js';
+import { UserStudyDay } from '../gamification/user-study-day.entity.js';
 import { GrammarAttempt } from '../grammar/grammar-attempt.entity.js';
 import { GrammarLesson } from '../grammar/grammar-lesson.entity.js';
 import { UserGrammarLesson } from '../grammar/user-grammar-lesson.entity.js';
@@ -55,4 +56,5 @@ export const ENTITIES = [
   PlacementItem,
   PlacementAttempt,
   PlacementResponse,
+  UserStudyDay,
 ];
