@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/alejandrorndev/fluento-back/compare/v1.3.0...v1.4.0) (2026-12-17)
+
+
+### Funcionalidades
+
+* **progress:** semana de racha, metas del día, bonus y progreso de nivel ([dabb335](https://github.com/alejandrorndev/fluento-back/commit/dabb335a039fef764c47e2bfb436c6b064538f56))
+* **progress:** semana de racha, metas del día, bonus y progreso de nivel ([6177de9](https://github.com/alejandrorndev/fluento-back/commit/6177de90cc9fa75516955c11eefbe67c85437fb8))
+
 ## [1.3.0](https://github.com/alejandrorndev/fluento-back/compare/v1.2.0...v1.3.0) (2026-12-17)
 
 
