@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/alejandrorndev/fluento-back/compare/v1.1.0...v1.2.0) (2026-12-16)
+
+
+### Funcionalidades
+
+* **study:** pista de ayuda en los ejercicios de palabras ([54b61ec](https://github.com/alejandrorndev/fluento-back/commit/54b61ecbbe3f369de8c5472125cda916eb38594d))
+
 ## [1.1.0](https://github.com/alejandrorndev/fluento-back/compare/v1.0.0...v1.1.0) (2026-12-16)
 
 
