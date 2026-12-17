@@ -29,6 +29,8 @@ export type StoredSessionSummary = Omit<
   unique: true,
   where: `"status" = 'open'`,
 })
+/** Sesiones completadas en un día (metas del día del panel, inicio H). */
+@Index('study_sessions_user_id_completed_at_idx', ['userId', 'completedAt'])
 export class StudySession {
   @PrimaryGeneratedColumn('uuid', {
     primaryKeyConstraintName: 'study_sessions_pkey',

@@ -323,6 +323,12 @@ describe('Registro y cuenta (e2e)', () => {
        VALUES ($1, 'first-session', $2)`,
       [userId, at],
     );
+    // Un día de la semana del panel (inicio H).
+    await q(
+      `INSERT INTO user_study_days (user_id, day) VALUES ($1, '2026-12-10')
+       ON CONFLICT DO NOTHING`,
+      [userId],
+    );
     // Un enlace para restablecer la contraseña (fase 6), ya usado.
     await q(
       `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at, used_at)
@@ -398,6 +404,7 @@ describe('Registro y cuenta (e2e)', () => {
         'user_achievements.user_id',
         'user_dialogues.user_id',
         'user_grammar_lessons.user_id',
+        'user_study_days.user_id',
         'user_stats.user_id',
         'user_story_endings.user_id',
         'user_words.user_id',

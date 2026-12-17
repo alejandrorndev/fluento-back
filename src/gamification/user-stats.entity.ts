@@ -47,6 +47,14 @@ export class UserStats {
   @Column({ type: 'date', nullable: true })
   lastStudyOn: string | null;
 
+  /**
+   * Último día (`YYYY-MM-DD`, zona del usuario) en que se otorgó el bonus de
+   * las metas del día (`gameConfig.dailyBonus`). Con la fila bloqueada, hace
+   * el bonus idempotente: una sola vez por día.
+   */
+  @Column({ type: 'date', nullable: true })
+  dailyBonusOn: string | null;
+
   /** Aciertos de la mejor partida de Supervivencia (fase 2, corte 6). */
   @Column({ type: 'integer', default: 0 })
   bestSurvivalScore: number;

@@ -15,6 +15,7 @@ import { GrammarAnswers1797020000000 } from '../migrations/1797020000000-Grammar
 import { PasswordResetTokens1797030000000 } from '../migrations/1797030000000-PasswordResetTokens.js';
 import { UserLevelDefaults1797040000000 } from '../migrations/1797040000000-UserLevelDefaults.js';
 import { Placement1797050000000 } from '../migrations/1797050000000-Placement.js';
+import { DailyGoals1797060000000 } from '../migrations/1797060000000-DailyGoals.js';
 
 /**
  * Migraciones de la app, en orden. Se listan por clase, igual que las
@@ -41,4 +42,5 @@ export const MIGRATIONS = [
   PasswordResetTokens1797030000000,
   UserLevelDefaults1797040000000,
   Placement1797050000000,
+  DailyGoals1797060000000,
 ];

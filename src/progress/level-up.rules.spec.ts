@@ -1,5 +1,7 @@
 import {
+  LEVEL_PROGRESS,
   LEVEL_UP,
+  levelProgress,
   levelUpSuggestion,
   type LevelUpInput,
 } from './level-up.rules.js';
@@ -94,5 +96,83 @@ describe('levelUpSuggestion', () => {
       nextLevel: 'A2',
       reason: 'mastery',
     });
+  });
+});
+
+describe('levelProgress', () => {
+  const progress = (overrides: Partial<LevelUpInput> = {}) =>
+    levelProgress(input(overrides));
+
+  it('la gramática pesa 0,25', () => {
+    expect(LEVEL_PROGRESS).toEqual({ grammarWeight: 0.25 });
+  });
+
+  it('con la condición cumplida es 100 y coincide con levelUpSuggestion', () => {
+    expect(progress()).toEqual({
+      nextLevel: 'A2',
+      percent: 100,
+      consolidated: 80,
+      required: 80,
+      grammarPassed: 2,
+      grammarTotal: 2,
+    });
+    expect(levelUpSuggestion(input())).not.toBeNull();
+  });
+
+  it('required = ceil(80 % × seed)', () => {
+    expect(progress({ seedWordsAtLevel: 5 }).required).toBe(4);
+    expect(progress({ seedWordsAtLevel: 2 }).required).toBe(2);
+    expect(progress({ seedWordsAtLevel: 101 }).required).toBe(81);
+  });
+
+  it('combina palabras (75 %) y gramática (25 %) con floor', () => {
+    // Palabras 40/80 = 0,5; gramática 1/2 = 0,5 → 50.
+    expect(
+      progress({ consolidatedAtLevel: 40, grammarPassedAtLevel: 1 }).percent,
+    ).toBe(50);
+    // Palabras completas, sin gramática aprobada → 75.
+    expect(progress({ grammarPassedAtLevel: 0 }).percent).toBe(75);
+    // Gramática completa, 1 de 80 palabras → floor(75 × 1/80 + 25) = 25.
+    expect(progress({ consolidatedAtLevel: 1 }).percent).toBe(25);
+  });
+
+  it('nunca llega a 100 sin cumplir la condición', () => {
+    // 79 de 80: falta una palabra.
+    const almost = progress({ consolidatedAtLevel: 79 });
+    expect(almost.percent).toBe(99);
+    expect(levelUpSuggestion(input({ consolidatedAtLevel: 79 }))).toBeNull();
+  });
+
+  it('más consolidadas que las pedidas no pasan de 100', () => {
+    expect(progress({ consolidatedAtLevel: 100 }).percent).toBe(100);
+  });
+
+  it('nivel sin gramática: solo cuentan las palabras', () => {
+    expect(
+      progress({
+        grammarAtLevel: 0,
+        grammarPassedAtLevel: 0,
+        consolidatedAtLevel: 40,
+      }),
+    ).toMatchObject({ percent: 50, grammarTotal: 0, grammarPassed: 0 });
+  });
+
+  it('nivel sin palabras del seed: la parte de palabras cuenta 0', () => {
+    expect(
+      progress({ seedWordsAtLevel: 0, consolidatedAtLevel: 0 }),
+    ).toMatchObject({ required: 0, percent: 25 });
+  });
+
+  it('sin nivel seleccionable por encima (B2, C1): nextLevel null y todo en 0', () => {
+    for (const userLevel of ['B2', 'C1'] as const) {
+      expect(progress({ userLevel })).toEqual({
+        nextLevel: null,
+        percent: 0,
+        consolidated: 0,
+        required: 0,
+        grammarPassed: 0,
+        grammarTotal: 0,
+      });
+    }
   });
 });
