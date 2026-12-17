@@ -1,0 +1,84 @@
+{
+  "items": [
+    {
+      "id": "sub-s2ma-06",
+      "level": "A2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "What time should Andrés arrive at the restaurant?",
+      "passage": "Hi Andrés, the team lunch on Friday is at one o'clock. Please come to the restaurant fifteen minutes before, because we need to order early. See you there! Camila",
+      "audioText": null,
+      "options": [
+        "At quarter to one",
+        "At one o'clock",
+        "At quarter past one",
+        "At half past one"
+      ],
+      "answer": "At quarter to one",
+      "profileRef": "CEFR A2 reading: can understand times and simple instructions in short personal messages",
+      "substituteFor": "s2ma-06"
+    },
+    {
+      "id": "sub-s2ma-12",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "What was the problem at the café?",
+      "passage": "Hi Laura, we finally tried the new Mexican café near the office yesterday. The tacos were delicious and not expensive, but we waited almost forty minutes for them. I'd go back, but not at lunchtime! Tomás",
+      "audioText": null,
+      "options": [
+        "They waited a long time for the food.",
+        "The tacos were very expensive.",
+        "The food was not very good.",
+        "The café was far from the office."
+      ],
+      "answer": "They waited a long time for the food.",
+      "profileRef": "CEFR B1 reading: can understand opinions and the main points of short personal messages",
+      "substituteFor": "s2ma-12"
+    },
+    {
+      "id": "sub-s2mb-06",
+      "level": "A2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "When does Julián want to go to the cinema?",
+      "passage": "Hi Sofía, I'm sorry, but I can't go to the cinema with you on Thursday. I have to work late. Are you free on Sunday afternoon? Julián",
+      "audioText": null,
+      "options": [
+        "On Sunday afternoon",
+        "On Thursday",
+        "On Thursday night",
+        "On Sunday morning"
+      ],
+      "answer": "On Sunday afternoon",
+      "profileRef": "CEFR A2 reading: can understand simple arrangements and changes of time in short personal messages",
+      "substituteFor": "s2mb-06"
+    },
+    {
+      "id": "sub-s2mb-12",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "Why will the phone arrive late?",
+      "passage": "Dear customer, we are sorry, but your new phone will arrive on Monday, not Friday. The delivery company is having problems because of the heavy rain. Thank you for waiting.",
+      "audioText": null,
+      "options": [
+        "The delivery company has problems",
+        "The shop has no more of the phone",
+        "The customer gave the wrong address",
+        "The customer cancelled the order"
+      ],
+      "answer": "The delivery company has problems",
+      "profileRef": "CEFR B1 reading: can understand simple factual information and reasons in short standard messages",
+      "substituteFor": "s2mb-12"
+    }
+  ]
+}

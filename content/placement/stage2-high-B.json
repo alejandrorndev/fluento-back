@@ -1,0 +1,244 @@
+{
+  "items": [
+    {
+      "id": "s2hb-01",
+      "level": "B1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "___ the app is free, very few people download it.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "Although",
+        "Despite",
+        "However",
+        "In spite"
+      ],
+      "answer": "Although",
+      "profileRef": "EGP B1 · contrast: although + clause (vs despite + noun)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-02",
+      "level": "B1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "That's the developer ___ laptop was stolen at the airport.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "whose",
+        "who",
+        "who's",
+        "which"
+      ],
+      "answer": "whose",
+      "profileRef": "EGP B1 · defining relative clause with whose",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-03",
+      "level": "B1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "What does \"fill in\" mean in this sentence? \"Please fill in this form before the interview.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "complete",
+        "send",
+        "print",
+        "sign"
+      ],
+      "answer": "complete",
+      "profileRef": "EVP B1 · fill in (a form) = complete, phrasal verb",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-04",
+      "level": "B1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "What does \"reliable\" mean in this sentence? \"Juan is very reliable: if he says he will do something, he does it.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "you can trust him",
+        "he is very friendly",
+        "he works very fast",
+        "he is very clever"
+      ],
+      "answer": "you can trust him",
+      "profileRef": "EVP B1 · reliable (adjective): able to be trusted",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-05",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Why did Mónica's first plants die?",
+      "passage": "Last year, Mónica started growing vegetables on the balcony of her apartment in Medellín. At first most of her plants died because they got too much sun. A neighbour told her to move them to the other side of the balcony, where there is less sun, and now she grows tomatoes and lettuce. She says the best part is that her children eat more vegetables.",
+      "audioText": null,
+      "options": [
+        "They got too much sun.",
+        "She forgot to water them.",
+        "Her children picked them too early.",
+        "Her neighbour moved them."
+      ],
+      "answer": "They got too much sun.",
+      "profileRef": "CEFR B1 reading: can find and understand relevant information in everyday texts (reasons and details)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-06",
+      "level": "B1",
+      "skill": "listening",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Why can't the speaker go to lunch?",
+      "passage": null,
+      "audioText": "Sorry, I can't go to lunch today. I have to finish a report before my four o'clock meeting.",
+      "options": [
+        "There is a report to finish first.",
+        "There is a meeting at lunchtime.",
+        "The speaker has already had lunch.",
+        "The speaker is feeling sick today."
+      ],
+      "answer": "There is a report to finish first.",
+      "profileRef": "CEFR B1 listening: can understand straightforward factual information about everyday work topics (reasons)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-07",
+      "level": "B2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Don't worry: by the end of next month, we ___ the new version of the app.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "will have finished",
+        "would have finished",
+        "will had finished",
+        "will be finish"
+      ],
+      "answer": "will have finished",
+      "profileRef": "EGP B2 · future perfect simple: will have + past participle (completed before a future time)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-08",
+      "level": "B2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "The interviewer asked me where ___ before joining the company.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "I had worked",
+        "had I worked",
+        "did I work",
+        "have I worked"
+      ],
+      "answer": "I had worked",
+      "profileRef": "EGP B2 · reported wh- questions: statement word order and backshift",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-09",
+      "level": "B2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "What does \"come up with\" mean in this sentence? \"We need to come up with a better solution before Monday.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "think of",
+        "agree to",
+        "look for",
+        "talk about"
+      ],
+      "answer": "think of",
+      "profileRef": "EVP B2 · come up with (an idea/plan) = think of, phrasal verb",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-10",
+      "level": "B2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Which word completes the sentence? \"Tomás was ___ to ask questions in meetings because he didn't want to look inexperienced.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "reluctant",
+        "delighted",
+        "expected",
+        "allowed"
+      ],
+      "answer": "reluctant",
+      "profileRef": "EVP B2 · reluctant (adjective): not willing to do something",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-11",
+      "level": "B2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "According to the senior developers, what is the main problem with AI coding tools?",
+      "passage": "Artificial intelligence tools can write code in seconds, but senior developers at a Bogotá startup insist that they have not made junior programmers unnecessary. In their experience, the tools often produce code that looks correct but fails in unusual situations. Someone still has to understand the problem well enough to notice these errors. As a result, the company now spends more time, not less, teaching new employees how to review code critically.",
+      "audioText": null,
+      "options": [
+        "Their code can seem right but fail in unusual cases.",
+        "They are much too slow for a small startup.",
+        "They are too expensive for most young companies.",
+        "They cannot be used by new employees at all."
+      ],
+      "answer": "Their code can seem right but fail in unusual cases.",
+      "profileRef": "CEFR B2 reading: can understand specific information and the writer's argument in an article on a professional topic",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-12",
+      "level": "B2",
+      "skill": "listening",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "What does the speaker regret?",
+      "passage": null,
+      "audioText": "Had I known the server would be down all morning, I would have told the client to reschedule the demo.",
+      "options": [
+        "Not asking the client to change the date of the demo.",
+        "Telling the client about the server problem.",
+        "Fixing the server too late in the morning.",
+        "Cancelling the demo without asking the client."
+      ],
+      "answer": "Not asking the client to change the date of the demo.",
+      "profileRef": "CEFR B2 listening: can understand speakers' attitudes and regrets expressed with complex structures (inversion)",
+      "substituteFor": null
+    }
+  ]
+}

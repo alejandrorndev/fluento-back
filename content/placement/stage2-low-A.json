@@ -1,0 +1,244 @@
+{
+  "items": [
+    {
+      "id": "s2la-01",
+      "level": "A1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "There ___ a small supermarket on my street.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "is",
+        "are",
+        "be",
+        "has"
+      ],
+      "answer": "is",
+      "profileRef": "EGP A1 · there is / there are: singular form with a singular noun",
+      "substituteFor": null
+    },
+    {
+      "id": "s2la-02",
+      "level": "A1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "My birthday is ___ May.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "in",
+        "on",
+        "at",
+        "for"
+      ],
+      "answer": "in",
+      "profileRef": "EGP A1 · prepositions of time: in + month",
+      "substituteFor": null
+    },
+    {
+      "id": "s2la-03",
+      "level": "A1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "It's very cold today. Put on your ___.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "coat",
+        "shorts",
+        "sandals",
+        "T-shirt"
+      ],
+      "answer": "coat",
+      "profileRef": "EVP A1 · coat (noun): clothes",
+      "substituteFor": null
+    },
+    {
+      "id": "s2la-04",
+      "level": "A1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "The opposite of \"cheap\" is ___.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "expensive",
+        "important",
+        "different",
+        "difficult"
+      ],
+      "answer": "expensive",
+      "profileRef": "EVP A1 · expensive (adjective): opposite of cheap",
+      "substituteFor": null
+    },
+    {
+      "id": "s2la-05",
+      "level": "A1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "Where does Carolina live now?",
+      "passage": "Hi, I'm Carolina. I am from Cali, but now I live in Bogotá with my sister. I work in a hotel. I have a small dog. His name is Toby.",
+      "audioText": null,
+      "options": [
+        "In Bogotá",
+        "In Cali",
+        "In Medellín",
+        "In Pasto"
+      ],
+      "answer": "In Bogotá",
+      "profileRef": "CEFR A1 reading: understand short, simple texts in which people give basic personal information",
+      "substituteFor": null
+    },
+    {
+      "id": "s2la-06",
+      "level": "A1",
+      "skill": "listening",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "What time does the bus leave?",
+      "passage": null,
+      "audioText": "The bus to Medellín leaves at nine o'clock.",
+      "options": [
+        "At nine o'clock",
+        "At five o'clock",
+        "At ten o'clock",
+        "At one o'clock"
+      ],
+      "answer": "At nine o'clock",
+      "profileRef": "CEFR A1 listening: understand times and numbers in short, slow announcements",
+      "substituteFor": null
+    },
+    {
+      "id": "s2la-07",
+      "level": "A2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "You look very tired. You ___ go to bed early tonight.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "should",
+        "should to",
+        "must to",
+        "have"
+      ],
+      "answer": "should",
+      "profileRef": "EGP A2 · modal should: affirmative for advice (bare infinitive)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2la-08",
+      "level": "A2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "Have you ever ___ sancocho?",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "eaten",
+        "ate",
+        "eat",
+        "eating"
+      ],
+      "answer": "eaten",
+      "profileRef": "EGP A2 · present perfect: questions with ever (past participle)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2la-09",
+      "level": "A2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "\"I borrowed my brother's bike yesterday.\" What does this mean?",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "My brother let me use his bike.",
+        "I gave my bike to my brother.",
+        "I bought my brother's bike.",
+        "I cleaned my brother's bike."
+      ],
+      "answer": "My brother let me use his bike.",
+      "profileRef": "EVP A2 · borrow (verb): to take something and give it back later",
+      "substituteFor": null
+    },
+    {
+      "id": "s2la-10",
+      "level": "A2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "Please ___ the light when you leave the room.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "turn off",
+        "close",
+        "shut down",
+        "put out"
+      ],
+      "answer": "turn off",
+      "profileRef": "EVP A2 · turn off (phrasal verb): stop a machine or light working (Spanish 'apagar' ≠ close)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2la-11",
+      "level": "A2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "What must you bring to the pool?",
+      "passage": "Notice: The city swimming pool is open every day from six o'clock in the morning to nine o'clock at night Children under twelve must swim with an adult. Swimming lessons for beginners are on Tuesdays and Thursdays at five o'clock in the afternoon Please bring your own towel.",
+      "audioText": null,
+      "options": [
+        "Your own towel",
+        "An adult",
+        "A ticket for the lessons",
+        "Your ID card"
+      ],
+      "answer": "Your own towel",
+      "profileRef": "CEFR A2 reading: understand short, simple notices and find specific information",
+      "substituteFor": null
+    },
+    {
+      "id": "s2la-12",
+      "level": "A2",
+      "skill": "listening",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "Why did the speaker take a taxi?",
+      "passage": null,
+      "audioText": "Today I came to work by taxi because it was raining.",
+      "options": [
+        "Because it was raining.",
+        "Because the metro was closed.",
+        "Because the speaker was late.",
+        "Because of the heavy traffic."
+      ],
+      "answer": "Because it was raining.",
+      "profileRef": "CEFR A2 listening: understand the main point of short, clear everyday statements",
+      "substituteFor": null
+    }
+  ]
+}

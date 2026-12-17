@@ -1,0 +1,244 @@
+{
+  "items": [
+    {
+      "id": "s1a-01",
+      "level": "A1",
+      "skill": "grammar",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "My sister ___ in Medellín with her husband.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "lives",
+        "live",
+        "living",
+        "is live"
+      ],
+      "answer": "lives",
+      "profileRef": "EGP A1 · present simple: third person singular -s (affirmative)",
+      "substituteFor": null
+    },
+    {
+      "id": "s1a-02",
+      "level": "A1",
+      "skill": "vocabulary",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "My father's mother is my ___.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "grandmother",
+        "aunt",
+        "cousin",
+        "sister"
+      ],
+      "answer": "grandmother",
+      "profileRef": "EVP A1 · grandmother (n.): family members",
+      "substituteFor": null
+    },
+    {
+      "id": "s1a-03",
+      "level": "A1",
+      "skill": "listening",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "What is Luis's job?",
+      "passage": null,
+      "audioText": "My name is Luis and I am a teacher.",
+      "options": [
+        "He is a teacher.",
+        "He is a doctor.",
+        "He is a student.",
+        "He is a driver."
+      ],
+      "answer": "He is a teacher.",
+      "profileRef": "CEFR A1 listening: can understand very short, slow, carefully articulated personal information (name, job)",
+      "substituteFor": null
+    },
+    {
+      "id": "s1a-04",
+      "level": "A2",
+      "skill": "grammar",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "I ___ visit my cousins in Tunja next weekend. I already have the bus ticket.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "am going to",
+        "going to",
+        "am go to",
+        "is going to"
+      ],
+      "answer": "am going to",
+      "profileRef": "EGP A2 · be going to: future plans and intentions (affirmative)",
+      "substituteFor": null
+    },
+    {
+      "id": "s1a-05",
+      "level": "A2",
+      "skill": "vocabulary",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "Which verb completes the sentence? \"I always ___ my homework after dinner.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "do",
+        "make",
+        "take",
+        "have"
+      ],
+      "answer": "do",
+      "profileRef": "EVP A2 · do (v.): collocation do homework",
+      "substituteFor": null
+    },
+    {
+      "id": "s1a-06",
+      "level": "A2",
+      "skill": "reading",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "Why does Camila start work so early?",
+      "passage": "Camila works in a bakery in Bucaramanga. She starts work at five o'clock in the morning because people want fresh bread early. In the afternoon she goes home and sleeps for two hours. On Sundays the bakery is closed, so she visits her parents.",
+      "audioText": null,
+      "options": [
+        "People want fresh bread early.",
+        "She sleeps in the afternoon.",
+        "The bakery is closed on Sundays.",
+        "She wants to visit her parents."
+      ],
+      "answer": "People want fresh bread early.",
+      "profileRef": "CEFR A2 reading: can find specific, predictable information in simple everyday texts",
+      "substituteFor": null
+    },
+    {
+      "id": "s1a-07",
+      "level": "B1",
+      "skill": "grammar",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "If I ___ more free time, I would learn to play the guitar.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "had",
+        "have",
+        "would have",
+        "will have"
+      ],
+      "answer": "had",
+      "profileRef": "EGP B1 · second conditional: if + past simple, would + infinitive (hypothetical present)",
+      "substituteFor": null
+    },
+    {
+      "id": "s1a-08",
+      "level": "B1",
+      "skill": "vocabulary",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "Choose the correct word: \"More than two hundred people ___ the meeting, so the room was full.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "attended",
+        "assisted",
+        "achieved",
+        "admitted"
+      ],
+      "answer": "attended",
+      "profileRef": "EVP B1 · attend (v.): to be present at an event (false friend: asistir ≠ assist)",
+      "substituteFor": null
+    },
+    {
+      "id": "s1a-09",
+      "level": "B1",
+      "skill": "listening",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "How is the speaker travelling today?",
+      "passage": null,
+      "audioText": "I was going to take the train, but it was cancelled, so I'm driving instead.",
+      "options": [
+        "By car",
+        "By train",
+        "By bus",
+        "On foot"
+      ],
+      "answer": "By car",
+      "profileRef": "CEFR B1 listening: can understand the main point of short, clear everyday speech about plans and changes",
+      "substituteFor": null
+    },
+    {
+      "id": "s1a-10",
+      "level": "B2",
+      "skill": "grammar",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "Andrés ___ my email yet; he has been offline all day.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "can't have read",
+        "mustn't have read",
+        "shouldn't have read",
+        "didn't must read"
+      ],
+      "answer": "can't have read",
+      "profileRef": "EGP B2 · modals of deduction in the past: can't have + past participle",
+      "substituteFor": null
+    },
+    {
+      "id": "s1a-11",
+      "level": "B2",
+      "skill": "vocabulary",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "Choose the correct word: \"The client ___ the deadline by two weeks, so we had more time to finish.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "extended",
+        "enlarged",
+        "widened",
+        "increased"
+      ],
+      "answer": "extended",
+      "profileRef": "EVP B2 · extend (v.): to make a period of time longer (collocation extend a deadline)",
+      "substituteFor": null
+    },
+    {
+      "id": "s1a-12",
+      "level": "B2",
+      "skill": "reading",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "What unexpected problem did the survey show?",
+      "passage": "When our company allowed employees to work from home three days a week, managers expected productivity to fall. But the opposite happened: completed tasks rose by twelve percent in six months. However, the survey also revealed a problem nobody had anticipated. Newer employees felt isolated and said they were learning more slowly because they rarely had the chance to ask colleagues quick questions.",
+      "audioText": null,
+      "options": [
+        "New employees learned more slowly without colleagues nearby.",
+        "Productivity fell during the first six months at home.",
+        "Experienced employees refused to work from home.",
+        "Managers could not count the number of completed tasks."
+      ],
+      "answer": "New employees learned more slowly without colleagues nearby.",
+      "profileRef": "CEFR B2 reading: can understand articles in which the writer reports findings and identify unexpected outcomes",
+      "substituteFor": null
+    }
+  ]
+}

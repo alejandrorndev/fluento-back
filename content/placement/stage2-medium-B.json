@@ -1,0 +1,244 @@
+{
+  "items": [
+    {
+      "id": "s2mb-01",
+      "level": "A2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "I ___ go to the gym yesterday because I was very tired.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "didn't",
+        "don't",
+        "wasn't",
+        "haven't"
+      ],
+      "answer": "didn't",
+      "profileRef": "EGP A2 · past simple: negative with didn't + infinitive",
+      "substituteFor": null
+    },
+    {
+      "id": "s2mb-02",
+      "level": "A2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "This laptop is ___ expensive for me. I can't buy it.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "too",
+        "too much",
+        "enough",
+        "much"
+      ],
+      "answer": "too",
+      "profileRef": "EGP A2 · too + adjective (to express excess)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2mb-03",
+      "level": "A2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "What does \"noisy\" mean in this sentence? \"My apartment is next to a big street, so it is very noisy at night.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "there is a lot of loud sound",
+        "there are a lot of bright lights",
+        "it is very cold and windy",
+        "it is dangerous to walk there"
+      ],
+      "answer": "there is a lot of loud sound",
+      "profileRef": "EVP A2 · noisy (adjective): making a lot of noise",
+      "substituteFor": null
+    },
+    {
+      "id": "s2mb-04",
+      "level": "A2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "Excuse me, can you ___ me the way to the bus station?",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "tell",
+        "say",
+        "speak",
+        "talk"
+      ],
+      "answer": "tell",
+      "profileRef": "EVP A2 · tell (verb): tell someone the way / information (vs. say)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2mb-05",
+      "level": "A2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "What does Sebastián want to do in the future?",
+      "passage": "Sebastián is a waiter in a restaurant in Cartagena. He started the job last year. He works in the evenings, so in the mornings he studies English at a language school. He wants to work in a hotel in another country in the future.",
+      "audioText": null,
+      "options": [
+        "Work in a hotel in another country",
+        "Open his own restaurant in Cartagena",
+        "Teach English at a language school",
+        "Study cooking at a school in Bogotá"
+      ],
+      "answer": "Work in a hotel in another country",
+      "profileRef": "CEFR A2 reading: can find specific, predictable information in short simple texts about people",
+      "substituteFor": null
+    },
+    {
+      "id": "s2mb-06",
+      "level": "A2",
+      "skill": "listening",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "When does the speaker want to meet?",
+      "passage": null,
+      "audioText": "Sorry, I can't come tonight. Can we meet on Saturday morning instead?",
+      "options": [
+        "On Saturday morning",
+        "Tonight",
+        "On Saturday night",
+        "On Sunday morning"
+      ],
+      "answer": "On Saturday morning",
+      "profileRef": "CEFR A2 listening: can understand simple arrangements and changes of time in short, clear speech",
+      "substituteFor": null
+    },
+    {
+      "id": "s2mb-07",
+      "level": "B1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "This app ___ by a small team of developers in Medellín in 2023.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "was created",
+        "created",
+        "is creating",
+        "was creating"
+      ],
+      "answer": "was created",
+      "profileRef": "EGP B1 · passive: past simple passive (was/were + past participle)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2mb-08",
+      "level": "B1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "If I ___ in Cartagena, I would go to the beach every weekend.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "lived",
+        "live",
+        "would live",
+        "will live"
+      ],
+      "answer": "lived",
+      "profileRef": "EGP B1 · second conditional: if + past simple, would + infinitive (imaginary situations)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2mb-09",
+      "level": "B1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "Our new app was a big ___: more than ten thousand people downloaded it in one week.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "success",
+        "exit",
+        "event",
+        "result"
+      ],
+      "answer": "success",
+      "profileRef": "EVP B1 · success (noun): something that achieves good results (false friend: exit ≠ éxito)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2mb-10",
+      "level": "B1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "What does \"embarrassed\" mean in this sentence? \"I was so embarrassed when I called my boss by the wrong name.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "I felt silly in front of other people",
+        "I was going to have a baby soon",
+        "I felt very angry with my boss",
+        "I was tired after a long day"
+      ],
+      "answer": "I felt silly in front of other people",
+      "profileRef": "EVP B1 · embarrassed (adjective): feeling ashamed or shy (false friend: ≠ embarazada)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2mb-11",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "What is the main idea of the text?",
+      "passage": "Many people in Bogotá now use bicycles to get to work. The city has more than 500 kilometres of bike lanes, and on Sundays some main roads are closed to cars so that people can ride, walk or run. However, some cyclists say that the bike lanes are not always safe, especially at night.",
+      "audioText": null,
+      "options": [
+        "Cycling is popular in Bogotá, but it has some problems",
+        "Bogotá closes all of its main roads to cars every day",
+        "Most people in Bogotá only ride their bikes on Sundays",
+        "The bike lanes in Bogotá are completely safe at night"
+      ],
+      "answer": "Cycling is popular in Bogotá, but it has some problems",
+      "profileRef": "CEFR B1 reading: can identify the main conclusion of a clearly written short text",
+      "substituteFor": null
+    },
+    {
+      "id": "s2mb-12",
+      "level": "B1",
+      "skill": "listening",
+      "stage": 2,
+      "block": "medium",
+      "form": "B",
+      "prompt": "Why will the order be late?",
+      "passage": null,
+      "audioText": "Your order will arrive on Thursday, not Wednesday, because there's a problem with the delivery company.",
+      "options": [
+        "There is a problem with the delivery",
+        "The shop has no more of the product",
+        "The customer gave the wrong address",
+        "The customer cancelled the order"
+      ],
+      "answer": "There is a problem with the delivery",
+      "profileRef": "CEFR B1 listening: can understand simple factual information and reasons in short recorded messages",
+      "substituteFor": null
+    }
+  ]
+}

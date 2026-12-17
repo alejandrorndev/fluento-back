@@ -1,0 +1,244 @@
+{
+  "items": [
+    {
+      "id": "s2lb-01",
+      "level": "A1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "Mateo and Sofía love ___ dog. It is very big.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "their",
+        "they",
+        "them",
+        "there"
+      ],
+      "answer": "their",
+      "profileRef": "EGP A1 · possessive determiners: their",
+      "substituteFor": null
+    },
+    {
+      "id": "s2lb-02",
+      "level": "A1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "Please be quiet. The baby ___ right now.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "is sleeping",
+        "sleeps",
+        "sleeping",
+        "is sleep"
+      ],
+      "answer": "is sleeping",
+      "profileRef": "EGP A1 · present continuous: affirmative for actions happening now",
+      "substituteFor": null
+    },
+    {
+      "id": "s2lb-03",
+      "level": "A1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "I'm thirsty. Can I have a glass of ___, please?",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "water",
+        "bread",
+        "rice",
+        "cheese"
+      ],
+      "answer": "water",
+      "profileRef": "EVP A1 · water (noun): food and drink",
+      "substituteFor": null
+    },
+    {
+      "id": "s2lb-04",
+      "level": "A1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "I want to buy a new book. Let's go to the ___.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "bookshop",
+        "library",
+        "restaurant",
+        "bank"
+      ],
+      "answer": "bookshop",
+      "profileRef": "EVP A1 · bookshop (noun): places in town (false friend: library / librería)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2lb-05",
+      "level": "A1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "What doesn't Andrés like?",
+      "passage": "My name is Andrés. I am a cook in a small restaurant in Bogotá. I start work at eleven o'clock and I finish at seven o'clock. I love my job, but I don't like the cold weather.",
+      "audioText": null,
+      "options": [
+        "The cold weather",
+        "His job",
+        "The food",
+        "The restaurant"
+      ],
+      "answer": "The cold weather",
+      "profileRef": "CEFR A1 reading: understand short, simple texts in which people describe themselves",
+      "substituteFor": null
+    },
+    {
+      "id": "s2lb-06",
+      "level": "A1",
+      "skill": "listening",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "How old is the speaker's brother?",
+      "passage": null,
+      "audioText": "My brother is twenty-five and he lives in Pereira.",
+      "options": [
+        "Twenty-five",
+        "Thirty-five",
+        "Fifty-two",
+        "Twenty-nine"
+      ],
+      "answer": "Twenty-five",
+      "profileRef": "CEFR A1 listening: understand numbers and basic personal information spoken slowly",
+      "substituteFor": null
+    },
+    {
+      "id": "s2lb-07",
+      "level": "A2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "My new apartment is ___ than my old one.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "bigger",
+        "more big",
+        "biggest",
+        "more bigger"
+      ],
+      "answer": "bigger",
+      "profileRef": "EGP A2 · comparative adjectives: short adjectives with -er",
+      "substituteFor": null
+    },
+    {
+      "id": "s2lb-08",
+      "level": "A2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "What ___ you doing when I called you last night?",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "were",
+        "did",
+        "are",
+        "was"
+      ],
+      "answer": "were",
+      "profileRef": "EGP A2 · past continuous: wh- questions",
+      "substituteFor": null
+    },
+    {
+      "id": "s2lb-09",
+      "level": "A2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "Julián is bored at work today. What does this mean?",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "He has nothing interesting to do.",
+        "He is very tired after a long day.",
+        "He is angry with his boss.",
+        "He has too much work to do."
+      ],
+      "answer": "He has nothing interesting to do.",
+      "profileRef": "EVP A2 · bored (adjective): not interested because nothing interesting is happening",
+      "substituteFor": null
+    },
+    {
+      "id": "s2lb-10",
+      "level": "A2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "My uncle works in a ___ that makes shoes.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "factory",
+        "fabric",
+        "farm",
+        "garage"
+      ],
+      "answer": "factory",
+      "profileRef": "EVP A2 · factory (noun): workplaces (false friend: fabric / fábrica)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2lb-11",
+      "level": "A2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "Why can't the writer go to Juan's party?",
+      "passage": "Hi Juan, thanks for the invitation to your birthday party on Saturday! I'd love to come, but I'm travelling to Santa Marta with my family on Friday and we're coming back on Monday. Can we have lunch next week to celebrate?",
+      "audioText": null,
+      "options": [
+        "The writer will be away on a trip.",
+        "The writer has to work on Saturday.",
+        "The writer is coming back on Saturday.",
+        "The writer doesn't like parties."
+      ],
+      "answer": "The writer will be away on a trip.",
+      "profileRef": "CEFR A2 reading: understand short, simple personal messages (invitations, replies)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2lb-12",
+      "level": "A2",
+      "skill": "listening",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "Where is the bakery?",
+      "passage": null,
+      "audioText": "The bakery is next to the bank, opposite the supermarket.",
+      "options": [
+        "Next to the bank",
+        "Opposite the bank",
+        "Next to the supermarket",
+        "Behind the bank"
+      ],
+      "answer": "Next to the bank",
+      "profileRef": "CEFR A2 listening: understand simple directions about places in town",
+      "substituteFor": null
+    }
+  ]
+}
