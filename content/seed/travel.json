@@ -6,7 +6,7 @@
     {
       "term": "plane",
       "meaningEs": "avión",
-      "exampleEn": "The {{plane}} leaves at eight.",
+      "exampleEn": "The {{plane}} leaves at eight o'clock.",
       "exampleEs": "El avión sale a las ocho.",
       "partOfSpeech": "noun",
       "cefrLevel": "A1"
@@ -182,8 +182,8 @@
     {
       "term": "check in",
       "meaningEs": "registrarse / hacer check-in",
-      "exampleEn": "We can {{check in}} at the hotel after 3 p.m.",
-      "exampleEs": "Podemos registrarnos en el hotel después de las 3 p. m.",
+      "exampleEn": "We can {{check in}} at the hotel after three o'clock",
+      "exampleEs": "Podemos registrarnos en el hotel después de las tres",
       "partOfSpeech": "verb",
       "cefrLevel": "B1"
     },

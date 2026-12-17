@@ -106,7 +106,7 @@
     "s2-family": {
       "paragraphsEn": [
         "A woman with a warm voice answers the phone. She's Maureen Byrne, and she and her husband, Pat, are both {{retired|jubilado|adjective}}. Their children have moved out, so they rent one of the bedrooms. The room is €600 a month, and the price {{includes|incluye|verb}} dinner.",
-        "“We're quiet people,” Maureen says. “We have a few {{house rules|normas de la casa|phrase}}: no guests after ten, and no loud music. And the bus to the city takes about fifty minutes, so you'll have to {{get up|levantarse|phrase}} early.” She invites Mateo to come and see the room on Saturday."
+        "“We're quiet people,” Maureen says. “We have a few {{house rules|normas de la casa|phrase}}: no guests after ten o'clock, and no loud music. And the bus to the city takes about fifty minutes, so you'll have to {{get up|levantarse|phrase}} early.” She invites Mateo to come and see the room on Saturday."
       ],
       "question": {
         "promptEn": "What is included in the price of the room?",
@@ -163,13 +163,13 @@
     "s3-message": {
       "paragraphsEn": [
         "Mateo writes about his new job, his love of cooking and his {{terrible|pésimo|adjective}} but {{enthusiastic|entusiasta|adjective}} guitar playing. The next day, Aoife invites him for a coffee in the kitchen with Marco and the third housemate, Sinéad.",
-        "The conversation is easy, and they laugh a lot. Then Marco gets serious. “Just so you know, we have a cleaning {{rota|turno rotativo|noun}}, and we're quiet on weeknights. Two of us start work at seven. Would that {{suit|convenir|verb}} you?”"
+        "The conversation is easy, and they laugh a lot. Then Marco gets serious. “Just so you know, we have a cleaning {{rota|turno rotativo|noun}}, and we're quiet on weeknights. Two of us start work at seven o'clock. Would that {{suit|convenir|verb}} you?”"
       ],
       "question": {
         "promptEn": "Why do the housemates want quiet weeknights?",
-        "options": ["Two of them start work at seven", "Marco is studying for exams", "The neighbours complain a lot", "Sinéad has a baby"],
-        "answer": "Two of them start work at seven",
-        "explanationEs": "Marco dice: “Two of us start work at seven.”"
+        "options": ["Two of them start work at seven o'clock", "Marco is studying for exams", "The neighbours complain a lot", "Sinéad has a baby"],
+        "answer": "Two of them start work at seven o'clock",
+        "explanationEs": "Marco dice: “Two of us start work at seven o'clock.”"
       },
       "decision": {
         "promptEn": "How does Mateo answer Marco?",
@@ -214,8 +214,8 @@
     },
     "end-suburb": {
       "paragraphsEn": [
-        "In the end, Mateo takes the room with the family in the suburbs, Maureen and Pat Byrne. Every morning he gets up at six and spends almost an hour on the bus, so he listens to {{podcasts|pódcasts|noun}} to improve his English.",
-        "The Byrnes are kind, and Maureen's dinners are {{delicious|delicioso|adjective}}, but the house is very quiet, and Mateo can't invite friends after ten. It isn't the Dublin life he imagined, but it's {{comfortable|cómodo|adjective}} and cheap, and he's saving money. Maybe next year he'll try the city centre again."
+        "In the end, Mateo takes the room with the family in the suburbs, Maureen and Pat Byrne. Every morning he gets up at six o'clock and spends almost an hour on the bus, so he listens to {{podcasts|pódcasts|noun}} to improve his English.",
+        "The Byrnes are kind, and Maureen's dinners are {{delicious|delicioso|adjective}}, but the house is very quiet, and Mateo can't invite friends after ten o'clock. It isn't the Dublin life he imagined, but it's {{comfortable|cómodo|adjective}} and cheap, and he's saving money. Maybe next year he'll try the city centre again."
       ],
       "ending": { "id": "quiet-suburb", "titleEs": "Vida en las afueras", "type": "neutral" }
     },

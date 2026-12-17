@@ -141,7 +141,7 @@
     },
     {
       "type": "choice",
-      "promptEn": "___ the meeting at 3 p.m.?",
+      "promptEn": "___ the meeting at three o'clock?",
       "options": [
         "Am",
         "Does",
@@ -149,7 +149,7 @@
         "Are"
       ],
       "answer": "Is",
-      "translationEs": "¿La reunión es a las 3 p. m.?",
+      "translationEs": "¿La reunión es a las tres?",
       "explanationEs": "En la pregunta el verbo va primero; the meeting equivale a it: Is."
     },
     {

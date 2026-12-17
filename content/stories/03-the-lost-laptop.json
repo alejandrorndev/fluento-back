@@ -9,8 +9,8 @@
   "nodes": {
     "s1": {
       "paragraphsEn": [
-        "Ana {{gets on|sube a|phrase}} the train at 8 a.m. She works for a small software company, and she has a big {{presentation|presentación|noun}} today. At 11:00, she is going to show a new app to a {{client|cliente|noun}}, City Bank.",
-        "At 8:40, Ana gets off the train and goes into a café. She opens her bag to check her {{slides|diapositivas|noun}}... but her laptop isn't there. She {{left|dejó|verb}} it on the train!"
+        "Ana {{gets on|sube a|phrase}} the train at eight o'clock in the morning She works for a small software company, and she has a big {{presentation|presentación|noun}} today. At eleven o'clock, she is going to show a new app to a {{client|cliente|noun}}, City Bank.",
+        "At twenty to nine, Ana gets off the train and goes into a café. She opens her bag to check her {{slides|diapositivas|noun}}... but her laptop isn't there. She {{left|dejó|verb}} it on the train!"
       ],
       "question": {
         "promptEn": "Why is today important for Ana?",
@@ -30,7 +30,7 @@
     "s2-call": {
       "paragraphsEn": [
         "Ana calls the train company. She {{waits|espera|verb}} for ten minutes and listens to boring music. Finally, a man answers.",
-        "“Your train is going to Northgate, the last {{stop|parada|noun}},” he says. “Our workers can look for your laptop there at 10:00. Northgate is forty minutes away by car.”"
+        "“Your train is going to Northgate, the last {{stop|parada|noun}},” he says. “Our workers can look for your laptop there at ten o'clock. Northgate is forty minutes away by car.”"
       ],
       "question": {
         "promptEn": "Where is the train going?",
@@ -49,16 +49,16 @@
     "s2-station": {
       "paragraphsEn": [
         "Ana runs back to the station, but the train isn't there. It {{left|se fue|verb}} five minutes ago.",
-        "A {{guard|guardia|noun}} {{helps|ayuda|verb}} her. “Don't worry. That train comes back here at 10:30, on {{platform|andén|noun}} 4. You can look for your laptop then.”"
+        "A {{guard|guardia|noun}} {{helps|ayuda|verb}} her. “Don't worry. That train comes back here at half past ten, on {{platform|andén|noun}} 4. You can look for your laptop then.”"
       ],
       "question": {
         "promptEn": "When does the train come back?",
-        "options": ["At 10:30", "At 8:40", "At 11:00", "Five minutes later"],
-        "answer": "At 10:30",
-        "explanationEs": "El guardia dice: “That train comes back here at 10:30, on platform 4.”"
+        "options": ["At half past ten", "At twenty to nine", "At eleven o'clock", "Five minutes later"],
+        "answer": "At half past ten",
+        "explanationEs": "El guardia dice: “That train comes back here at half past ten, on platform 4.”"
       },
       "decision": {
-        "promptEn": "The train comes back at 10:30. What does Ana do?",
+        "promptEn": "The train comes back at half past ten. What does Ana do?",
         "options": [
           { "textEn": "Wait for the train on platform 4.", "next": "s3-platform" },
           { "textEn": "Don't wait. Prepare a plan B.", "next": "s3-planb" }
@@ -68,7 +68,7 @@
     "s2-leo": {
       "paragraphsEn": [
         "Leo answers on the first ring. “Don't {{panic|entrar en pánico|verb}}, Ana. The slides are in our {{shared folder|carpeta compartida|phrase}}.”",
-        "“I can bring my laptop to the bank,” he says. “I'm working from home today, but I don't live far. I can be there before eleven.”"
+        "“I can bring my laptop to the bank,” he says. “I'm working from home today, but I don't live far. I can be there before eleven o'clock.”"
       ],
       "question": {
         "promptEn": "Where are the slides?",
@@ -87,7 +87,7 @@
     "s3-taxi": {
       "paragraphsEn": [
         "The taxi is {{expensive|caro|adjective}}, but Ana gets to Northgate at ten o'clock. A worker {{smiles|sonríe|verb}} and gives her the laptop. “A cleaner found it under a seat.”",
-        "Ana takes another taxi back to the city. But now there is a lot of {{traffic|tráfico|noun}}. At 10:40, the taxi is still far from the bank."
+        "Ana takes another taxi back to the city. But now there is a lot of {{traffic|tráfico|noun}}. At twenty to eleven, the taxi is still far from the bank."
       ],
       "question": {
         "promptEn": "Who found the laptop?",
@@ -124,17 +124,17 @@
     },
     "s3-platform": {
       "paragraphsEn": [
-        "Ana waits on platform 4 for almost two hours. At 10:30, the train arrives. She runs inside, but her laptop isn't under the seat.",
-        "A cleaner says, “A black laptop? I took it to the {{lost and found|oficina de objetos perdidos|phrase}}. It opens at twelve.” Ana {{looks at|mira|phrase}} her {{watch|reloj|noun}}. Her presentation is at eleven!"
+        "Ana waits on platform 4 for almost two hours. At half past ten, the train arrives. She runs inside, but her laptop isn't under the seat.",
+        "A cleaner says, “A black laptop? I took it to the {{lost and found|oficina de objetos perdidos|phrase}}. It opens at twelve o'clock.” Ana {{looks at|mira|phrase}} her {{watch|reloj|noun}}. Her presentation is at eleven o'clock!"
       ],
       "question": {
         "promptEn": "When does the lost and found open?",
-        "options": ["At twelve", "At eleven", "At 10:30", "It is open now"],
-        "answer": "At twelve",
-        "explanationEs": "El limpiador dice: “It opens at twelve.”"
+        "options": ["At twelve o'clock", "At eleven o'clock", "At half past ten", "It is open now"],
+        "answer": "At twelve o'clock",
+        "explanationEs": "El limpiador dice: “It opens at twelve o'clock.”"
       },
       "decision": {
-        "promptEn": "The lost and found opens at twelve. What does Ana do?",
+        "promptEn": "The lost and found opens at twelve o'clock. What does Ana do?",
         "options": [
           { "textEn": "Wait for the office to open and get the laptop.", "next": "end-lost" },
           { "textEn": "Call Leo and ask him to bring his laptop.", "next": "s3-leo" }
@@ -143,7 +143,7 @@
     },
     "s3-leo": {
       "paragraphsEn": [
-        "At 10:50, Leo arrives at City Bank with his laptop and the slides. He's a little {{out of breath|sin aliento|phrase}}. “I took a taxi!”",
+        "At ten to eleven, Leo arrives at City Bank with his laptop and the slides. He's a little {{out of breath|sin aliento|phrase}}. “I took a taxi!”",
         "“Listen,” he says. “I know the {{technical|técnica|adjective}} part of the app very well. Do you want to present together?”"
       ],
       "decision": {

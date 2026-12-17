@@ -86,7 +86,7 @@
     {
       "term": "wake up",
       "meaningEs": "despertarse",
-      "exampleEn": "I usually {{wake up}} at six on weekdays.",
+      "exampleEn": "I usually {{wake up}} at six o'clock on weekdays.",
       "exampleEs": "Normalmente me despierto a las seis entre semana.",
       "partOfSpeech": "verb",
       "cefrLevel": "A2"
@@ -134,7 +134,7 @@
     {
       "term": "oversleep",
       "meaningEs": "quedarse dormido",
-      "exampleEn": "Don't {{oversleep}} tomorrow; we leave at seven.",
+      "exampleEn": "Don't {{oversleep}} tomorrow; we leave at seven o'clock.",
       "exampleEs": "No te quedes dormido mañana; salimos a las siete.",
       "partOfSpeech": "verb",
       "cefrLevel": "B1"

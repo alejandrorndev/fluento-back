@@ -19,7 +19,7 @@
         "explanationEs": "El pronóstico dice: “sunny in the morning, but a storm after two o'clock.”"
       },
       "decision": {
-        "promptEn": "It's 7:30. What do Diego and Paula do first?",
+        "promptEn": "It's half past seven. What do Diego and Paula do first?",
         "options": [
           { "textEn": "Start walking right now.", "next": "s2-early" },
           { "textEn": "Have breakfast in the village and ask about the paths.", "next": "s2-breakfast" }
@@ -28,7 +28,7 @@
     },
     "s2-early": {
       "paragraphsEn": [
-        "They start walking at eight. The air is fresh and the sky is blue. After thirty minutes, they see a small dog alone on the {{path|sendero|noun}}. It looks scared and hungry.",
+        "They start walking at eight o'clock. The air is fresh and the sky is blue. After thirty minutes, they see a small dog alone on the {{path|sendero|noun}}. It looks scared and hungry.",
         "The dog has a {{collar|collar|noun}} with a name and a phone number: “Max. Please call 555-0192.” Paula {{feeds|le da de comer a|verb}} the dog half of her sandwich."
       ],
       "question": {
@@ -86,7 +86,7 @@
     "s3-short": {
       "paragraphsEn": [
         "The short path is steep and full of {{rocks|rocas|noun}}. They walk slowly, and Paula's legs {{hurt|duelen|verb}}.",
-        "At 12:30, big gray {{clouds|nubes|noun}} appear. A hiker comes down the path. “The lake is forty-five minutes from here,” he says, “but the storm is coming early today.”"
+        "At half past twelve, big gray {{clouds|nubes|noun}} appear. A hiker comes down the path. “The lake is forty-five minutes from here,” he says, “but the storm is coming early today.”"
       ],
       "question": {
         "promptEn": "What does the hiker say about the storm?",
@@ -142,7 +142,7 @@
     },
     "end-lake": {
       "paragraphsEn": [
-        "They take a hundred photos of the lake and walk down {{quickly|rápidamente|adverb}}. At 1:45, they are back in Pinewood. Mrs. Lee and Max are waiting for them with hot soup.",
+        "They take a hundred photos of the lake and walk down {{quickly|rápidamente|adverb}}. At quarter to two, they are back in Pinewood. Mrs. Lee and Max are waiting for them with hot soup.",
         "At two o'clock, the storm starts, but they are warm and dry. Diego shows the photos to Paula. “A perfect day,” she says. Max {{barks|ladra|verb}}. He agrees."
       ],
       "ending": { "id": "perfect-day", "titleEs": "Un día perfecto", "type": "good" }
@@ -157,7 +157,7 @@
     "end-village": {
       "paragraphsEn": [
         "They turn around and walk back to Pinewood. Ten minutes after they arrive, the storm starts. They sit in a café and drink hot chocolate.",
-        "They didn't see the lake, but they are dry and safe. “Next time, we {{leave|salimos|verb}} at six,” says Paula. Diego laughs. “Deal!” It's a {{wise|sabia|adjective}} decision."
+        "They didn't see the lake, but they are dry and safe. “Next time, we {{leave|salimos|verb}} at six o'clock,” says Paula. Diego laughs. “Deal!” It's a {{wise|sabia|adjective}} decision."
       ],
       "ending": { "id": "hot-chocolate", "titleEs": "Chocolate caliente en el pueblo", "type": "neutral" }
     },

@@ -14,7 +14,7 @@
     {
       "term": "finish",
       "meaningEs": "terminar",
-      "exampleEn": "We {{finish}} at ten.",
+      "exampleEn": "We {{finish}} at ten o'clock.",
       "exampleEs": "Terminamos a las diez.",
       "partOfSpeech": "verb",
       "cefrLevel": "A1"
@@ -86,7 +86,7 @@
     {
       "term": "meeting",
       "meaningEs": "reunión",
-      "exampleEn": "I have a {{meeting}} with the client at ten.",
+      "exampleEn": "I have a {{meeting}} with the client at ten o'clock.",
       "exampleEs": "Tengo una reunión con el cliente a las diez.",
       "partOfSpeech": "noun",
       "cefrLevel": "A2"
@@ -110,7 +110,7 @@
     {
       "term": "join",
       "meaningEs": "unirse / entrar",
-      "exampleEn": "Can you {{join}} the call at three?",
+      "exampleEn": "Can you {{join}} the call at three o'clock?",
       "exampleEs": "¿Puedes unirte a la llamada a las tres?",
       "partOfSpeech": "verb",
       "cefrLevel": "A2"
@@ -206,7 +206,7 @@
     {
       "term": "available",
       "meaningEs": "disponible",
-      "exampleEn": "Are you {{available}} tomorrow at nine?",
+      "exampleEn": "Are you {{available}} tomorrow at nine o'clock?",
       "exampleEs": "¿Estás disponible mañana a las nueve?",
       "partOfSpeech": "adjective",
       "cefrLevel": "B1"

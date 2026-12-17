@@ -5,7 +5,7 @@
   "cefrLevel": "A1",
   "summaryEs": "Elige bien in, on y at para hablar de tiempo y lugar.",
   "explanationEs": [
-    "Para el tiempo, piensa en una pirámide: in para periodos largos (in July, in 2025, in the morning), on para días y fechas (on Monday, on May 5th) y at para horas exactas (at 3 p.m., at night).",
+    "Para el tiempo, piensa en una pirámide: in para periodos largos (in July, in 2025, in the morning), on para días y fechas (on Monday, on May 5th) y at para horas exactas (at three o'clock, at night).",
     "Para lugares: in para espacios cerrados o áreas (in the room, in Colombia), on para superficies (on the table, on the wall) y at para puntos o sitios concretos (at the office, at the bus stop).",
     "Errores típicos: decir in Monday en vez de on Monday, o in the night en vez de at night. Además, con this, next, last y every no se usa preposición: next Friday, no on next Friday."
   ],
@@ -28,7 +28,7 @@
       ],
       [
         "at",
-        "horas y momentos: at 9 a.m., at night",
+        "horas y momentos: at nine o'clock, at night",
         "puntos y sitios: at home, at work"
       ]
     ]
@@ -43,8 +43,8 @@
       "es": "Nací en 1995."
     },
     {
-      "en": "Let's meet {{at}} 4 p.m.",
-      "es": "Veámonos a las 4 p. m."
+      "en": "Let's meet {{at}} four o'clock.",
+      "es": "Veámonos a las cuatro."
     },
     {
       "en": "My keys are {{on}} the table.",
@@ -71,7 +71,7 @@
     },
     {
       "type": "choice",
-      "promptEn": "The daily meeting is ___ 9:30 a.m.",
+      "promptEn": "The daily meeting is ___ half past nine.",
       "options": [
         "to",
         "at",
@@ -79,7 +79,7 @@
         "on"
       ],
       "answer": "at",
-      "translationEs": "La daily es a las 9:30 a. m.",
+      "translationEs": "La daily es a las nueve y media.",
       "explanationEs": "Con horas exactas se usa at."
     },
     {
@@ -164,13 +164,14 @@
       "type": "order",
       "words": [
         "is",
-        "10",
+        "ten",
         "meeting",
+        "o'clock",
         "at",
         "the"
       ],
-      "answer": "the meeting is at 10",
-      "promptEs": "Ordena: La reunión es a las 10."
+      "answer": "the meeting is at ten o'clock",
+      "promptEs": "Ordena: La reunión es a las diez en punto."
     },
     {
       "type": "order",

@@ -9,7 +9,7 @@
   "nodes": {
     "s1": {
       "paragraphsEn": [
-        "It's Friday, two o'clock, and the PayNest office is {{unusually|inusualmente|adverb}} busy. At six p.m., the team is going to {{release|lanzar|verb}} version 4.0 of its mobile banking app, with a completely new transfer screen. Marketing has already announced it, and a big {{campaign|campaña|noun}} starts on Monday.",
+        "It's Friday, two o'clock, and the PayNest office is {{unusually|inusualmente|adverb}} busy. At six o'clock in the evening, the team is going to {{release|lanzar|verb}} version 4.0 of its mobile banking app, with a completely new transfer screen. Marketing has already announced it, and a big {{campaign|campaña|noun}} starts on Monday.",
         "Valeria, the QA engineer on the team, is running the last {{regression tests|pruebas de regresión|phrase}}. Suddenly, something strange happens: she taps the “Send” button twice, very quickly, and the app sends the same transfer two times. Fifty dollars have left her test account twice."
       ],
       "question": {
@@ -41,7 +41,7 @@
       "decision": {
         "promptEn": "The bug report is ready. Who does Valeria talk to?",
         "options": [
-          { "textEn": "Take the report to the go/no-go meeting at four.", "next": "s3-meeting" },
+          { "textEn": "Take the report to the go/no-go meeting at four o'clock.", "next": "s3-meeting" },
           { "textEn": "Show it to Ravi, the developer who built the screen.", "next": "s3-ravi" }
         ]
       }
@@ -67,7 +67,7 @@
     },
     "s2-wait": {
       "paragraphsEn": [
-        "Valeria thinks the bug is probably rare, so she finishes the rest of the test plan first. It takes longer than expected. At 3:50, ten minutes before the go/no-go meeting, she finally tells Marcus about it in the {{hallway|pasillo|noun}}.",
+        "Valeria thinks the bug is probably rare, so she finishes the rest of the test plan first. It takes longer than expected. At ten to four, ten minutes before the go/no-go meeting, she finally tells Marcus about it in the {{hallway|pasillo|noun}}.",
         "Marcus {{frowns|frunce el ceño|verb}}. “Why are you telling me this now? Everyone is tired, and Marketing is waiting.” He thinks for a moment. “Look, it's probably an {{edge case|caso límite|phrase}}. Let's release today and fix it on Monday. Please don't bring it up in the meeting. It will only {{worry|preocupar|verb}} people.”"
       ],
       "question": {
@@ -125,14 +125,14 @@
     },
     "s4-hotfix": {
       "paragraphsEn": [
-        "Ravi writes the fix, another developer {{reviews|revisa|verb}} it, and at 4:30 Valeria has a new build on her phone. She taps “Send” as fast as she can on a slow network, twenty times. Every time, only one transfer {{goes through|se procesa|phrase}}. The fix works.",
-        "But there's a problem: the full {{regression suite|batería de pruebas de regresión|phrase}} takes three hours, and the release is at six. Valeria has tested the transfers, but not the rest of the app with the new build. “It's only ten lines,” Ravi says. “What could go wrong?” Valeria has heard that sentence before."
+        "Ravi writes the fix, another developer {{reviews|revisa|verb}} it, and at half past four Valeria has a new build on her phone. She taps “Send” as fast as she can on a slow network, twenty times. Every time, only one transfer {{goes through|se procesa|phrase}}. The fix works.",
+        "But there's a problem: the full {{regression suite|batería de pruebas de regresión|phrase}} takes three hours, and the release is at six o'clock. Valeria has tested the transfers, but not the rest of the app with the new build. “It's only ten lines,” Ravi says. “What could go wrong?” Valeria has heard that sentence before."
       ],
       "question": {
         "promptEn": "Why can't Valeria run the full regression before the release?",
         "options": ["It takes three hours", "Ravi doesn't allow it", "Her phone is broken", "The new build isn't ready"],
         "answer": "It takes three hours",
-        "explanationEs": "El texto dice: “the full regression suite takes three hours, and the release is at six.”"
+        "explanationEs": "El texto dice: “the full regression suite takes three hours, and the release is at six o'clock.”"
       },
       "decision": {
         "promptEn": "The fix works, but the rest of the app isn't tested. What does Valeria propose?",
@@ -164,7 +164,7 @@
     "s4-release": {
       "paragraphsEn": [
         "At six o'clock, version 4.0 goes live with the bug inside. Valeria writes a short note for the {{customer support|atención al cliente|phrase}} team, just in case, and goes home with a strange feeling in her stomach.",
-        "On Saturday morning, her phone {{buzzes|vibra|verb}}. It's a message from support: “Three customers say they were charged twice for the same transfer. One of them is very angry and wants to talk to a manager.” It's only nine a.m., and the weekend has just started."
+        "On Saturday morning, her phone {{buzzes|vibra|verb}}. It's a message from support: “Three customers say they were charged twice for the same transfer. One of them is very angry and wants to talk to a manager.” It's only nine o'clock in the morning, and the weekend has just started."
       ],
       "question": {
         "promptEn": "What does the support team tell Valeria?",
@@ -190,13 +190,13 @@
     "end-flag": {
       "paragraphsEn": [
         "Valeria spends forty {{intense|intenso|adjective}} minutes testing the production build. Good thing she does: in one of the configuration files, the flag is still on! Ravi fixes the value, and Valeria tests again. This time, the old screen appears, just as planned.",
-        "Version 4.0 goes live at 6:15, only fifteen minutes late, and the weekend is completely quiet. On Wednesday, the new screen is turned on with the fix inside. Marcus sends Valeria a message: “I {{owe you|te debo|phrase}} a coffee. Maybe two.”"
+        "Version 4.0 goes live at quarter past six, only fifteen minutes late, and the weekend is completely quiet. On Wednesday, the new screen is turned on with the fix inside. Marcus sends Valeria a message: “I {{owe you|te debo|phrase}} a coffee. Maybe two.”"
       ],
       "ending": { "id": "saved-by-the-flag", "titleEs": "Salvados por el interruptor", "type": "good" }
     },
     "end-weekend": {
       "paragraphsEn": [
-        "Valeria calls Ravi and Priya, and by eleven they're all online. Ravi writes the fix, Valeria tests it {{at home|en casa|phrase}} in her pajamas, and at three p.m. an emergency update is in the app stores.",
+        "Valeria calls Ravi and Priya, and by eleven o'clock they're all online. Ravi writes the fix, Valeria tests it {{at home|en casa|phrase}} in her pajamas, and at three o'clock in the afternoon an emergency update is in the app stores.",
         "In total, forty-two customers were charged twice. The company {{refunds|reembolsa|verb}} all of them, with an apology. On Monday, Priya says, “You handled the weekend well. But next time, let's stop the problem before the release, not after it.” Valeria {{nods|asiente|verb}}. She knows Priya is right."
       ],
       "ending": { "id": "weekend-hotfix", "titleEs": "Arreglo de fin de semana", "type": "neutral" }

@@ -64,7 +64,7 @@
       ]
     },
     "n5": {
-      "textEn": "Great! We usually go at twelve thirty. Do you like Thai food?",
+      "textEn": "Great! We usually go at half past twelve. Do you like Thai food?",
       "textEs": "¡Genial! Normalmente vamos a las doce y media. ¿Te gusta la comida tailandesa?",
       "choices": [
         { "textEn": "Yes, I love it!", "quality": "best", "feedbackEs": "Perfecto: love necesita el objeto it.", "next": "n6" },
@@ -73,7 +73,7 @@
       ]
     },
     "n6": {
-      "textEn": "Awesome. I'll come get you at twelve thirty, then.",
+      "textEn": "Awesome. I'll come get you at half past twelve, then.",
       "textEs": "Genial. Paso por ti a las doce y media, entonces.",
       "choices": [
         { "textEn": "Perfect. Thanks, Kenji! See you later.", "quality": "best", "feedbackEs": "Cierre amable y natural: agradeces y te despides.", "next": "end-good" },
