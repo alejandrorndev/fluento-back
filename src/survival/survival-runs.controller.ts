@@ -61,7 +61,7 @@ export class SurvivalRunsController {
   })
   @ApiConflictResponse({
     type: ErrorResponseDto,
-    description: `SURVIVAL_LOCKED: el usuario aún no empieza ${gameConfig.survival.unlockStartedWords} palabras.`,
+    description: `SURVIVAL_LOCKED: el usuario aún no tiene ${gameConfig.survival.unlockStartedWords} palabras empezadas disponibles para su nivel (las pausadas, por encima de su nivel, no cuentan).`,
   })
   async start(
     @CurrentUser() user: User,
@@ -89,7 +89,7 @@ export class SurvivalRunsController {
   @ApiOperation({
     summary: 'Responde el ejercicio vigente de la partida',
     description:
-      'Mismo cuerpo que en la sesión de estudio: en `choice`, `answer` es el `id` de la opción; en `write`, el texto. Un fallo quita una vida; con 0 vidas la partida termina (`lost`), y si ya salieron todas las palabras empezadas termina como `cleared`. Cada acierto acredita sus puntos al instante (`progress`) y toda respuesta cuenta como actividad del día (racha y bono diario); al terminar se actualiza el récord.',
+      'Mismo cuerpo que en la sesión de estudio: en `choice`, `answer` es el `id` de la opción; en `write`, el texto. Un fallo quita una vida; con 0 vidas la partida termina (`lost`), y si ya salieron todas las palabras empezadas disponibles para su nivel (las pausadas no salen) termina como `cleared`. Cada acierto acredita sus puntos al instante (`progress`) y toda respuesta cuenta como actividad del día (racha y bono diario); al terminar se actualiza el récord.',
   })
   @ApiOkResponse({ type: SurvivalAnswerResultDto })
   @ApiBadRequestResponse({

@@ -5,6 +5,7 @@ import {
 } from '../../achievements/dto/achievement.dto.js';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { gameConfig } from '../../common/game.config.js';
+import { LEVEL_STATES, type LevelState } from '../../common/level-window.js';
 import { AnswerStatsDto } from '../../gamification/dto/stats.dto.js';
 import { ProgressUpdateDto } from '../../progress-award/dto/progress-update.dto.js';
 import {
@@ -31,7 +32,7 @@ export class GrammarLessonSummaryDto {
     type: 'integer',
     minimum: 1,
     description:
-      'Posición en el camino (1..N). La N se abre al aprobar la N−1.',
+      'Posición global (1..N). Dentro del camino (su nivel y el reto), cada una se abre al aprobar la anterior del camino.',
     example: 1,
   })
   order: number;
@@ -50,10 +51,25 @@ export class GrammarLessonSummaryDto {
   @ApiProperty({
     enum: GRAMMAR_LESSON_STATUSES,
     description:
-      '`passed`: el usuario ya la aprobó. `available`: es la primera o la anterior está aprobada. `locked`: aún no se aprobó la anterior.',
+      '`passed`: el usuario ya la aprobó. `available`: se puede abrir (repaso, o primera de su camino o con la anterior del camino aprobada). `locked`: falta aprobar la anterior del camino (`levelState` `available`/`challenge`) o está por encima de su nivel (`levelState: locked`).',
     example: 'available',
   })
   status: GrammarLessonStatus;
+
+  @ApiProperty({
+    enum: LEVEL_STATES,
+    description:
+      'Ventana de nivel de la lección: `available` (su nivel o inferior), `challenge` (el siguiente, reto) o `locked` (dos o más por encima; abrirla da 403 `CONTENT_LEVEL_LOCKED`).',
+    example: 'available',
+  })
+  levelState: LevelState;
+
+  @ApiProperty({
+    description:
+      'Lección de un nivel inferior al del usuario: repaso opcional, siempre abierta y fuera del camino secuencial. El camino (su nivel y el reto) va en orden; `false` en las demás.',
+    example: false,
+  })
+  review: boolean;
 
   @ApiProperty({
     type: 'integer',
@@ -409,7 +425,7 @@ export class GrammarAttemptResultDto {
     type: GrammarUnlockedLessonDto,
     nullable: true,
     description:
-      'Lección siguiente, que se abrió con esta aprobación. null si no se aprobó por primera vez o si era la última.',
+      'Lección siguiente de su camino (su nivel y el reto), que se abrió con esta aprobación. null si no se aprobó por primera vez, si era la última del camino, si la siguiente ya estaba aprobada o si la aprobada era de repaso.',
   })
   unlockedLesson: GrammarUnlockedLessonDto | null;
 
@@ -460,7 +476,7 @@ export class DashboardGrammarDto {
     type: DashboardGrammarNextLessonDto,
     nullable: true,
     description:
-      'La primera lección disponible sin aprobar (por `order`); null si las aprobó todas o si no hay lecciones.',
+      'La primera lección disponible sin aprobar de su camino (su nivel y el reto, por `order`), sin contar el repaso; null si no queda ninguna.',
   })
   nextLesson: DashboardGrammarNextLessonDto | null;
 

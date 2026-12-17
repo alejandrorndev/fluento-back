@@ -3,6 +3,7 @@ import {
   buildPlan,
   buildRetry,
   newWordsQuota,
+  nothingToStudyReason,
   type PlanItem,
   selectNewWords,
 } from './session-plan.js';
@@ -20,7 +21,7 @@ const ids = () => {
 
 describe('newWordsQuota', () => {
   const quota = (
-    mode: 'daily' | 'extra',
+    mode: 'daily' | 'extra' | 'challenge',
     reviewCount: number,
     seenToday: number,
     newWordsPerDay = 10,
@@ -35,15 +36,75 @@ describe('newWordsQuota', () => {
 
   it('extra: 10 nuevas aunque el cupo diario esté agotado', () => {
     expect(quota('extra', 0, 10)).toBe(10);
-    expect(quota('extra', 0, 30)).toBe(10);
-    expect(quota('extra', 0, 0, 0)).toBe(10);
+    expect(quota('extra', 0, 0)).toBe(10);
   });
 
-  it('en ambos modos el total no pasa de maxExercises (15)', () => {
+  it('extra con tope (D4): como mucho el cupo diario de nuevas extra por día', () => {
+    // Cupo 10: el día admite 20 nuevas en total (10 del cupo y 10 extra).
+    expect(quota('extra', 0, 14)).toBe(6);
+    expect(quota('extra', 0, 20)).toBe(0);
+    expect(quota('extra', 0, 30)).toBe(0);
+    // Con cupo 0 no hay extra.
+    expect(quota('extra', 0, 0, 0)).toBe(0);
+    // Con un cupo pequeño, el tope manda sobre extraNewWords.
+    expect(quota('extra', 0, 3, 3)).toBe(3);
+  });
+
+  it('challenge (D2): 5 nuevas fuera del cupo', () => {
+    expect(quota('challenge', 0, 0)).toBe(5);
+    expect(quota('challenge', 0, 30)).toBe(5);
+    expect(quota('challenge', 0, 0, 0)).toBe(5);
+  });
+
+  it('challenge (D2): tope diario de challengeNewWords palabras reto', () => {
+    const challenge = (challengeSeenToday: number) =>
+      newWordsQuota({
+        mode: 'challenge',
+        reviewCount: 0,
+        newWordsPerDay: 10,
+        seenToday: 0,
+        challengeSeenToday,
+      });
+    expect(challenge(0)).toBe(5);
+    expect(challenge(3)).toBe(2);
+    expect(challenge(5)).toBe(0);
+    expect(challenge(7)).toBe(0);
+    // En los otros modos no cuenta.
+    expect(
+      newWordsQuota({
+        mode: 'daily',
+        reviewCount: 0,
+        newWordsPerDay: 10,
+        seenToday: 0,
+        challengeSeenToday: 5,
+      }),
+    ).toBe(10);
+  });
+
+  it('en todos los modos el total no pasa de maxExercises (15)', () => {
     expect(quota('daily', 8, 0)).toBe(7);
     expect(quota('extra', 8, 10)).toBe(7);
     expect(quota('extra', 15, 10)).toBe(0);
     expect(quota('daily', 15, 0)).toBe(0);
+    expect(quota('challenge', 12, 0)).toBe(3);
+  });
+});
+
+describe('nothingToStudyReason', () => {
+  it('challenge: no-challenge si quedaba cupo, challenge-limit si no', () => {
+    expect(nothingToStudyReason('challenge', 5)).toBe('no-challenge');
+    expect(nothingToStudyReason('challenge', 2)).toBe('no-challenge');
+    expect(nothingToStudyReason('challenge', 0)).toBe('challenge-limit');
+  });
+
+  it('con cupo pero sin palabras: level-exhausted', () => {
+    expect(nothingToStudyReason('daily', 4)).toBe('level-exhausted');
+    expect(nothingToStudyReason('extra', 10)).toBe('level-exhausted');
+  });
+
+  it('sin cupo: up-to-date en daily y extra-limit en extra', () => {
+    expect(nothingToStudyReason('daily', 0)).toBe('up-to-date');
+    expect(nothingToStudyReason('extra', 0)).toBe('extra-limit');
   });
 });
 
@@ -55,10 +116,14 @@ describe('selectNewWords', () => {
     word('b2', 'B2'),
   ];
 
-  it('prefiere el nivel del usuario, luego el inferior y luego el superior', () => {
+  it('prefiere el nivel del usuario y luego el inferior; descarta los superiores', () => {
     expect(
       selectNewWords(candidates, 'B1', 3, identity).map((w) => w.id),
-    ).toEqual(['b1', 'a2', 'b2']);
+    ).toEqual(['b1', 'a2']);
+  });
+
+  it('un A1 nunca recibe A2 o superiores', () => {
+    expect(selectNewWords(candidates, 'A1', 10, identity)).toEqual([]);
   });
 
   it('con cupo 0 o negativo no elige ninguna', () => {
@@ -66,11 +131,11 @@ describe('selectNewWords', () => {
     expect(selectNewWords(candidates, 'B1', -2, identity)).toEqual([]);
   });
 
-  it('devuelve todas si hay menos que el cupo', () => {
-    expect(selectNewWords(candidates, 'B1', 10, identity)).toHaveLength(4);
+  it('devuelve todas las disponibles si hay menos que el cupo', () => {
+    expect(selectNewWords(candidates, 'C2', 10, identity)).toHaveLength(4);
   });
 
-  it('un usuario A1 empieza por A1 y, agotadas, sigue con A2 y luego B1', () => {
+  it('un usuario B1 empieza por B1 y, agotadas, sigue con A2 y luego A1', () => {
     const mixed = [
       word('b1', 'B1'),
       word('a2-1', 'A2'),
@@ -80,14 +145,19 @@ describe('selectNewWords', () => {
       word('a1-2', 'A1'),
     ];
     const levels = (count: number) =>
-      selectNewWords(mixed, 'A1', count, identity).map((w) => w.cefrLevel);
+      selectNewWords(mixed, 'B1', count, identity).map((w) => w.cefrLevel);
 
-    expect(levels(2)).toEqual(['A1', 'A1']);
-    expect(levels(4)).toEqual(['A1', 'A1', 'A2', 'A2']);
-    expect(levels(5)).toEqual(['A1', 'A1', 'A2', 'A2', 'B1']);
+    expect(levels(1)).toEqual(['B1']);
+    expect(levels(3)).toEqual(['B1', 'A2', 'A2']);
+    expect(levels(10)).toEqual(['B1', 'A2', 'A2', 'A1', 'A1']);
   });
 
-  it('las prioritarias (palabras propias) van primero, sin importar el nivel', () => {
+  it('un tema que solo tiene palabras B1 no da nada a un A2', () => {
+    const topicB1 = [word('t1', 'B1'), word('t2', 'B1')];
+    expect(selectNewWords(topicB1, 'A2', 10, identity)).toEqual([]);
+  });
+
+  it('las prioritarias (palabras propias) van primero y siempre, sin importar el nivel', () => {
     const own = new Set(['own-c2', 'own-a1']);
     const mixed = [
       word('b1', 'B1'),
@@ -102,6 +172,12 @@ describe('selectNewWords', () => {
 
     expect(pick(2)).toEqual(['own-c2', 'own-a1']);
     expect(pick(4)).toEqual(['own-c2', 'own-a1', 'b1', 'a2']);
+    // Un A1 recibe sus palabras propias aunque sean C2.
+    expect(
+      selectNewWords(mixed, 'A1', 4, identity, (w) => own.has(w.id)).map(
+        (w) => w.id,
+      ),
+    ).toEqual(['own-c2', 'own-a1']);
   });
 });
 

@@ -46,6 +46,8 @@ interface MeBody {
   name: string;
   cefrLevel: string;
   levelChosen: boolean;
+  levelSource: 'default' | 'manual' | 'placement' | null;
+  levelChosenAt: string | null;
   kind: 'guest' | 'registered';
   email: string | null;
   hasRecoveryCode: boolean;
@@ -305,8 +307,10 @@ describe('Autenticación (e2e)', () => {
       ]);
       expect(user).toEqual({
         name: 'Ana',
-        cefrLevel: 'B1',
+        cefrLevel: 'A1',
         levelChosen: false,
+        levelSource: 'default',
+        levelChosenAt: null,
         kind: 'guest',
         email: null,
         hasRecoveryCode: true,
@@ -333,8 +337,10 @@ describe('Autenticación (e2e)', () => {
 
       expect(response.body).toEqual({
         name: 'Ana',
-        cefrLevel: 'B1',
+        cefrLevel: 'A1',
         levelChosen: false,
+        levelSource: 'default',
+        levelChosenAt: null,
         kind: 'guest',
         email: null,
         hasRecoveryCode: true,

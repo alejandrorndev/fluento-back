@@ -1,0 +1,84 @@
+{
+  "items": [
+    {
+      "id": "sub-s2la-06",
+      "level": "A1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "What time does Diego's bus leave?",
+      "passage": "Hello, I'm Diego. I go to work by bus. My bus leaves at seven o'clock every morning. I get to the office at eight o'clock.",
+      "audioText": null,
+      "options": [
+        "At seven o'clock",
+        "At eight o'clock",
+        "At six o'clock",
+        "At nine o'clock"
+      ],
+      "answer": "At seven o'clock",
+      "profileRef": "CEFR A1 reading: understand times and numbers in short, simple texts",
+      "substituteFor": "s2la-06"
+    },
+    {
+      "id": "sub-s2la-12",
+      "level": "A2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "low",
+      "form": "A",
+      "prompt": "Why did Felipe go to work by bike?",
+      "passage": "Last Tuesday, Felipe went to work by bike because his car was broken. It was a sunny day and he enjoyed the ride. Now he wants to go by bike twice a week.",
+      "audioText": null,
+      "options": [
+        "His car was broken.",
+        "It was a sunny day.",
+        "He wanted to do exercise.",
+        "The metro was closed."
+      ],
+      "answer": "His car was broken.",
+      "profileRef": "CEFR A2 reading: understand the main point of short, simple texts about everyday events",
+      "substituteFor": "s2la-12"
+    },
+    {
+      "id": "sub-s2lb-06",
+      "level": "A1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "How old is Paula?",
+      "passage": "This is my friend Paula. She is nineteen and she studies at a university in Manizales. Her sister, Marta, is twenty-two.",
+      "audioText": null,
+      "options": [
+        "Nineteen",
+        "Twenty-two",
+        "Nine",
+        "Twenty"
+      ],
+      "answer": "Nineteen",
+      "profileRef": "CEFR A1 reading: understand numbers and basic personal information in short texts",
+      "substituteFor": "s2lb-06"
+    },
+    {
+      "id": "sub-s2lb-12",
+      "level": "A2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "low",
+      "form": "B",
+      "prompt": "Where is the writer's building?",
+      "passage": "To get to my office, take the metro to San Antonio station. When you leave the station, turn left and walk for two blocks. My building is the tall one next to the church, opposite a small park.",
+      "audioText": null,
+      "options": [
+        "Next to the church",
+        "Opposite the church",
+        "Next to the park",
+        "Behind the station"
+      ],
+      "answer": "Next to the church",
+      "profileRef": "CEFR A2 reading: understand simple written directions about places in town",
+      "substituteFor": "s2lb-12"
+    }
+  ]
+}

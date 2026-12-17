@@ -1,5 +1,14 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import type { ErrorDetail, ErrorResponseBody } from './app-error.js';
+import {
+  ApiExtraModels,
+  ApiProperty,
+  ApiPropertyOptional,
+  getSchemaPath,
+} from '@nestjs/swagger';
+import type {
+  ErrorDetail,
+  ErrorDetails,
+  ErrorResponseBody,
+} from './app-error.js';
 
 export class ErrorDetailDto implements ErrorDetail {
   @ApiProperty({
@@ -13,6 +22,7 @@ export class ErrorDetailDto implements ErrorDetail {
 }
 
 /** Formato único de las respuestas de error (spec, sección 5.3). */
+@ApiExtraModels(ErrorDetailDto)
 export class ErrorResponseDto implements ErrorResponseBody {
   @ApiProperty({ description: 'Código HTTP.', example: 400 })
   statusCode: number;
@@ -30,8 +40,15 @@ export class ErrorResponseDto implements ErrorResponseBody {
   message: string;
 
   @ApiPropertyOptional({
-    description: 'Errores por campo; solo en VALIDATION_ERROR.',
-    type: [ErrorDetailDto],
+    description:
+      'Errores por campo en VALIDATION_ERROR (array). Algunos errores de ' +
+      'negocio envían en su lugar un objeto con datos: ' +
+      'CONTENT_LEVEL_LOCKED → { requiredLevel }, NOTHING_TO_STUDY → ' +
+      "{ reason: 'up-to-date' | 'level-exhausted' | 'extra-limit' | 'no-challenge' | 'challenge-limit' }.",
+    oneOf: [
+      { type: 'array', items: { $ref: getSchemaPath(ErrorDetailDto) } },
+      { type: 'object', additionalProperties: true },
+    ],
   })
-  details?: ErrorDetailDto[];
+  details?: ErrorDetails;
 }

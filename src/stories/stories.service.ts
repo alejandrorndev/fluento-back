@@ -2,6 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
+import { contentLevelLocked } from '../common/errors/content-level.errors.js';
+import {
+  type LevelState,
+  levelWindow,
+  unlockLevel,
+} from '../common/level-window.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { ProgressAwardService } from '../progress-award/progress-award.service.js';
 import type { Random } from '../study/exercise.rules.js';
@@ -45,6 +51,7 @@ const NO_OPTIONS: StoryRunOptions = { question: [], decision: [] };
 interface StoryView {
   story: Story;
   recommended: boolean;
+  levelState: LevelState;
   /** Finales de la historia, en el orden del contenido. */
   endings: StoryEndingContent[];
   /** Finales que el usuario descubrió (solo los que siguen en el contenido), por fecha. */
@@ -93,12 +100,18 @@ export class StoriesService {
 
   /**
    * Empieza una lectura nueva en el nodo `start`. Si había una activa de esa
-   * historia, la abandona (sin puntos ni progreso).
+   * historia, la abandona (sin puntos ni progreso). Una historia `locked`
+   * para el nivel del usuario no se puede empezar (403
+   * `CONTENT_LEVEL_LOCKED`); una lectura ya empezada sí se puede seguir y
+   * terminar (D7).
    */
   async startRun(user: User, slug: string): Promise<StoryRunDto> {
     const story = await this.dataSource.manager.findOneBy(Story, { slug });
     if (!story) {
       throw StoryErrors.storyNotFound();
+    }
+    if (levelWindow(user.cefrLevel, story.cefrLevel) === 'locked') {
+      throw contentLevelLocked(unlockLevel(story.cefrLevel));
     }
     const create = () =>
       this.dataSource.transaction((manager) =>
@@ -255,7 +268,13 @@ export class StoriesService {
     return {
       endingsFound: views.reduce((sum, view) => sum + view.endingsFound, 0),
       endingsTotal: views.reduce((sum, view) => sum + view.endingsTotal, 0),
-      next: next ? { slug: next.story.slug, title: next.story.title } : null,
+      next: next
+        ? {
+            slug: next.story.slug,
+            title: next.story.title,
+            isChallenge: next.isChallenge,
+          }
+        : null,
     };
   }
 
@@ -283,6 +302,7 @@ export class StoriesService {
       return {
         story,
         recommended: story.cefrLevel === user.cefrLevel,
+        levelState: levelWindow(user.cefrLevel, story.cefrLevel),
         endings,
         found: discovered,
         endingsFound: discovered.length,
@@ -463,6 +483,7 @@ function answerOf(
 function toSummaryDto({
   story,
   recommended,
+  levelState,
   endingsFound,
   endingsTotal,
   activeRunId,
@@ -475,6 +496,7 @@ function toSummaryDto({
     summaryEs: story.summaryEs,
     cover: story.cover,
     recommended,
+    levelState,
     endingsFound,
     endingsTotal,
     activeRunId,

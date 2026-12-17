@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals';
 import type { DataSource, EntityManager } from 'typeorm';
+import type { CefrLevel } from '../common/cefr-level.js';
 import { FakeClock } from '../common/clock/testing/fake-clock.js';
 import type { ProgressUpdateDto } from '../progress-award/dto/progress-update.dto.js';
 import type { ProgressAwardService } from '../progress-award/progress-award.service.js';
@@ -16,13 +17,17 @@ const USER = {
 } as User;
 
 /** n1 → (best|wrong) → n2 → best → end. */
-function dialogue(): Dialogue {
+function dialogue(
+  id = 'd-1',
+  slug = 'coffee',
+  cefrLevel: CefrLevel = 'A1',
+): Dialogue {
   return {
-    id: 'd-1',
-    slug: 'coffee',
+    id,
+    slug,
     order: 1,
     title: 'Café',
-    cefrLevel: 'A1',
+    cefrLevel,
     category: 'daily',
     summaryEs: 'Pide un café',
     goalEs: 'Pide',
@@ -83,7 +88,10 @@ function progressDto(points: number): ProgressUpdateDto {
   };
 }
 
-function setup(current: DialogueRun) {
+function setup(
+  current: DialogueRun,
+  catalog: Dialogue[] = [dialogue(), dialogue('d-2', 'other')],
+) {
   const progressRow = {
     userId: USER.id,
     dialogueId: 'd-1',
@@ -100,14 +108,19 @@ function setup(current: DialogueRun) {
   };
   const manager = {
     findOne: jest.fn(() => Promise.resolve(current)),
-    findOneByOrFail: jest.fn(() => Promise.resolve(dialogue())),
+    findOneByOrFail: jest.fn(() =>
+      Promise.resolve(catalog.find((d) => d.id === current.dialogueId)!),
+    ),
+    findOneBy: jest.fn((_entity: unknown, { slug }: { slug: string }) =>
+      Promise.resolve(catalog.find((d) => d.slug === slug) ?? null),
+    ),
     findOneOrFail: jest.fn(() => Promise.resolve(progressRow)),
     save: jest.fn(<T>(entity: T) => Promise.resolve(entity)),
     createQueryBuilder: () => chain,
     find: jest.fn((entity: unknown) =>
       Promise.resolve(
         entity === Dialogue
-          ? [dialogue(), { ...dialogue(), id: 'd-2', slug: 'other' }]
+          ? catalog
           : entity === DialogueRun
             ? [{ id: 'run-9', dialogueId: 'd-2' }]
             : [],
@@ -115,10 +128,10 @@ function setup(current: DialogueRun) {
     ),
     findBy: jest.fn(() => Promise.resolve([])),
   } as unknown as EntityManager;
-  const dataSource = {
-    manager,
-    transaction: (fn: (m: EntityManager) => unknown) => fn(manager),
-  } as unknown as DataSource;
+  const transaction = jest.fn((fn: (m: EntityManager) => unknown) =>
+    fn(manager),
+  );
+  const dataSource = { manager, transaction } as unknown as DataSource;
   const award = jest.fn((_m: EntityManager, _u: User, points: number) =>
     Promise.resolve(progressDto(points)),
   );
@@ -129,7 +142,7 @@ function setup(current: DialogueRun) {
     new FakeClock(),
     () => 0.5,
   );
-  return { service, award, manager };
+  return { service, award, manager, transaction };
 }
 
 describe('DialoguesService', () => {
@@ -203,5 +216,83 @@ describe('DialoguesService', () => {
       ['coffee', null],
       ['other', 'run-9'],
     ]);
+  });
+
+  describe('nivel (fase 7)', () => {
+    /** Para un A1: A1 available, A2 challenge, B1 locked. */
+    const catalog = () => [
+      dialogue('d-1', 'coffee', 'A1'),
+      dialogue('d-2', 'standup', 'A2'),
+      dialogue('d-3', 'doctor', 'B1'),
+    ];
+
+    it('la lista y el detalle traen levelState; el detalle de uno locked responde', async () => {
+      const { service } = setup(run(), catalog());
+
+      const list = await service.list(USER);
+      expect(list.map((d) => [d.slug, d.levelState])).toEqual([
+        ['coffee', 'available'],
+        ['standup', 'challenge'],
+        ['doctor', 'locked'],
+      ]);
+      await expect(service.detail(USER, 'doctor')).resolves.toMatchObject({
+        slug: 'doctor',
+        levelState: 'locked',
+        goalEs: 'Pide',
+      });
+    });
+
+    it('empezar uno locked: 403 CONTENT_LEVEL_LOCKED con requiredLevel = nivel anterior (A2 para B1), sin tocar nada', async () => {
+      const { service, transaction } = setup(run(), catalog());
+
+      await expect(service.startRun(USER, 'doctor')).rejects.toMatchObject({
+        statusCode: 403,
+        code: 'CONTENT_LEVEL_LOCKED',
+        details: { requiredLevel: 'A2' },
+      });
+      expect(transaction).not.toHaveBeenCalled();
+    });
+
+    it('uno challenge sí se puede empezar', async () => {
+      const { service, transaction } = setup(run(), catalog());
+      transaction.mockImplementationOnce(() =>
+        Promise.resolve(run({ dialogueId: 'd-2' })),
+      );
+
+      await expect(service.startRun(USER, 'standup')).resolves.toMatchObject({
+        dialogueSlug: 'standup',
+        status: 'active',
+      });
+    });
+
+    it('una partida activa de un diálogo que quedó locked se puede jugar y terminar', async () => {
+      const locked = [dialogue('d-1', 'coffee', 'B1')];
+      const { service } = setup(run(), locked);
+      await expect(
+        service.choose(USER, 'run-1', { choiceId: 'opt-best' }),
+      ).resolves.toMatchObject({ finished: false });
+
+      const last = setup(
+        run({
+          currentNode: 'n2',
+          options: [{ id: 'opt-c', choiceIndex: 0 }],
+        }),
+        locked,
+      );
+      await expect(
+        last.service.choose(USER, 'run-1', { choiceId: 'opt-c' }),
+      ).resolves.toMatchObject({ finished: true });
+    });
+
+    it('el panel sugiere el challenge con isChallenge cuando no quedan available', async () => {
+      const { service } = setup(run(), [
+        dialogue('d-2', 'standup', 'A2'),
+        dialogue('d-3', 'doctor', 'B1'),
+      ]);
+
+      await expect(service.summary(USER)).resolves.toMatchObject({
+        next: { slug: 'standup', cefrLevel: 'A2', isChallenge: true },
+      });
+    });
   });
 });

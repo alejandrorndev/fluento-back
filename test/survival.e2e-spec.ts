@@ -3,6 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
+import type { CefrLevel } from '../src/common/cefr-level.js';
 import { CLOCK } from '../src/common/clock/clock.js';
 import { FakeClock } from '../src/common/clock/testing/fake-clock.js';
 import {
@@ -21,6 +22,7 @@ import type {
   SurvivalRunDto,
   SurvivalStatusDto,
 } from '../src/survival/dto/survival.dto.js';
+import { setUserLevel } from './level-helpers.js';
 import { createTestApp } from './setup-e2e.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'content');
@@ -78,6 +80,10 @@ describe('Supervivencia (e2e)', () => {
        FROM user_words WHERE user_id = $1 ORDER BY word_id`,
       [userId],
     );
+
+  /** Nivel de inglés del usuario (fase 7). */
+  const setLevel = (level: CefrLevel) =>
+    setUserLevel(dataSource, userId, level);
 
   /** Empieza las primeras `count` palabras con la caja de `boxFor`. */
   async function startWords(
@@ -202,6 +208,8 @@ describe('Supervivencia (e2e)', () => {
        WHERE user_id = $1`,
       [userId],
     );
+    // B2: todas las palabras de los fixtures (A2, B1, B2) están disponibles.
+    await setLevel('B2');
     clock.set(START);
   });
 
@@ -275,6 +283,63 @@ describe('Supervivencia (e2e)', () => {
       `SELECT COUNT(*)::int AS count FROM survival_runs WHERE status = 'open'`,
     );
     expect(count).toBe(1);
+  });
+
+  it('solo cuentan y salen las palabras disponibles o del nivel reto ya empezadas (las pausadas no)', async () => {
+    // 20 palabras B1 de relleno y `follow up` (B2).
+    const [{ id: followUp }] = await dataSource.query<{ id: string }[]>(
+      `SELECT id FROM words WHERE term = 'follow up'`,
+    );
+    const extras = await dataSource.query<{ id: string }[]>(
+      `SELECT id FROM words WHERE term LIKE 'extra%' ORDER BY id LIMIT 20`,
+    );
+    for (const id of [followUp, ...extras.map((row) => row.id)]) {
+      await dataSource.query(
+        `INSERT INTO user_words (user_id, word_id, box, next_review_on,
+           correct_count, wrong_count, first_seen_on, last_reviewed_at)
+         VALUES ($1, $2, 3, '2026-12-20', 2, 1, '2026-12-01',
+           '2026-12-05T15:00:00Z')`,
+        [userId, id],
+      );
+    }
+
+    // En B1, `follow up` (B2) es del nivel reto y ya está empezada: cuenta
+    // (D2).
+    await setLevel('B1');
+    await expect(status()).resolves.toMatchObject({
+      unlocked: true,
+      startedWords: 21,
+    });
+
+    // En A2 las 20 B1 son del nivel reto (cuentan) y `follow up` queda en
+    // pausa: ni cuenta ni sale.
+    await setLevel('A2');
+    await expect(status()).resolves.toMatchObject({
+      unlocked: true,
+      startedWords: 20,
+    });
+    const run = (await start().expect(201)).body as SurvivalRunDto;
+    const results = await playSequence(run, Array<boolean>(21).fill(true));
+    expect(results).toHaveLength(20);
+    expect(results.at(-1)).toMatchObject({
+      finished: true,
+      finishedReason: 'cleared',
+    });
+    const [{ used_word_ids }] = await dataSource.query<
+      { used_word_ids: string[] }[]
+    >('SELECT used_word_ids FROM survival_runs WHERE id = $1', [run.id]);
+    expect(used_word_ids).toHaveLength(20);
+    expect(used_word_ids).not.toContain(followUp);
+
+    // En A1 las 20 B1 quedan en pausa (dos niveles por encima): bloqueada
+    // otra vez.
+    await setLevel('A1');
+    await expect(status()).resolves.toMatchObject({
+      unlocked: false,
+      startedWords: 0,
+    });
+    const locked = await start().expect(409);
+    expect(locked.body).toMatchObject({ code: 'SURVIVAL_LOCKED' });
   });
 
   it('no filtra la respuesta del ejercicio', async () => {

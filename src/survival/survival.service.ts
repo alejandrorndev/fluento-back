@@ -69,7 +69,12 @@ export class SurvivalService {
   /** Desbloqueo, récord y partida abierta (`GET /survival`). */
   async status(user: User): Promise<SurvivalStatusDto> {
     const manager = this.dataSource.manager;
-    const startedWords = await this.review.countStarted(manager, user.id);
+    // Solo las palabras empezadas disponibles: las pausadas no cuentan.
+    const startedWords = await this.review.countStartedAvailable(
+      manager,
+      user.id,
+      user.cefrLevel,
+    );
     const bestScore = await this.gamification.bestSurvivalScore(
       manager,
       user.id,
@@ -95,7 +100,7 @@ export class SurvivalService {
     }
     try {
       const run = await this.dataSource.transaction((manager) =>
-        this.createRun(manager, user.id),
+        this.createRun(manager, user),
       );
       return { run: await this.toDto(run), created: true };
     } catch (error) {
@@ -154,7 +159,7 @@ export class SurvivalService {
       let reason: SurvivalFinishedReason | null = lost ? 'lost' : null;
       let next: PlanItem | null = null;
       if (!reason) {
-        next = await this.nextExercise(manager, user.id, run.usedWordIds);
+        next = await this.nextExercise(manager, user, run.usedWordIds);
         if (next) {
           run.usedWordIds = [...run.usedWordIds, next.wordId];
         } else {
@@ -245,19 +250,23 @@ export class SurvivalService {
 
   private async createRun(
     manager: EntityManager,
-    userId: string,
+    user: User,
   ): Promise<SurvivalRun> {
-    const startedWords = await this.review.countStarted(manager, userId);
+    const startedWords = await this.review.countStartedAvailable(
+      manager,
+      user.id,
+      user.cefrLevel,
+    );
     if (!isSurvivalUnlocked(startedWords)) {
       throw SurvivalErrors.locked(startedWords);
     }
-    const first = await this.nextExercise(manager, userId, []);
+    const first = await this.nextExercise(manager, user, []);
     if (!first) {
       throw SurvivalErrors.locked(0);
     }
     return manager.save(
       manager.create(SurvivalRun, {
-        userId,
+        userId: user.id,
         status: 'open',
         finishedReason: null,
         lives: gameConfig.survival.lives,
@@ -272,22 +281,28 @@ export class SurvivalService {
   }
 
   /**
-   * Ejercicio de una palabra empezada que no salió en la partida, elegida al
-   * azar; el tipo sale de su caja. `null` si ya salieron todas.
+   * Ejercicio de una palabra empezada y disponible para el nivel del usuario
+   * (las pausadas no salen) que no salió en la partida, elegida al azar; el
+   * tipo sale de su caja. `null` si ya salieron todas.
    */
   private async nextExercise(
     manager: EntityManager,
-    userId: string,
+    user: User,
     usedWordIds: readonly string[],
   ): Promise<PlanItem | null> {
-    const started = await this.review.startedWordBoxes(manager, userId);
+    const userId = user.id;
+    const started = await this.review.startedWordBoxes(
+      manager,
+      userId,
+      user.cefrLevel,
+    );
     const picked = pickNextWord(started, usedWordIds, this.random);
     if (!picked) {
       return null;
     }
     // Los distractores de `choice` salen de las palabras que ve el usuario
-    // (las del seed y las suyas), como en la sesión de estudio; `write` no
-    // los necesita.
+    // (las del seed y las suyas, de cualquier nivel: son significados en
+    // español), como en la sesión de estudio; `write` no los necesita.
     const pool =
       exerciseTypeForBox(picked.box) === 'choice'
         ? await manager.find(Word, {

@@ -21,7 +21,9 @@ export class WordsController {
   @Get()
   @ApiOperation({
     summary:
-      'Palabras con el progreso del usuario, con filtros por tema, nivel y caja',
+      'Palabras con el progreso del usuario, con filtros por alcance, tema, nivel y caja',
+    description:
+      'Cada palabra trae `levelState` según el nivel del usuario. `scope` (por defecto `all`) acota a las disponibles (`mine`) o a las empezadas que quedaron dos o más niveles por encima del suyo (`paused`, igual que `today.pausedWords` del panel), y se combina con `cefrLevel` exacto.',
   })
   @ApiOkResponse({ type: WordPageDto })
   @ApiBadRequestResponse({
@@ -36,6 +38,6 @@ export class WordsController {
     @CurrentUser() user: User,
     @Query() query: ListWordsQueryDto,
   ): Promise<WordPageDto> {
-    return this.wordsService.list(user.id, query);
+    return this.wordsService.list(user, query);
   }
 }

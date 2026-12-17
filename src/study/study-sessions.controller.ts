@@ -64,7 +64,12 @@ export class StudySessionsController {
   @ApiConflictResponse({
     type: ErrorResponseDto,
     description:
-      'NOTHING_TO_STUDY: no hay repasos ni palabras nuevas. En `daily`, tampoco queda cupo diario; en `extra`, no quedan palabras nunca vistas (del tema, si se pidió uno).',
+      'NOTHING_TO_STUDY: la sesión saldría vacía. `details.reason`: ' +
+      '`up-to-date` (sin repasos y con el cupo diario cumplido), ' +
+      '`level-exhausted` (quedaba cupo pero no hay palabras disponibles sin empezar de su nivel o inferiores, del tema si se pidió uno), ' +
+      '`extra-limit` (en `extra`, ya se alcanzó el tope diario de nuevas extra), ' +
+      '`no-challenge` (en `challenge`, no quedan palabras sin empezar del nivel siguiente) o ' +
+      '`challenge-limit` (en `challenge`, ya se vieron hoy las palabras reto del día; vuelve a haber al día siguiente, en la zona horaria del usuario).',
   })
   async start(
     @CurrentUser() user: User,

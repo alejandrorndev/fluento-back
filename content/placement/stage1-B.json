@@ -1,0 +1,244 @@
+{
+  "items": [
+    {
+      "id": "s1b-01",
+      "level": "A1",
+      "skill": "grammar",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "There ___ two cafés near my office.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "are",
+        "is",
+        "be",
+        "have"
+      ],
+      "answer": "are",
+      "profileRef": "EGP A1 · there is / there are: plural form with a plural noun",
+      "substituteFor": null
+    },
+    {
+      "id": "s1b-02",
+      "level": "A1",
+      "skill": "vocabulary",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "Where do you buy fruit and vegetables?",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "At the market",
+        "At the bank",
+        "At the library",
+        "At the hospital"
+      ],
+      "answer": "At the market",
+      "profileRef": "EVP A1 · market (n.): places in a town",
+      "substituteFor": null
+    },
+    {
+      "id": "s1b-03",
+      "level": "A1",
+      "skill": "reading",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "When does Diego play football?",
+      "passage": "This is my friend Diego. He is from Cali. He likes football and he plays every Saturday with his brother.",
+      "audioText": null,
+      "options": [
+        "On Saturdays",
+        "On Sundays",
+        "Every day",
+        "On Fridays"
+      ],
+      "answer": "On Saturdays",
+      "profileRef": "CEFR A1 reading: can understand short, simple texts about people, picking up familiar words such as days",
+      "substituteFor": null
+    },
+    {
+      "id": "s1b-04",
+      "level": "A2",
+      "skill": "grammar",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "Valeria is very good ___ maths. She always gets the best grades.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "at",
+        "in",
+        "on",
+        "with"
+      ],
+      "answer": "at",
+      "profileRef": "EGP A2 · adjective + preposition: good at + noun",
+      "substituteFor": null
+    },
+    {
+      "id": "s1b-05",
+      "level": "A2",
+      "skill": "vocabulary",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "Choose the correct word: \"The taxi was very late, so I ___ my flight to Miami.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "missed",
+        "lost",
+        "forgot",
+        "left"
+      ],
+      "answer": "missed",
+      "profileRef": "EVP A2 · miss (v.): to arrive too late for transport (Spanish perder ≠ lose)",
+      "substituteFor": null
+    },
+    {
+      "id": "s1b-06",
+      "level": "A2",
+      "skill": "listening",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "What time does the pharmacy open on Sundays?",
+      "passage": null,
+      "audioText": "The pharmacy opens at eight o'clock, but on Sundays it opens at ten o'clock.",
+      "options": [
+        "At ten o'clock",
+        "At eight o'clock",
+        "At nine o'clock",
+        "At twelve o'clock"
+      ],
+      "answer": "At ten o'clock",
+      "profileRef": "CEFR A2 listening: can catch times and other specific information in short, clear announcements",
+      "substituteFor": null
+    },
+    {
+      "id": "s1b-07",
+      "level": "B1",
+      "skill": "grammar",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "My manager asked me ___ the report before Friday.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "to finish",
+        "finish",
+        "that I finish",
+        "finishing"
+      ],
+      "answer": "to finish",
+      "profileRef": "EGP B1 · reported requests: ask + object + to-infinitive",
+      "substituteFor": null
+    },
+    {
+      "id": "s1b-08",
+      "level": "B1",
+      "skill": "vocabulary",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "Choose the correct phrasal verb: \"My father ___ smoking ten years ago, and now he feels much healthier.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "gave up",
+        "gave in",
+        "gave out",
+        "gave back"
+      ],
+      "answer": "gave up",
+      "profileRef": "EVP B1 · give up (phr. v.): to stop doing a habit",
+      "substituteFor": null
+    },
+    {
+      "id": "s1b-09",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "How does Andrea feel about her new job?",
+      "passage": "Last year Andrea decided to leave her job at a bank and study programming. At first it was hard, because she studied at night and took care of her son during the day. After eight months she finished the course and got a job as a junior developer. She says the salary is lower, but she enjoys her work much more.",
+      "audioText": null,
+      "options": [
+        "She enjoys it more, but she earns less.",
+        "She earns more money than she did at the bank.",
+        "She finds it harder than studying at night.",
+        "She would like to go back to the bank."
+      ],
+      "answer": "She enjoys it more, but she earns less.",
+      "profileRef": "CEFR B1 reading: can understand the description of events and feelings in a straightforward personal text",
+      "substituteFor": null
+    },
+    {
+      "id": "s1b-10",
+      "level": "B2",
+      "skill": "grammar",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "I wish I ___ to the meeting yesterday; now I don't know what they decided.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "had gone",
+        "went",
+        "would go",
+        "have gone"
+      ],
+      "answer": "had gone",
+      "profileRef": "EGP B2 · wish + past perfect: regret about the past",
+      "substituteFor": null
+    },
+    {
+      "id": "s1b-11",
+      "level": "B2",
+      "skill": "vocabulary",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "Choose the best word: \"The instructions were so ___ that nobody knew exactly what to do.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "vague",
+        "clear",
+        "precise",
+        "accurate"
+      ],
+      "answer": "vague",
+      "profileRef": "EVP B2 · vague (adj.): not clearly expressed or detailed",
+      "substituteFor": null
+    },
+    {
+      "id": "s1b-12",
+      "level": "B2",
+      "skill": "listening",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "What does the speaker say about the meeting?",
+      "passage": null,
+      "audioText": "The meeting was supposed to last an hour, but we spent most of the afternoon arguing about the budget.",
+      "options": [
+        "It lasted much longer than planned.",
+        "It was cancelled because of the budget.",
+        "It finished in less than an hour.",
+        "It took place in the morning."
+      ],
+      "answer": "It lasted much longer than planned.",
+      "profileRef": "CEFR B2 listening: can follow extended speech and understand contrasts between expectation and outcome",
+      "substituteFor": null
+    }
+  ]
+}

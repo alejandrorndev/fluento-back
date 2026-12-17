@@ -3,8 +3,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { localDateIn } from '../common/clock/local-date.js';
+import { challengeLevel } from '../common/level-window.js';
 import { Word } from '../content/word.entity.js';
-import { visibleWordsWhere } from '../content/word-visibility.js';
+import { availableWordsWhere } from '../content/word-visibility.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { ProgressAwardService } from '../progress-award/progress-award.service.js';
 import { UserWord } from '../review/user-word.entity.js';
@@ -187,7 +188,8 @@ export class ListeningService {
   ): Promise<ListeningSession> {
     const now = this.clock.now();
     const today = localDateIn(user.timezone, now);
-    const [words, started] = await Promise.all([
+    const challenge = challengeLevel(user.cefrLevel);
+    const [candidateWords, started] = await Promise.all([
       manager.find(Word, {
         select: {
           id: true,
@@ -198,7 +200,15 @@ export class ListeningService {
           topicId: true,
           source: true,
         },
-        where: visibleWordsWhere(user.id),
+        // Palabras disponibles para su nivel (y las propias) y las del seed
+        // del nivel reto; de estas solo quedan las empezadas (abajo), como en
+        // el repaso y Supervivencia. Las empezadas que quedan fuera
+        // (pausadas: dos o más niveles por encima) tampoco salen, porque
+        // `buildListeningItems` descarta las que no están en la lista.
+        where: [
+          ...availableWordsWhere(user.id, user.cefrLevel),
+          ...(challenge ? [{ source: 'seed' as const, cefrLevel: challenge }] : []),
+        ],
         order: { id: 'ASC' },
       }),
       manager.find(UserWord, {
@@ -207,6 +217,14 @@ export class ListeningService {
         order: { wordId: 'ASC' },
       }),
     ]);
+    const startedIds = new Set(started.map((row) => row.wordId));
+    // Las nuevas del reto no entran (ni como candidatas ni como distractores).
+    const words = candidateWords.filter(
+      (word) =>
+        word.source === 'user' ||
+        word.cefrLevel !== challenge ||
+        startedIds.has(word.id),
+    );
     const items = buildListeningItems({
       started: started.map((row) => ({
         wordId: row.wordId,

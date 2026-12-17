@@ -7,7 +7,11 @@ import { gameConfig } from '../common/game.config.js';
 import { TopicsService } from '../content/topics.service.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { Word } from '../content/word.entity.js';
-import { visibleWordsWhere } from '../content/word-visibility.js';
+import {
+  availableWordsWhere,
+  visibleWordsWhere,
+} from '../content/word-visibility.js';
+import { challengeLevel } from '../common/level-window.js';
 import { GamificationService } from '../gamification/gamification.service.js';
 import { displayedStreak } from '../gamification/streak.rules.js';
 import { ProgressAwardService } from '../progress-award/progress-award.service.js';
@@ -30,6 +34,7 @@ import {
   buildRetry,
   type DueReview,
   newWordsQuota,
+  nothingToStudyReason,
   selectNewWords,
 } from './session-plan.js';
 import { StudySession } from './study-session.entity.js';
@@ -53,7 +58,10 @@ const ATTEMPT_UNIQUE_INDEX = 'attempts_session_id_exercise_id_key';
 export interface StartSessionOptions {
   /** Tema del que salen las palabras nuevas. */
   topicId?: string;
-  /** `daily` (por defecto) respeta el cupo diario; `extra` no. */
+  /**
+   * `daily` (por defecto) respeta el cupo diario; `extra` lo supera con un
+   * tope diario; `challenge` trae solo nuevas del nivel siguiente.
+   */
   mode?: SessionMode;
 }
 
@@ -364,49 +372,93 @@ export class StudySessionsService {
     const now = this.clock.now();
     const today = localDateIn(user.timezone, now);
     const { maxExercises } = gameConfig.session;
+    const level = user.cefrLevel;
 
-    const due = await this.review.findDue(
-      manager,
-      user.id,
-      today,
-      maxExercises,
-    );
+    // La sesión reto no trae repasos: solo palabras nuevas del nivel siguiente.
+    const due =
+      mode === 'challenge'
+        ? []
+        : await this.review.findDue(
+            manager,
+            user.id,
+            today,
+            maxExercises,
+            level,
+          );
+    // Solo cuentan las palabras disponibles: las del reto quedan fuera del cupo.
     const seenToday = await this.review.countFirstSeenOn(
       manager,
       user.id,
       today,
+      level,
     );
+    // Tope diario de la sesión reto (D2): como mucho `challengeNewWords`
+    // palabras del nivel siguiente por día local del usuario.
+    const challengeSeenToday =
+      mode === 'challenge'
+        ? await this.review.countChallengeFirstSeenOn(
+            manager,
+            user.id,
+            today,
+            level,
+          )
+        : 0;
     const newQuota = newWordsQuota({
       mode,
       reviewCount: due.length,
       newWordsPerDay: user.newWordsPerDay,
       seenToday,
+      challengeSeenToday,
     });
 
-    // Solo las palabras que ve el usuario: las del seed y las suyas.
+    // Los distractores salen de todo lo que ve el usuario (las del seed y las
+    // suyas, de cualquier nivel): son significados en español y no enseñan
+    // palabras nuevas. Los candidatos a nuevas, en cambio, salen solo de las
+    // disponibles para su nivel (o del nivel siguiente, en `challenge`).
     const allWords = await manager.find(Word, {
       where: visibleWordsWhere(user.id),
       order: { id: 'ASC' },
     });
     const words = new Map(allWords.map((word) => [word.id, word]));
     const started = await this.review.startedWordIds(manager, user.id);
-    const candidates = allWords.filter(
-      (word) =>
-        !started.has(word.id) && (topicId === null || word.topicId === topicId),
-    );
-    const newWords = selectNewWords(
-      candidates,
-      user.cefrLevel,
-      newQuota,
-      this.random,
-      (word) => word.source === 'user',
-    );
+    const unseen = (word: Word): boolean =>
+      !started.has(word.id) && (topicId === null || word.topicId === topicId);
+    let newWords: Word[];
+    if (mode === 'challenge') {
+      const target = challengeLevel(level);
+      const candidates = allWords.filter(
+        (word) =>
+          word.source === 'seed' && word.cefrLevel === target && unseen(word),
+      );
+      newWords = selectNewWords(
+        candidates,
+        target ?? level,
+        newQuota,
+        this.random,
+      );
+    } else {
+      const available = await manager.find(Word, {
+        select: { id: true },
+        where: availableWordsWhere(user.id, level),
+      });
+      const availableIds = new Set(available.map((word) => word.id));
+      const candidates = allWords.filter(
+        (word) => availableIds.has(word.id) && unseen(word),
+      );
+      newWords = selectNewWords(
+        candidates,
+        level,
+        newQuota,
+        this.random,
+        (word) => word.source === 'user',
+      );
+    }
     const reviews = due.flatMap((userWord): DueReview<Word>[] => {
       const word = words.get(userWord.wordId);
       return word ? [{ word, box: userWord.box }] : [];
     });
     if (reviews.length === 0 && newWords.length === 0) {
-      throw StudyErrors.nothingToStudy();
+      throw StudyErrors.nothingToStudy(nothingToStudyReason(mode, newQuota));
     }
 
     const plan = buildPlan({

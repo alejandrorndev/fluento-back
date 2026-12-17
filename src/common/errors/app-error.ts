@@ -9,12 +9,18 @@ export interface ErrorDetail {
   messages: string[];
 }
 
+/**
+ * Detalles de un error: los errores por campo en `VALIDATION_ERROR`, o un
+ * objeto con datos del error de negocio (p. ej. `{ requiredLevel }`).
+ */
+export type ErrorDetails = ErrorDetail[] | Record<string, unknown>;
+
 /** Cuerpo de toda respuesta de error de la API. */
 export interface ErrorResponseBody {
   statusCode: number;
   code: string;
   message: string;
-  details?: ErrorDetail[];
+  details?: ErrorDetails;
 }
 
 /**
@@ -26,7 +32,7 @@ export class AppError extends Error {
     readonly statusCode: number,
     readonly code: string,
     message: string,
-    readonly details?: ErrorDetail[],
+    readonly details?: ErrorDetails,
   ) {
     super(message);
     this.name = 'AppError';

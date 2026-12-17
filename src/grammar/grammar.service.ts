@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { DataSource, type EntityManager, MoreThan } from 'typeorm';
+import { DataSource, type EntityManager } from 'typeorm';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
+import { contentLevelLocked } from '../common/errors/content-level.errors.js';
+import { type LevelState, unlockLevel } from '../common/level-window.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { ProgressAwardService } from '../progress-award/progress-award.service.js';
 import type { Random } from '../study/exercise.rules.js';
 import { RANDOM } from '../study/random.js';
-import type { User } from '../users/user.entity.js';
+import { User } from '../users/user.entity.js';
 import type {
   DashboardGrammarDto,
   GrammarAnswerResultDto,
@@ -46,9 +48,14 @@ import { UserGrammarLesson } from './user-grammar-lesson.entity.js';
 interface LessonView {
   lesson: GrammarLesson;
   status: GrammarLessonStatus;
+  levelState: LevelState;
+  review: boolean;
   bestScore: number | null;
   openAttemptId: string | null;
 }
+
+/** Lo que hace falta del usuario para su camino: id y nivel. */
+type PathUser = Pick<User, 'id' | 'cefrLevel'>;
 
 /** Resultado de `startAttempt`: el intento y si se creó ahora. */
 export interface StartGrammarAttemptResult {
@@ -73,17 +80,21 @@ export class GrammarService {
 
   /** El camino de lecciones con su estado (`GET /grammar/lessons`). */
   async list(user: User): Promise<GrammarLessonSummaryDto[]> {
-    const views = await this.lessonViews(this.dataSource.manager, user.id);
+    const views = await this.lessonViews(this.dataSource.manager, user);
     return views.map(toSummaryDto);
   }
 
-  /** Explicación, tabla y ejemplos; 403 si está bloqueada. */
+  /**
+   * Explicación, tabla y ejemplos. Una lección bloqueada por nivel se puede
+   * ver (200 con `levelState = locked`, como diálogos e historias, D7): el
+   * bloqueo por nivel solo impide empezar un intento nuevo. 403
+   * `GRAMMAR_LESSON_LOCKED` si falta aprobar la anterior de su camino.
+   */
   async detail(user: User, slug: string): Promise<GrammarLessonDto> {
-    const view = await this.unlockedLesson(
-      this.dataSource.manager,
-      user.id,
-      slug,
-    );
+    const view = await this.findLesson(this.dataSource.manager, user, slug);
+    if (view.levelState !== 'locked' && view.status === 'locked') {
+      throw GrammarErrors.lessonLocked();
+    }
     const { explanationEs, table, examples } = view.lesson.content;
     return { ...toSummaryDto(view), explanationEs, table, examples };
   }
@@ -98,11 +109,15 @@ export class GrammarService {
     slug: string,
   ): Promise<StartGrammarAttemptResult> {
     const manager = this.dataSource.manager;
-    const { lesson } = await this.unlockedLesson(manager, user.id, slug);
+    const view = await this.findLesson(manager, user, slug);
+    const { lesson } = view;
+    // Un intento abierto se puede terminar aunque la lección haya quedado
+    // bloqueada (p. ej. al bajar de nivel, D7): se devuelve para continuarlo.
     const open = await this.findOpenAttempt(manager, user.id, lesson.id);
     if (open) {
       return { attempt: toAttemptDto(open, lesson), created: false };
     }
+    assertUnlocked(view);
 
     const exercises = buildAttemptExercises(
       lesson.exercises,
@@ -276,7 +291,7 @@ export class GrammarService {
       await manager.save(attempt);
 
       const unlocked = firstPass
-        ? await this.nextLesson(manager, attempt.lessonId)
+        ? await this.unlockedBy(manager, user, attempt.lessonId)
         : null;
       // Terminar no es responder: solo cuenta como actividad del día si se
       // corrigieron respuestas en esta llamada (compatibilidad).
@@ -309,10 +324,24 @@ export class GrammarService {
     });
   }
 
-  /** Bloque `grammar` del panel: próxima lección y lecciones aprobadas. */
-  async summary(userId: string): Promise<DashboardGrammarDto> {
-    const views = await this.lessonViews(this.dataSource.manager, userId);
-    const next = views.find((view) => view.status === 'available');
+  /**
+   * Bloque `grammar` del panel: próxima lección (la primera abierta de su
+   * camino, sin contar el repaso) y lecciones aprobadas. Acepta el usuario
+   * (con su nivel) o, por compatibilidad, solo su id: entonces lee el nivel.
+   */
+  async summary(user: PathUser | string): Promise<DashboardGrammarDto> {
+    const manager = this.dataSource.manager;
+    const pathUser =
+      typeof user === 'string'
+        ? await manager.findOneOrFail(User, {
+            select: { id: true, cefrLevel: true },
+            where: { id: user },
+          })
+        : user;
+    const views = await this.lessonViews(manager, pathUser);
+    const next = views.find(
+      (view) => view.status === 'available' && !view.review,
+    );
     return {
       nextLesson: next
         ? {
@@ -330,8 +359,9 @@ export class GrammarService {
   /** Todas las lecciones por `order`, con el estado y progreso del usuario. */
   private async lessonViews(
     manager: EntityManager,
-    userId: string,
+    user: PathUser,
   ): Promise<LessonView[]> {
+    const userId = user.id;
     const [lessons, progress, open] = await Promise.all([
       manager.find(GrammarLesson, { order: { order: 'ASC' } }),
       manager.findBy(UserGrammarLesson, { userId }),
@@ -349,29 +379,26 @@ export class GrammarService {
         .filter((row) => row.passedAt !== null)
         .map((row) => row.lessonId),
     );
-    const statuses = lessonStatuses(lessons, passedIds);
+    const states = lessonStatuses(lessons, passedIds, user.cefrLevel);
     return lessons.map((lesson, index) => ({
       lesson,
-      status: statuses[index],
+      ...states[index],
       bestScore: byLesson.get(lesson.id)?.bestScore ?? null,
       openAttemptId: openByLesson.get(lesson.id) ?? null,
     }));
   }
 
-  /** La lección por `slug`: 404 si no existe, 403 si está bloqueada. */
-  private async unlockedLesson(
+  /** La lección por `slug` con su estado: 404 si no existe. */
+  private async findLesson(
     manager: EntityManager,
-    userId: string,
+    user: PathUser,
     slug: string,
   ): Promise<LessonView> {
-    const view = (await this.lessonViews(manager, userId)).find(
+    const view = (await this.lessonViews(manager, user)).find(
       (candidate) => candidate.lesson.slug === slug,
     );
     if (!view) {
       throw GrammarErrors.lessonNotFound();
-    }
-    if (view.status === 'locked') {
-      throw GrammarErrors.lessonLocked();
     }
     return view;
   }
@@ -449,24 +476,48 @@ export class GrammarService {
     });
   }
 
-  /** La lección que sigue a `lessonId` en el camino, si hay. */
-  private async nextLesson(
+  /**
+   * Lección que se abre al aprobar por primera vez `lessonId` (ya guardada la
+   * aprobación): la siguiente de su camino (su nivel y el reto), si ahora está
+   * `available`. Aprobar una de repaso no abre ninguna.
+   */
+  private async unlockedBy(
     manager: EntityManager,
+    user: PathUser,
     lessonId: string,
   ): Promise<GrammarLesson | null> {
-    const current = await manager.findOneByOrFail(GrammarLesson, {
-      id: lessonId,
-    });
-    return manager.findOne(GrammarLesson, {
-      where: { order: MoreThan(current.order) },
-      order: { order: 'ASC' },
-    });
+    const views = await this.lessonViews(manager, user);
+    const index = views.findIndex((view) => view.lesson.id === lessonId);
+    if (index === -1 || !inPath(views[index])) return null;
+    const next = views.slice(index + 1).find(inPath);
+    return next?.status === 'available' ? next.lesson : null;
+  }
+}
+
+/** Lección del camino secuencial: su nivel o el reto (ni repaso ni locked). */
+function inPath(view: LessonView): boolean {
+  return !view.review && view.levelState !== 'locked';
+}
+
+/**
+ * 403 si la lección está bloqueada: `CONTENT_LEVEL_LOCKED` si es por nivel
+ * (con el nivel que la abre) y `GRAMMAR_LESSON_LOCKED` si falta aprobar la
+ * anterior del camino.
+ */
+function assertUnlocked(view: LessonView): void {
+  if (view.levelState === 'locked') {
+    throw contentLevelLocked(unlockLevel(view.lesson.cefrLevel));
+  }
+  if (view.status === 'locked') {
+    throw GrammarErrors.lessonLocked();
   }
 }
 
 function toSummaryDto({
   lesson,
   status,
+  levelState,
+  review,
   bestScore,
   openAttemptId,
 }: LessonView): GrammarLessonSummaryDto {
@@ -477,6 +528,8 @@ function toSummaryDto({
     cefrLevel: lesson.cefrLevel,
     summaryEs: lesson.summaryEs,
     status,
+    levelState,
+    review,
     bestScore,
     total: lesson.exercises.length,
     openAttemptId,

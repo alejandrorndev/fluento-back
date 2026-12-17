@@ -10,7 +10,7 @@
     "s1": {
       "paragraphsEn": [
         "Today is Monday. It is Sofia's {{first day|primer día|phrase}} at a new job. She is a {{software tester|tester de software|phrase}} at a small company.",
-        "Sofia is happy, but she is also {{nervous|nerviosa|adjective}}. It is 7:30 a.m. The office is far from her {{house|casa|noun}}."
+        "Sofia is happy, but she is also {{nervous|nerviosa|adjective}}. It is half past seven in the morning. The office is far from her {{house|casa|noun}}."
       ],
       "question": {
         "promptEn": "What is Sofia's new job?",
@@ -28,14 +28,14 @@
     },
     "s2-bus": {
       "paragraphsEn": [
-        "The bus is {{crowded|lleno de gente|adjective}}, but it is fast. Sofia {{arrives|llega|verb}} at the office at 8:40. She is early!",
+        "The bus is {{crowded|lleno de gente|adjective}}, but it is fast. Sofia {{arrives|llega|verb}} at the office at twenty to nine. She is early!",
         "A man at the {{front desk|recepción|phrase}} smiles. “Hi, I'm Tom. Welcome! Your team is on the third {{floor|piso|noun}}.”"
       ],
       "question": {
         "promptEn": "What time does Sofia arrive at the office?",
-        "options": ["At 8:40", "At 7:30", "At 9:10", "At 10:00"],
-        "answer": "At 8:40",
-        "explanationEs": "El texto dice: “Sofia arrives at the office at 8:40. She is early!”"
+        "options": ["At twenty to nine", "At half past seven", "At ten past nine", "At ten o'clock"],
+        "answer": "At twenty to nine",
+        "explanationEs": "El texto dice: “Sofia arrives at the office at twenty to nine. She is early!”"
       },
       "decision": {
         "promptEn": "Sofia has twenty minutes. What does she do?",
@@ -48,7 +48,7 @@
     "s2-walk": {
       "paragraphsEn": [
         "Sofia walks to the office. The {{weather|clima|noun}} is nice. Then it starts to {{rain|llover|verb}}. She doesn't have an {{umbrella|paraguas|noun}}!",
-        "She arrives at 9:10. Her clothes are {{wet|mojadas|adjective}}, and she is ten minutes {{late|tarde|adjective}}."
+        "She arrives at ten past nine. Her clothes are {{wet|mojadas|adjective}}, and she is ten minutes {{late|tarde|adjective}}."
       ],
       "question": {
         "promptEn": "Why are Sofia's clothes wet?",
@@ -68,7 +68,7 @@
       "paragraphsEn": [
         "Tom and Sofia drink coffee in the {{kitchen|cocina|noun}}. Tom is very {{friendly|amable|adjective}}.",
         "“Our {{team lead|líder del equipo|phrase}} is Maya,” he says. “She is nice, and she loves good {{bug reports|reportes de errores|phrase}}.”",
-        "At 9:00, Maya comes into the kitchen. “Are you Sofia? Welcome! Do you want to meet the team, or start working?”"
+        "At nine o'clock, Maya comes into the kitchen. “Are you Sofia? Welcome! Do you want to meet the team, or start working?”"
       ],
       "question": {
         "promptEn": "What does Maya love, according to Tom?",
@@ -87,16 +87,16 @@
     "s3-desk": {
       "paragraphsEn": [
         "Sofia goes up to the third floor. The office is {{quiet|silenciosa|adjective}}. Nobody is there.",
-        "On her desk, there is a new {{laptop|portátil|noun}} and a {{note|nota|noun}}: “Welcome, Sofia! The team meeting is at 9:30 in Room B. — Maya”"
+        "On her desk, there is a new {{laptop|portátil|noun}} and a {{note|nota|noun}}: “Welcome, Sofia! The team meeting is at half past nine in Room B. — Maya”"
       ],
       "question": {
         "promptEn": "Where is the team meeting?",
         "options": ["In Room B", "In the kitchen", "At the front desk", "On the bus"],
         "answer": "In Room B",
-        "explanationEs": "La nota dice: “The team meeting is at 9:30 in Room B.”"
+        "explanationEs": "La nota dice: “The team meeting is at half past nine in Room B.”"
       },
       "decision": {
-        "promptEn": "It is 8:50. What does Sofia do?",
+        "promptEn": "It is ten to nine. What does Sofia do?",
         "options": [
           { "textEn": "Open the laptop and start testing.", "next": "s5-bug" },
           { "textEn": "Go to Room B and wait for the team.", "next": "s4-team" }
@@ -185,13 +185,13 @@
     "end-calm": {
       "paragraphsEn": [
         "Sofia {{installs|instala|verb}} programs on her laptop all day. Everything is very slow.",
-        "At 5 p.m., she is {{tired|cansada|adjective}}. Lucas says, “No problem. You can test my page tomorrow.” It is a quiet first day: not bad, but not very exciting."
+        "At five o'clock in the afternoon, she is {{tired|cansada|adjective}}. Lucas says, “No problem. You can test my page tomorrow.” It is a quiet first day: not bad, but not very exciting."
       ],
       "ending": { "id": "quiet-day", "titleEs": "Un día tranquilo", "type": "neutral" }
     },
     "end-missed": {
       "paragraphsEn": [
-        "At 10:00, Sofia goes up to the third floor. The meeting is {{over|terminada|adjective}}. Maya says, “We called you, Sofia!”",
+        "At ten o'clock, Sofia goes up to the third floor. The meeting is {{over|terminada|adjective}}. Maya says, “We called you, Sofia!”",
         "Sofia feels bad. Maya isn't angry, and she {{explains|explica|verb}} everything again. But Sofia learns two {{lessons|lecciones|noun}}: answer the boss's calls, and always carry an umbrella!"
       ],
       "ending": { "id": "missed-meeting", "titleEs": "La reunión perdida", "type": "neutral" }

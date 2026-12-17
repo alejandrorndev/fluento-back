@@ -40,6 +40,8 @@ export interface ContentIssue {
   exercise?: string;
   /** Nodo de un diálogo, por su id. */
   node?: string;
+  /** Ítem del examen de nivel: `#n` (desde 1) y su `id` si lo tiene. */
+  item?: string;
   field: string;
   message: string;
 }
@@ -48,7 +50,8 @@ export function formatIssue(issue: ContentIssue): string {
   const word = issue.word ? `, palabra ${issue.word}` : '';
   const exercise = issue.exercise ? `, ejercicio ${issue.exercise}` : '';
   const node = issue.node ? `, nodo ${issue.node}` : '';
-  return `${issue.file}${word}${exercise}${node}, campo ${issue.field}: ${issue.message}`;
+  const item = issue.item ? `, ítem ${issue.item}` : '';
+  return `${issue.file}${word}${exercise}${node}${item}, campo ${issue.field}: ${issue.message}`;
 }
 
 /** El contenido no es válido; `issues` trae todos los problemas encontrados. */

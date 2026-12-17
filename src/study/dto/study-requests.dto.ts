@@ -25,7 +25,12 @@ export class CreateStudySessionDto {
   @ApiPropertyOptional({
     enum: SESSION_MODES,
     default: 'daily',
-    description: `\`daily\`: repasos pendientes y palabras nuevas hasta completar el cupo diario restante. \`extra\`: repasos pendientes y hasta ${gameConfig.session.extraNewWords} palabras nuevas aunque el cupo diario ya esté agotado. En ambos, como máximo ${gameConfig.session.maxExercises} ejercicios. Si ya hay una sesión abierta, se ignora.`,
+    description:
+      `\`daily\`: repasos pendientes y palabras nuevas hasta completar el cupo diario restante. ` +
+      `\`extra\`: repasos pendientes y hasta ${gameConfig.session.extraNewWords} palabras nuevas aunque el cupo diario ya esté agotado; en un día, como mucho tantas nuevas extra como el cupo diario. ` +
+      `\`challenge\`: solo ${gameConfig.session.challengeNewWords} palabras nuevas del nivel siguiente al del usuario (reto), fuera del cupo y sin repasos. ` +
+      `Las nuevas de \`daily\` y \`extra\` salen solo de las palabras disponibles (su nivel e inferiores, y las propias). ` +
+      `Como máximo ${gameConfig.session.maxExercises} ejercicios. Si ya hay una sesión abierta, se ignora.`,
   })
   @IsOptional()
   @IsIn(SESSION_MODES)

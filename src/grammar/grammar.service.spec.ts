@@ -3,7 +3,8 @@ import type { DataSource, EntityManager } from 'typeorm';
 import { FakeClock } from '../common/clock/testing/fake-clock.js';
 import type { ProgressUpdateDto } from '../progress-award/dto/progress-update.dto.js';
 import type { ProgressAwardService } from '../progress-award/progress-award.service.js';
-import type { User } from '../users/user.entity.js';
+import type { CefrLevel } from '../common/cefr-level.js';
+import { User } from '../users/user.entity.js';
 import { GrammarAttempt } from './grammar-attempt.entity.js';
 import { GrammarLesson } from './grammar-lesson.entity.js';
 import { GrammarService } from './grammar.service.js';
@@ -14,7 +15,11 @@ import type {
   GrammarExerciseContent,
 } from './grammar.types.js';
 
-const USER = { id: 'user-1', timezone: 'America/Bogota' } as User;
+const USER = {
+  id: 'user-1',
+  timezone: 'America/Bogota',
+  cefrLevel: 'A1',
+} as User;
 const TRANSLATION = 'Ellos están en la oficina.';
 
 const CONTENT: GrammarExerciseContent[] = [
@@ -378,5 +383,249 @@ describe('GrammarService: translationEs', () => {
       null,
       TRANSLATION,
     ]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Camino según el nivel (fase 7)
+// ---------------------------------------------------------------------------
+
+/** Lección `slug` de nivel `level` en la posición `order`. */
+function levelLesson(slug: string, level: CefrLevel, order: number) {
+  return {
+    ...lesson(),
+    id: slug,
+    slug,
+    order,
+    title: `Lección ${slug}`,
+    cefrLevel: level,
+  };
+}
+
+const PATH = [
+  levelLesson('a1-1', 'A1', 1),
+  levelLesson('a1-2', 'A1', 2),
+  levelLesson('a2-1', 'A2', 3),
+  levelLesson('b1-1', 'B1', 4),
+];
+
+function userAt(level: CefrLevel): User {
+  return { ...USER, cefrLevel: level };
+}
+
+/**
+ * Servicio con el camino `PATH`, las lecciones aprobadas `passed` y, si se
+ * da, un intento abierto `open` (el que devuelve `findOne`).
+ */
+function levelSetup(passed: string[], open: GrammarAttempt | null = null) {
+  const progress = passed.map((lessonId) => ({
+    lessonId,
+    bestScore: 2,
+    passedAt: new Date(),
+  }));
+  const findOneOrFail = jest.fn((entity: unknown, _options?: unknown) =>
+    Promise.resolve(
+      entity === User
+        ? { id: USER.id, cefrLevel: 'A2' }
+        : { attempts: 0, bestScore: 0, passedAt: null },
+    ),
+  );
+  const manager = {
+    find: jest.fn((entity: unknown) =>
+      Promise.resolve(entity === GrammarLesson ? PATH : []),
+    ),
+    findBy: jest.fn(() => Promise.resolve(progress)),
+    findOne: jest.fn(() => Promise.resolve(open)),
+    findOneOrFail,
+    create: jest.fn((_entity: unknown, data: object) => ({
+      id: 'attempt-new',
+      ...data,
+    })),
+    save: jest.fn(<T>(entity: T) => Promise.resolve(entity)),
+    createQueryBuilder: () => {
+      const chain = {
+        insert: () => chain,
+        into: () => chain,
+        values: () => chain,
+        orIgnore: () => chain,
+        execute: () => Promise.resolve({}),
+      };
+      return chain;
+    },
+  } as unknown as EntityManager;
+  const dataSource = {
+    manager,
+    transaction: (fn: (m: EntityManager) => unknown) => fn(manager),
+  } as unknown as DataSource;
+  const progressAward = {
+    award: jest.fn((_m: EntityManager, _u: User, points: number) =>
+      Promise.resolve(progressDto(points)),
+    ),
+  } as unknown as ProgressAwardService;
+  const service = new GrammarService(
+    dataSource,
+    progressAward,
+    new FakeClock(),
+    () => 0.5,
+  );
+  return { service, manager, progress, findOneOrFail };
+}
+
+describe('GrammarService: camino según el nivel', () => {
+  it('list trae levelState y review de cada lección', async () => {
+    const { service } = levelSetup([]);
+    const list = await service.list(userAt('A2'));
+    expect(
+      list.map(({ slug, status, levelState, review }) => ({
+        slug,
+        status,
+        levelState,
+        review,
+      })),
+    ).toEqual([
+      {
+        slug: 'a1-1',
+        status: 'available',
+        levelState: 'available',
+        review: true,
+      },
+      {
+        slug: 'a1-2',
+        status: 'available',
+        levelState: 'available',
+        review: true,
+      },
+      {
+        slug: 'a2-1',
+        status: 'available',
+        levelState: 'available',
+        review: false,
+      },
+      {
+        slug: 'b1-1',
+        status: 'locked',
+        levelState: 'challenge',
+        review: false,
+      },
+    ]);
+  });
+
+  it('summary: nextLesson es la primera abierta de su camino, sin el repaso', async () => {
+    const { service } = levelSetup([]);
+    const summary = await service.summary(userAt('A2'));
+    expect(summary.nextLesson?.slug).toBe('a2-1');
+    expect(summary.total).toBe(4);
+  });
+
+  it('summary con solo el id lee el nivel del usuario', async () => {
+    const { service, findOneOrFail } = levelSetup([]);
+    const summary = await service.summary(USER.id);
+    expect(findOneOrFail).toHaveBeenCalledWith(
+      User,
+      expect.objectContaining({ where: { id: USER.id } }),
+    );
+    expect(summary.nextLesson?.slug).toBe('a2-1');
+  });
+
+  it('summary: si solo queda repaso, nextLesson es null', async () => {
+    const { service } = levelSetup(['b1-1']);
+    const summary = await service.summary(userAt('B2'));
+    expect(summary.nextLesson).toBeNull();
+    expect(summary.passed).toBe(1);
+  });
+
+  it('detail de una lección bloqueada por nivel responde con levelState locked (D7)', async () => {
+    const { service } = levelSetup([]);
+    await expect(service.detail(userAt('A1'), 'b1-1')).resolves.toMatchObject({
+      slug: 'b1-1',
+      status: 'locked',
+      levelState: 'locked',
+    });
+  });
+
+  it('startAttempt de una lección bloqueada por nivel da CONTENT_LEVEL_LOCKED con requiredLevel', async () => {
+    const { service } = levelSetup([]);
+    await expect(
+      service.startAttempt(userAt('A1'), 'b1-1'),
+    ).rejects.toMatchObject({
+      code: 'CONTENT_LEVEL_LOCKED',
+      details: { requiredLevel: 'A2' },
+    });
+  });
+
+  it('detail de una lección del camino sin la anterior aprobada da GRAMMAR_LESSON_LOCKED', async () => {
+    const { service } = levelSetup([]);
+    await expect(service.detail(userAt('A1'), 'a1-2')).rejects.toMatchObject({
+      code: 'GRAMMAR_LESSON_LOCKED',
+    });
+  });
+
+  it('una lección de repaso se abre sin aprobar las anteriores', async () => {
+    const { service } = levelSetup([]);
+    const dto = await service.detail(userAt('B1'), 'a2-1');
+    expect(dto).toMatchObject({ status: 'available', review: true });
+  });
+
+  it('startAttempt devuelve el intento abierto aunque la lección quedó bloqueada por nivel (D7)', async () => {
+    const open = { ...attempt([choiceExercise()]), lessonId: 'b1-1' };
+    const { service } = levelSetup([], open);
+    const result = await service.startAttempt(userAt('A1'), 'b1-1');
+    expect(result).toMatchObject({ created: false });
+    expect(result.attempt.id).toBe('attempt-1');
+  });
+
+  it('startAttempt no crea un intento nuevo de una lección bloqueada por nivel', async () => {
+    const { service } = levelSetup([]);
+    await expect(
+      service.startAttempt(userAt('A1'), 'b1-1'),
+    ).rejects.toMatchObject({ code: 'CONTENT_LEVEL_LOCKED' });
+  });
+
+  it('terminar un intento abierto de una lección bloqueada por nivel funciona (D7)', async () => {
+    const answered = choiceExercise({
+      outcome: { answerGiven: 'are', correct: true },
+    });
+    const open = { ...attempt([answered]), lessonId: 'b1-1' };
+    const { service } = levelSetup([], open);
+    const result = await service.submit(userAt('A1'), 'attempt-1');
+    expect(result).toMatchObject({ passed: true, unlockedLesson: null });
+  });
+
+  it('al aprobar la última de su nivel, unlockedLesson es la primera del reto', async () => {
+    const answered = choiceExercise({
+      outcome: { answerGiven: 'are', correct: true },
+    });
+    const open = { ...attempt([answered]), lessonId: 'a1-2' };
+    const { service, progress } = levelSetup(['a1-1'], open);
+    const save = jest.fn(<T>(entity: T) => {
+      // La aprobación queda guardada antes de calcular el camino nuevo.
+      const row = entity as { passedAt?: Date | null };
+      if (row.passedAt) {
+        progress.push({
+          lessonId: 'a1-2',
+          bestScore: 1,
+          passedAt: row.passedAt,
+        });
+      }
+      return Promise.resolve(entity);
+    });
+    (
+      service as unknown as { dataSource: { manager: { save: unknown } } }
+    ).dataSource.manager.save = save;
+    const result = await service.submit(userAt('A1'), 'attempt-1');
+    expect(result.unlockedLesson).toEqual({
+      slug: 'a2-1',
+      title: 'Lección a2-1',
+    });
+  });
+
+  it('aprobar una lección de repaso no abre ninguna', async () => {
+    const answered = choiceExercise({
+      outcome: { answerGiven: 'are', correct: true },
+    });
+    const open = { ...attempt([answered]), lessonId: 'a1-1' };
+    const { service } = levelSetup([], open);
+    const result = await service.submit(userAt('B1'), 'attempt-1');
+    expect(result).toMatchObject({ firstPass: true, unlockedLesson: null });
   });
 });

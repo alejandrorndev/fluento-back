@@ -295,9 +295,11 @@ describe('Historias (e2e)', () => {
     await dataSource.query(
       'TRUNCATE story_runs, user_story_endings, user_words, user_achievements',
     );
-    await dataSource.query(`UPDATE users SET cefr_level = 'B1' WHERE id = $1`, [
-      userId,
-    ]);
+    // Nivel fijado (fase 7): los fixtures 02 y 03 son B1, available para un B1.
+    await dataSource.query(
+      `UPDATE users SET cefr_level = 'B1', level_chosen_at = now() WHERE id = $1`,
+      [userId],
+    );
     // Una racha de 2 que ya cuenta hoy (2026-12-10): las respuestas no dan
     // bono diario ni la mueven. La prueba de la racha la pone en ayer.
     await dataSource.query(
@@ -487,6 +489,7 @@ describe('Historias (e2e)', () => {
       summaryEs: 'Leo no encuentra sus llaves al volver a casa.',
       cover: '🔑',
       recommended: false,
+      levelState: 'available',
       endingsFound: 0,
       endingsTotal: 3,
       activeRunId: null,
@@ -499,6 +502,11 @@ describe('Historias (e2e)', () => {
       [RAINY, 3, 'B1', 2],
     ]);
     expect(stories.map((s) => s.recommended)).toEqual([false, true, true]);
+    expect(stories.map((s) => s.levelState)).toEqual([
+      'available',
+      'available',
+      'available',
+    ]);
     for (const story of stories) {
       expect(JSON.stringify(story)).not.toMatch(/nodes|paragraphsEn|endings"/);
     }
@@ -508,6 +516,17 @@ describe('Historias (e2e)', () => {
       true,
       false,
       false,
+    ]);
+    expect((await list()).map((s) => s.levelState)).toEqual([
+      'available',
+      'locked',
+      'locked',
+    ]);
+    await setLevel('A2');
+    expect((await list()).map((s) => s.levelState)).toEqual([
+      'available',
+      'challenge',
+      'challenge',
     ]);
     await setLevel('C1');
     expect((await list()).map((s) => s.recommended)).toEqual([
@@ -526,6 +545,7 @@ describe('Historias (e2e)', () => {
       summaryEs: 'Leo no encuentra sus llaves al volver a casa.',
       cover: '🔑',
       recommended: false,
+      levelState: 'available',
       endingsFound: 0,
       endingsTotal: 3,
       activeRunId: null,
@@ -1274,9 +1294,21 @@ describe('Historias (e2e)', () => {
   });
 
   it('el panel muestra los finales descubiertos y la siguiente historia', async () => {
-    const team = { slug: TEAM, title: 'La reunión del equipo (prueba)' };
-    const rainy = { slug: RAINY, title: 'Un día de lluvia (prueba)' };
-    const keys = { slug: KEYS, title: 'Las llaves perdidas (prueba)' };
+    const team = {
+      slug: TEAM,
+      title: 'La reunión del equipo (prueba)',
+      isChallenge: false,
+    };
+    const rainy = {
+      slug: RAINY,
+      title: 'Un día de lluvia (prueba)',
+      isChallenge: false,
+    };
+    const keys = {
+      slug: KEYS,
+      title: 'Las llaves perdidas (prueba)',
+      isChallenge: false,
+    };
     await expect(dashboard()).resolves.toEqual({
       endingsFound: 0,
       endingsTotal: 7,
@@ -1341,6 +1373,95 @@ describe('Historias (e2e)', () => {
     });
   });
 
+  describe('nivel del usuario (fase 7)', () => {
+    it('un A1 no puede empezar una historia B1 (locked): 403 CONTENT_LEVEL_LOCKED', async () => {
+      await setLevel('A1');
+      const response = await start(TEAM).expect(403);
+      expect(response.body).toMatchObject({
+        statusCode: 403,
+        code: 'CONTENT_LEVEL_LOCKED',
+        details: { requiredLevel: 'A2' },
+      });
+      // No crea ninguna lectura.
+      const [{ count }] = await dataSource.query<{ count: string }[]>(
+        'SELECT count(*) FROM story_runs WHERE user_id = $1',
+        [userId],
+      );
+      expect(count).toBe('0');
+      // Una de su nivel sí.
+      await startOk(KEYS);
+    });
+
+    it('el detalle de una locked responde 200 con levelState (el cliente muestra el candado)', async () => {
+      await setLevel('A1');
+      await expect(detail(TEAM)).resolves.toMatchObject({
+        slug: TEAM,
+        cefrLevel: 'B1',
+        recommended: false,
+        levelState: 'locked',
+        endings: [],
+      });
+    });
+
+    it('un A2 ve las B1 como reto: se pueden empezar y el panel las sugiere con isChallenge', async () => {
+      await setLevel('A2');
+      await expect(detail(TEAM)).resolves.toMatchObject({
+        levelState: 'challenge',
+      });
+      // Sin recomendadas (no hay A2), primero la available.
+      await expect(dashboard()).resolves.toMatchObject({
+        next: { slug: KEYS, isChallenge: false },
+      });
+      await finish(KEYS, PATHS.keysHome);
+      await finish(KEYS, PATHS.keysLongDay);
+      await finish(KEYS, PATHS.keysCold);
+      await expect(dashboard()).resolves.toMatchObject({
+        next: { slug: TEAM, isChallenge: true },
+      });
+      await finish(TEAM, PATHS.teamSuccess);
+    });
+
+    it('un A1 con todos los finales de lo suyo no recibe sugerencias locked', async () => {
+      await setLevel('A1');
+      await finish(KEYS, PATHS.keysHome);
+      await finish(KEYS, PATHS.keysLongDay);
+      await finish(KEYS, PATHS.keysCold);
+      await expect(dashboard()).resolves.toMatchObject({
+        endingsFound: 3,
+        next: null,
+      });
+    });
+
+    it('una lectura activa de una historia que quedó locked al bajar de nivel se termina', async () => {
+      const [first, ...rest] = PATHS.teamSuccess;
+      const { run } = await play(TEAM, [first]);
+      await setLevel('A1');
+
+      // Se puede retomar y terminar; la lista la sigue ofreciendo para continuar.
+      expect((await bySlug()).get(TEAM)).toMatchObject({
+        levelState: 'locked',
+        activeRunId: run.id,
+      });
+      let node = (await getRunOk(run.id)).node;
+      let last: StoryDecisionResultDto | undefined;
+      for (const textEn of rest) {
+        if (node.question) {
+          await answer(run.id, questionOptionId(TEAM, node, true)).expect(200);
+        }
+        last = (
+          await decide(run.id, decisionOptionId(node, textEn)).expect(200)
+        ).body as StoryDecisionResultDto;
+        node = last.node;
+      }
+      expect(last).toMatchObject({
+        finished: true,
+        summary: { newEnding: true },
+      });
+      // Empezar otra vez sí está bloqueado.
+      await start(TEAM).expect(403);
+    });
+  });
+
   it('Swagger describe las rutas y los esquemas', async () => {
     const response = await http().get('/api/docs-json').expect(200);
     const document = response.body as {
@@ -1375,6 +1496,7 @@ describe('Historias (e2e)', () => {
     expect(responses('/api/v1/stories/{slug}/runs', 'post')).toEqual([
       '201',
       '400',
+      '403',
       '404',
     ]);
     expect(responses('/api/v1/story-runs/{id}', 'get')).toEqual([
@@ -1397,6 +1519,7 @@ describe('Historias (e2e)', () => {
       'cover',
       'endingsFound',
       'endingsTotal',
+      'levelState',
       'order',
       'recommended',
       'slug',
@@ -1405,6 +1528,9 @@ describe('Historias (e2e)', () => {
     ];
     expect(required('StorySummaryDto')).toEqual(summary.sort());
     expect(required('StoryDetailDto')).toEqual([...summary, 'endings'].sort());
+    expect(schemas.StorySummaryDto.properties.levelState).toMatchObject({
+      enum: ['available', 'challenge', 'locked'],
+    });
     expect(required('StoryEndingDto')).toEqual(['id', 'titleEs', 'type']);
     expect(schemas.StoryEndingDto.properties.type).toMatchObject({
       enum: ['good', 'neutral', 'bad'],
@@ -1494,5 +1620,8 @@ describe('Historias (e2e)', () => {
     expect(schemas.DashboardStoriesDto.properties.next).toMatchObject({
       nullable: true,
     });
+    expect(required('DashboardStoryNextDto')).toEqual(
+      ['isChallenge', 'slug', 'title'].sort(),
+    );
   });
 });

@@ -222,7 +222,10 @@ const termKey = (word: Pick<ListeningWord, 'term'>) =>
  * Palabras de la sesión, sin repetir término normalizado: primero las
  * empezadas con repaso pendiente, luego las demás empezadas (al azar dentro
  * de cada grupo) y, si faltan, las del seed del nivel del usuario que aún no
- * empezó, al azar. `words` son las palabras que ve el usuario. `null` si no
+ * empezó, al azar. `words` son las palabras disponibles para el usuario (su
+ * nivel e inferiores, y las propias; fase 7) más las empezadas del nivel reto
+ * (como en el repaso): las empezadas que no están en la lista (pausadas) se
+ * descartan, y las nuevas solo salen del nivel del usuario. `null` si no
  * llegan a `count`.
  */
 export function selectListeningWords<W extends ListeningWord>(input: {

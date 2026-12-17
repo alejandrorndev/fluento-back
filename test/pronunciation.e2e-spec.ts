@@ -4,6 +4,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
+import type { CefrLevel } from '../src/common/cefr-level.js';
 import { CLOCK } from '../src/common/clock/clock.js';
 import { FakeClock } from '../src/common/clock/testing/fake-clock.js';
 import {
@@ -21,6 +22,7 @@ import type {
   PronunciationSessionDto,
 } from '../src/pronunciation/dto/pronunciation.dto.js';
 import { RANDOM } from '../src/study/random.js';
+import { setUserLevel } from './level-helpers.js';
 import { createTestApp } from './setup-e2e.js';
 
 const CONTENT = join(import.meta.dirname, 'fixtures', 'content');
@@ -145,11 +147,8 @@ describe('Pronunciar (e2e)', () => {
     if (!item) throw new Error(`No hay ítem "${text}"`);
     return item;
   };
-  const setLevel = (level: string) =>
-    dataSource.query('UPDATE users SET cefr_level = $1 WHERE id = $2', [
-      level,
-      userId,
-    ]);
+  const setLevel = (level: CefrLevel) =>
+    setUserLevel(dataSource, userId, level);
 
   /** Una sesión con todos los ítems excelentes: 40 puntos ganados. */
   async function excellentSession(): Promise<CompleteDto> {
@@ -355,6 +354,40 @@ describe('Pronunciar (e2e)', () => {
       expect(rows.map((r) => stripMarkers(r.example_en)).sort()).toEqual(
         [...examples.keys()].sort(),
       );
+    });
+
+    it('nunca usa contenido de niveles superiores: un A1 solo practica las frases del diálogo A1', async () => {
+      await setLevel('A1');
+      const session = await createSession();
+
+      // No hay palabras A1 en el fixture y las B1/B2/C1 no están disponibles.
+      expect(session.items.map((i) => i.kind)).toEqual([
+        'phrase',
+        'phrase',
+        'phrase',
+      ]);
+      const a1Lines = new Set(bestDialogueLines('A1'));
+      for (const item of session.items) {
+        expect(a1Lines).toContain(item.textEn);
+        expect(item.textEs).toBeNull();
+      }
+    });
+
+    it('409 PRONUNCIATION_NO_CONTENT si solo hay contenido de niveles superiores', async () => {
+      await setLevel('A1');
+      await dataSource.query(`DELETE FROM dialogues WHERE cefr_level = 'A1'`);
+      try {
+        const response = await create().expect(409);
+        expect(response.body).toMatchObject({
+          code: 'PRONUNCIATION_NO_CONTENT',
+        });
+        const [{ count }] = await dataSource.query<{ count: number }[]>(
+          'SELECT COUNT(*)::int AS count FROM pronunciation_sessions',
+        );
+        expect(count).toBe(0);
+      } finally {
+        await seedContent();
+      }
     });
 
     it('crear una nueva abandona la activa; lo ganado se conserva', async () => {

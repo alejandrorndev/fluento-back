@@ -20,11 +20,16 @@ const FIXTURES = join(import.meta.dirname, 'fixtures', 'content');
 /** 2026-12-10 10:00 en Bogotá (UTC-5). */
 const START = new Date('2026-12-10T15:00:00Z');
 const IDENTITY: Random = () => 0.999999;
-/** El usuario fijo de las e2e: invitado, sin correo ni código. */
+/**
+ * El usuario fijo de las e2e: invitado, sin correo ni código. Los usuarios
+ * nuevos empiezan en A1; esta suite lo fija en B1 sin elegir (beforeEach).
+ */
 const ME = {
   name: 'Estudiante',
   cefrLevel: 'B1',
   levelChosen: false,
+  levelSource: 'default',
+  levelChosenAt: null,
   kind: 'guest',
   email: null,
   hasRecoveryCode: false,
@@ -99,7 +104,8 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
     );
     await dataSource.query(
       `UPDATE users SET name = 'Estudiante', cefr_level = 'B1',
-         level_chosen_at = NULL, new_words_per_day = 10
+         level_chosen_at = NULL, level_source = 'default',
+         level_up_dismissed_at = NULL, new_words_per_day = 10
        WHERE id = $1`,
       [userId],
     );
@@ -125,6 +131,8 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
       ...ME,
       cefrLevel: 'A1',
       levelChosen: true,
+      levelSource: 'manual',
+      levelChosenAt: START.toISOString(),
     });
     await expect(userRow()).resolves.toEqual({
       cefr_level: 'A1',
@@ -148,6 +156,8 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
       ...ME,
       cefrLevel: 'B2',
       levelChosen: true,
+      levelSource: 'manual',
+      levelChosenAt: '2026-12-13T15:00:00.000Z',
     });
     await expect(userRow()).resolves.toEqual({
       cefr_level: 'B2',
@@ -230,6 +240,8 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
       name: 'Al',
       cefrLevel: 'A2',
       levelChosen: true,
+      levelSource: 'manual',
+      levelChosenAt: START.toISOString(),
     });
   });
 
@@ -250,7 +262,9 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
     });
   });
 
-  it('un usuario A1 empieza con palabras A1 y, agotadas, sigue con A2', async () => {
+  // Fase 7 (regla de nivel): un A1 nunca recibe palabras nuevas de A2 o más,
+  // aunque ya no le queden de A1.
+  it('un usuario A1 solo recibe palabras nuevas A1, aunque se agoten', async () => {
     await http().patch('/api/v1/me').send({ cefrLevel: 'A1' }).expect(200);
 
     await setNewWordsPerDay(2);
@@ -258,7 +272,7 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
 
     await dataSource.query('TRUNCATE attempts, study_sessions, user_words');
     await setNewWordsPerDay(4);
-    expect(newWordLevels(await start())).toEqual(['A1', 'A1', 'A2', 'A2']);
+    expect(newWordLevels(await start())).toEqual(['A1', 'A1']);
   });
 
   it('cambiar de nivel no altera la sesión abierta; aplica a la siguiente', async () => {
@@ -277,6 +291,112 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
 
     await dataSource.query('TRUNCATE attempts, study_sessions, user_words');
     expect(newWordLevels(await start())).toEqual(['B1', 'B1']);
+  });
+
+  it('POST /me/level-up/dismiss responde 204 y guarda la hora sin cambiar el nivel', async () => {
+    await http().post('/api/v1/me/level-up/dismiss').expect(204, '');
+
+    const [row] = await dataSource.query<
+      {
+        level_up_dismissed_at: Date | null;
+        cefr_level: string;
+        level_source: string;
+      }[]
+    >(
+      'SELECT level_up_dismissed_at, cefr_level, level_source FROM users WHERE id = $1',
+      [userId],
+    );
+    expect(row).toEqual({
+      level_up_dismissed_at: START,
+      cefr_level: 'B1',
+      level_source: 'default',
+    });
+    await expect(http().get('/api/v1/me').expect(200)).resolves.toMatchObject({
+      body: ME,
+    });
+  });
+
+  describe('volver de la pausa (D3)', () => {
+    const wordRows = async () =>
+      dataSource.query<{ term: string; box: number; next: string }[]>(
+        `SELECT w.term, uw.box, uw.next_review_on::text AS next
+         FROM user_words uw JOIN words w ON w.id = uw.word_id
+         WHERE uw.user_id = $1 ORDER BY w.term`,
+        [userId],
+      );
+    const startWord = (term: string, box: number, nextReviewOn: string) =>
+      dataSource.query(
+        `INSERT INTO user_words (user_id, word_id, box, next_review_on,
+           first_seen_on, last_reviewed_at)
+         SELECT $1, id, $3, $4, '2026-11-01', now() FROM words
+         WHERE term = $2 AND source = 'seed'`,
+        [userId, term, box, nextReviewOn],
+      );
+
+    beforeEach(async () => {
+      await dataSource.query(
+        `UPDATE users SET cefr_level = 'A1', level_chosen_at = now(),
+           level_source = 'manual' WHERE id = $1`,
+        [userId],
+      );
+    });
+
+    it('al subir reparte las vencidas que vuelven y baja una caja a las muy atrasadas', async () => {
+      // A1 → A2: vuelve B1 (el nuevo reto). A2 era el reto de A1 y ya se
+      // repasaba; B2 sigue dos niveles por encima (en pausa).
+      await startWord('postpone', 3, '2026-11-20'); // B1, 20 días > 2×4: baja
+      await startWord('agenda', 2, '2026-12-09'); // B1, vencida 1 día
+      await startWord('book', 4, '2026-12-15'); // B1, aún no vence
+      await startWord('follow up', 3, '2026-11-20'); // B2, sigue en pausa
+      await startWord('late', 2, '2026-11-20'); // A2, era reto: no se toca
+
+      const response = await http()
+        .patch('/api/v1/me')
+        .send({ cefrLevel: 'A2' })
+        .expect(200);
+
+      expect(response.body).toMatchObject({
+        cefrLevel: 'A2',
+        levelSource: 'manual',
+      });
+      await expect(wordRows()).resolves.toEqual([
+        { term: 'agenda', box: 2, next: '2026-12-10' },
+        { term: 'book', box: 4, next: '2026-12-15' },
+        { term: 'follow up', box: 3, next: '2026-11-20' },
+        { term: 'late', box: 2, next: '2026-11-20' },
+        { term: 'postpone', box: 2, next: '2026-12-10' },
+      ]);
+    });
+
+    it('al subir dos niveles vuelven los dos niveles que salen de la pausa', async () => {
+      await startWord('postpone', 3, '2026-11-20'); // B1: vuelve y baja
+      await startWord('follow up', 3, '2026-11-20'); // B2: vuelve y baja
+      await startWord('late', 2, '2026-11-20'); // A2, era reto: no se toca
+
+      await http().patch('/api/v1/me').send({ cefrLevel: 'B1' }).expect(200);
+
+      await expect(wordRows()).resolves.toEqual([
+        { term: 'follow up', box: 2, next: '2026-12-10' },
+        { term: 'late', box: 2, next: '2026-11-20' },
+        { term: 'postpone', box: 2, next: '2026-12-10' },
+      ]);
+    });
+
+    it('al bajar no toca user_words', async () => {
+      await dataSource.query(
+        `UPDATE users SET cefr_level = 'B2' WHERE id = $1`,
+        [userId],
+      );
+      await startWord('postpone', 3, '2026-11-20');
+      await startWord('follow up', 5, '2026-12-01');
+
+      await http().patch('/api/v1/me').send({ cefrLevel: 'A2' }).expect(200);
+
+      await expect(wordRows()).resolves.toEqual([
+        { term: 'follow up', box: 5, next: '2026-12-01' },
+        { term: 'postpone', box: 3, next: '2026-11-20' },
+      ]);
+    });
   });
 
   it('Swagger documenta PATCH /me, UpdateMeDto, MeDto y levelChosen del panel', async () => {
@@ -333,9 +453,26 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
         'hasRecoveryCode',
         'kind',
         'levelChosen',
+        'levelChosenAt',
+        'levelSource',
         'name',
       ].sort(),
     );
+    expect(schemas.MeDto.properties.levelSource).toMatchObject({
+      allOf: [{ $ref: '#/components/schemas/LevelSource' }],
+    });
+    expect(schemas.LevelSource).toMatchObject({
+      type: 'string',
+      enum: ['default', 'manual', 'placement'],
+    });
+    expect(schemas.MeDto.properties.levelChosenAt).toMatchObject({
+      type: 'string',
+      format: 'date-time',
+      nullable: true,
+    });
+    const dismiss = document.paths['/api/v1/me/level-up/dismiss']?.post;
+    expect(dismiss).toBeDefined();
+    expect(Object.keys(dismiss.responses).sort()).toEqual(['204', '401']);
     expect(schemas.MeDto.properties.kind).toMatchObject({
       allOf: [{ $ref: '#/components/schemas/UserKind' }],
     });
@@ -354,7 +491,7 @@ describe('Nivel del usuario: PATCH /me (e2e)', () => {
       type: 'boolean',
     });
     expect(schemas.DashboardUserDto.required?.sort()).toEqual(
-      ['cefrLevel', 'levelChosen', 'name'].sort(),
+      ['cefrLevel', 'levelChosen', 'levelSource', 'name'].sort(),
     );
     expect(schemas.DashboardUserDto.properties.levelChosen).toMatchObject({
       type: 'boolean',

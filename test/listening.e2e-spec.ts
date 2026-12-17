@@ -3,6 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
+import type { CefrLevel } from '../src/common/cefr-level.js';
 import type { AchievementDto } from '../src/achievements/dto/achievement.dto.js';
 import { CLOCK } from '../src/common/clock/clock.js';
 import { FakeClock } from '../src/common/clock/testing/fake-clock.js';
@@ -23,6 +24,7 @@ import type { ListeningItemState } from '../src/listening/listening.types.js';
 import { runSeed } from '../src/seed/run-seed.js';
 import type { Random } from '../src/study/exercise.rules.js';
 import { RANDOM } from '../src/study/random.js';
+import { setUserLevel } from './level-helpers.js';
 import { createTestApp } from './setup-e2e.js';
 
 const CONTENT = join(import.meta.dirname, 'fixtures', 'content');
@@ -202,11 +204,8 @@ describe('Escuchar (e2e)', () => {
     );
     return row;
   };
-  const setLevel = (level: string) =>
-    dataSource.query('UPDATE users SET cefr_level = $1 WHERE id = $2', [
-      level,
-      userId,
-    ]);
+  const setLevel = (level: CefrLevel) =>
+    setUserLevel(dataSource, userId, level);
   const storedItems = async (id: string): Promise<ListeningItemState[]> => {
     const [row] = await dataSource.query<{ items: ListeningItemState[] }[]>(
       'SELECT items FROM listening_sessions WHERE id = $1',
@@ -475,7 +474,7 @@ describe('Escuchar (e2e)', () => {
       ).resolves.toEqual(wordsBefore);
     });
 
-    it('409 LISTENING_NOT_ENOUGH_WORDS sin 10 palabras; las empezadas cuentan en cualquier nivel', async () => {
+    it('409 LISTENING_NOT_ENOUGH_WORDS sin 10 palabras; las empezadas pausadas no cuentan', async () => {
       const previous = await createOk();
       // A1: el seed no tiene palabras A1.
       await setLevel('A1');
@@ -493,14 +492,32 @@ describe('Escuchar (e2e)', () => {
       );
       expect(count).toBe(1);
 
-      // 9 empezadas no alcanzan; 10 sí.
-      for (let n = 1; n <= 9; n++) await startWord(wordId(n), '2026-12-20');
+      // Empezadas C1 en un A1: quedan en pausa y no cuentan (fase 7).
+      for (let n = 1; n <= 10; n++) await startWord(wordId(n), '2026-12-20');
       await create().expect(409);
-      await startWord(wordId(10), '2026-12-20');
+      // En B1, C1 sigue dos niveles por encima: en pausa.
+      await setLevel('B1');
+      await create().expect(409);
+
+      // En B2, C1 es el nivel reto: las empezadas sí salen (como en el repaso).
+      await setLevel('B2');
+      const challenge = await createOk();
+      expect((await sessionWordIds(challenge.id)).sort()).toEqual(
+        Array.from({ length: 10 }, (_, i) => wordId(i + 1)),
+      );
+
+      // De vuelta en C1, las 10 empezadas salen primero.
+      await setLevel('C1');
       const session = await createOk();
       expect((await sessionWordIds(session.id)).sort()).toEqual(
         Array.from({ length: 10 }, (_, i) => wordId(i + 1)),
       );
+    });
+
+    it('las C1 nuevas (nivel reto de un B2) no son candidatas', async () => {
+      await setLevel('B2');
+      // Sin empezadas: solo hay una B2 nueva en el seed y las C1 no cuentan.
+      await create().expect(409);
     });
 
     it('crear otra abandona la activa; lo ganado se conserva', async () => {

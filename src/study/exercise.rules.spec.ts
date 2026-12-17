@@ -4,7 +4,7 @@ import {
   expectedWrittenAnswer,
   isWriteAnswerCorrect,
   normalizeAnswer,
-  orderNewWordsByLevel,
+  orderAvailableNewWords,
   pickDistractors,
   shuffle,
   type WordLike,
@@ -263,7 +263,7 @@ describe('isWriteAnswerCorrect', () => {
   });
 });
 
-describe('orderNewWordsByLevel', () => {
+describe('orderAvailableNewWords', () => {
   const words = [
     { id: 'c2', cefrLevel: 'C2' },
     { id: 'a1', cefrLevel: 'A1' },
@@ -272,57 +272,58 @@ describe('orderNewWordsByLevel', () => {
     { id: 'a2', cefrLevel: 'A2' },
     { id: 'b1', cefrLevel: 'B1' },
   ];
-  const order = (level: Parameters<typeof orderNewWordsByLevel>[1]) =>
-    orderNewWordsByLevel(words, level).map((w) => w.id);
+  const order = (level: Parameters<typeof orderAvailableNewWords>[1]) =>
+    orderAvailableNewWords(words, level).map((w) => w.id);
 
-  it('B1: B1, A2, B2 y el resto en su orden', () => {
-    expect(order('B1')).toEqual(['b1', 'a2', 'b2', 'c2', 'a1', 'c1']);
+  it('A1 nunca recibe A2 ni superiores', () => {
+    expect(order('A1')).toEqual(['a1']);
   });
 
-  it('A1 (sin inferior): A1, A2 y el resto', () => {
-    expect(order('A1')).toEqual(['a1', 'a2', 'c2', 'b2', 'c1', 'b1']);
+  it('A2: A2 y luego A1; descarta B1+', () => {
+    expect(order('A2')).toEqual(['a2', 'a1']);
   });
 
-  it('A2: A2, A1, B1 y el resto', () => {
-    expect(order('A2')).toEqual(['a2', 'a1', 'b1', 'c2', 'b2', 'c1']);
+  it('B1: B1, A2, A1; descarta B2+', () => {
+    expect(order('B1')).toEqual(['b1', 'a2', 'a1']);
   });
 
-  it('B2: B2, B1, C1 y el resto', () => {
-    expect(order('B2')).toEqual(['b2', 'b1', 'c1', 'c2', 'a1', 'a2']);
+  it('B2: B2, B1, A2, A1; descarta C1 y C2', () => {
+    expect(order('B2')).toEqual(['b2', 'b1', 'a2', 'a1']);
   });
 
-  it('C1: C1, B2, C2 y el resto', () => {
-    expect(order('C1')).toEqual(['c1', 'b2', 'c2', 'a1', 'a2', 'b1']);
+  it('C2: todos, del más cercano al más lejano', () => {
+    expect(order('C2')).toEqual(['c2', 'c1', 'b2', 'b1', 'a2', 'a1']);
   });
 
-  it('C2 (sin superior): C2, C1 y el resto', () => {
-    expect(order('C2')).toEqual(['c2', 'c1', 'a1', 'b2', 'a2', 'b1']);
+  it('ignora un nivel desconocido', () => {
+    expect(
+      orderAvailableNewWords([{ id: 'x', cefrLevel: 'Z9' }], 'B1'),
+    ).toEqual([]);
   });
 
   it('es estable dentro de cada grupo y no muta la entrada', () => {
     const input = [
-      { id: 'x1', cefrLevel: 'A1' },
+      { id: 'a1-1', cefrLevel: 'A1' },
       { id: 'b1-1', cefrLevel: 'B1' },
-      { id: 'b2-1', cefrLevel: 'B2' },
+      { id: 'a2-1', cefrLevel: 'A2' },
       { id: 'b1-2', cefrLevel: 'B1' },
       { id: 'x2', cefrLevel: 'C2' },
-      { id: 'b2-2', cefrLevel: 'B2' },
+      { id: 'a2-2', cefrLevel: 'A2' },
       { id: 'b1-3', cefrLevel: 'B1' },
     ];
     const copy = [...input];
-    expect(orderNewWordsByLevel(input, 'B1').map((w) => w.id)).toEqual([
+    expect(orderAvailableNewWords(input, 'B1').map((w) => w.id)).toEqual([
       'b1-1',
       'b1-2',
       'b1-3',
-      'b2-1',
-      'b2-2',
-      'x1',
-      'x2',
+      'a2-1',
+      'a2-2',
+      'a1-1',
     ]);
     expect(input).toEqual(copy);
   });
 
   it('devuelve vacío con una lista vacía', () => {
-    expect(orderNewWordsByLevel([], 'B1')).toEqual([]);
+    expect(orderAvailableNewWords([], 'B1')).toEqual([]);
   });
 });

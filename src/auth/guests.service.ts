@@ -41,6 +41,7 @@ export class GuestsService {
           manager.create(User, {
             timezone: DEFAULT_USER_PROFILE.timezone,
             cefrLevel: DEFAULT_USER_PROFILE.cefrLevel,
+            levelSource: DEFAULT_USER_PROFILE.levelSource,
             newWordsPerDay: DEFAULT_USER_PROFILE.newWordsPerDay,
             name,
             kind: 'guest',

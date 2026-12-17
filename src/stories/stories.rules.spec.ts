@@ -1,4 +1,5 @@
 import { gameConfig } from '../common/game.config.js';
+import type { LevelState } from '../common/level-window.js';
 import type { Random } from '../study/exercise.rules.js';
 import {
   buildRunOptions,
@@ -70,25 +71,30 @@ describe('nextStory', () => {
     recommended: boolean,
     endingsFound: number,
     endingsTotal = 3,
-  ) => ({ slug, recommended, endingsFound, endingsTotal });
+    levelState: LevelState = 'available',
+  ) => ({ slug, recommended, endingsFound, endingsTotal, levelState });
 
   it('la primera recomendada sin ningún final', () => {
-    expect(
-      nextStory([
-        s('a', false, 0),
-        s('b', true, 1),
-        s('c', true, 0),
-        s('d', true, 0),
-      ])?.slug,
-    ).toBe('c');
+    const next = nextStory([
+      s('a', false, 0),
+      s('b', true, 1),
+      s('c', true, 0),
+      s('d', true, 0),
+    ]);
+    expect(next?.slug).toBe('c');
+    expect(next?.isChallenge).toBe(false);
   });
 
-  it('si no hay, la que tenga menos finales descubiertos (en empate, la primera)', () => {
+  it('si no hay, la available con menos finales descubiertos (en empate, la primera)', () => {
     expect(
       nextStory([s('a', true, 2), s('b', false, 1), s('c', false, 1)])?.slug,
     ).toBe('b');
     // Una no recomendada sin finales tiene menos que todas.
     expect(nextStory([s('a', true, 1), s('b', false, 0)])?.slug).toBe('b');
+    // Una challenge sin finales no gana a una available con finales.
+    expect(
+      nextStory([s('x', false, 0, 3, 'challenge'), s('a', true, 2)])?.slug,
+    ).toBe('a');
   });
 
   it('salta las que ya tienen todos sus finales', () => {
@@ -96,6 +102,23 @@ describe('nextStory', () => {
       nextStory([s('a', true, 3), s('b', false, 2, 2), s('c', false, 2, 4)])
         ?.slug,
     ).toBe('c');
+  });
+
+  it('si no quedan available, la challenge con menos finales, con isChallenge', () => {
+    const next = nextStory([
+      s('a', true, 3),
+      s('l', false, 0, 3, 'locked'),
+      s('x', false, 1, 3, 'challenge'),
+      s('y', false, 0, 3, 'challenge'),
+    ]);
+    expect(next?.slug).toBe('y');
+    expect(next?.isChallenge).toBe(true);
+  });
+
+  it('nunca una locked: null si solo quedan locked', () => {
+    expect(
+      nextStory([s('a', true, 3), s('l', false, 0, 3, 'locked')]),
+    ).toBeNull();
   });
 
   it('null si descubrió todos los finales o no hay historias', () => {

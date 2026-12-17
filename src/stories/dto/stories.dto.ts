@@ -5,6 +5,7 @@ import {
 } from '../../achievements/dto/achievement.dto.js';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { gameConfig } from '../../common/game.config.js';
+import { LEVEL_STATES, type LevelState } from '../../common/level-window.js';
 import { AnswerStatsDto } from '../../gamification/dto/stats.dto.js';
 import { ProgressUpdateDto } from '../../progress-award/dto/progress-update.dto.js';
 import {
@@ -69,10 +70,18 @@ export class StorySummaryDto {
 
   @ApiProperty({
     description:
-      'Es del nivel del usuario (`cefrLevel` de `/me`). Todas las historias se pueden leer; esto solo las destaca.',
+      'Es del nivel del usuario (`cefrLevel` de `/me`); solo la destaca. Si se puede leer lo dice `levelState`.',
     example: true,
   })
   recommended: boolean;
+
+  @ApiProperty({
+    enum: LEVEL_STATES,
+    description:
+      'Estado según el nivel del usuario: `available` (su nivel o inferior), `challenge` (un nivel por encima: reto opcional) o `locked` (dos o más por encima: se ve con candado y la lectura no se puede empezar; 403 `CONTENT_LEVEL_LOCKED`). Una partida ya activa se puede terminar aunque la historia haya quedado `locked`.',
+    example: 'available',
+  })
+  levelState: LevelState;
 
   @ApiProperty({
     type: 'integer',
@@ -428,6 +437,13 @@ export class DashboardStoryNextDto {
 
   @ApiProperty({ example: 'El portátil perdido' })
   title: string;
+
+  @ApiProperty({
+    description:
+      'Es un reto: un nivel por encima del usuario (`levelState = challenge`).',
+    example: false,
+  })
+  isChallenge: boolean;
 }
 
 /** Bloque `stories` de `GET /dashboard`. */
@@ -452,7 +468,7 @@ export class DashboardStoriesDto {
     type: DashboardStoryNextDto,
     nullable: true,
     description:
-      'La primera historia recomendada (del nivel del usuario) sin ningún final, por `order`; si no hay, la que tenga menos finales descubiertos entre las que aún tienen finales por descubrir. null si los descubrió todos o si no hay historias.',
+      'Entre las que aún tienen finales por descubrir y no están `locked`: la primera recomendada (del nivel del usuario) sin ningún final, por `order`; si no hay, la `available` con menos finales descubiertos; si no, la `challenge` con menos finales (con `isChallenge`). null si no queda ninguna.',
   })
   next: DashboardStoryNextDto | null;
 }

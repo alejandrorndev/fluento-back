@@ -46,7 +46,7 @@
       ]
     },
     "n4": {
-      "textEn": "Perfect. Breakfast is from seven to ten. Any questions?",
+      "textEn": "Perfect. Breakfast is from seven o'clock to ten o'clock. Any questions?",
       "textEs": "Perfecto. El desayuno es de siete a diez. ¿Alguna pregunta?",
       "choices": [
         { "textEn": "Yes. What's the Wi-Fi password, please?", "quality": "best", "feedbackEs": "Muy bien: una pregunta útil, clara y con please.", "next": "n5" },

@@ -1,0 +1,244 @@
+{
+  "items": [
+    {
+      "id": "s2ha-01",
+      "level": "B1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "I forgot ___ the server before I left on Friday, so it was on all weekend.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "to turn off",
+        "turning off",
+        "turn off",
+        "for turning off"
+      ],
+      "answer": "to turn off",
+      "profileRef": "EGP B1 · verb + to-infinitive: forget to do (an action that was not done)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ha-02",
+      "level": "B1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "It was ___ a long meeting that I almost fell asleep.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "such",
+        "so",
+        "very",
+        "too"
+      ],
+      "answer": "such",
+      "profileRef": "EGP B1 · such + a + adjective + noun + that (result)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ha-03",
+      "level": "B1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "Which word completes the sentence? \"Laura is studying for a ___ in systems engineering at the Universidad Nacional.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "degree",
+        "career",
+        "race",
+        "title"
+      ],
+      "answer": "degree",
+      "profileRef": "EVP B1 · degree (university qualification) vs career (false friend of 'carrera')",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ha-04",
+      "level": "B1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "What do you call the money that you receive every month for your job?",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "salary",
+        "price",
+        "bill",
+        "receipt"
+      ],
+      "answer": "salary",
+      "profileRef": "EVP B1 · salary (noun): money you receive every month for your job",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ha-05",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "What helped Daniela feel better in Bogotá?",
+      "passage": "Daniela moved from Pasto to Bogotá last year to study medicine. At first she missed her family and found the weather in the capital too cold. Things got better when she joined a running club at the university, where she made most of her friends. Now she runs three times a week and visits Pasto only during the holidays.",
+      "audioText": null,
+      "options": [
+        "Joining a running club at the university.",
+        "Visiting her family in Pasto every month.",
+        "The warmer weather in the capital.",
+        "Moving to an apartment near the university."
+      ],
+      "answer": "Joining a running club at the university.",
+      "profileRef": "CEFR B1 reading: can find and understand relevant information in everyday texts (reasons and details)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ha-06",
+      "level": "B1",
+      "skill": "listening",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "When is the team meeting now?",
+      "passage": null,
+      "audioText": "Hi Ana, the team meeting has moved from Tuesday to Thursday morning because the manager is travelling.",
+      "options": [
+        "On Thursday morning",
+        "On Tuesday morning",
+        "On Thursday afternoon",
+        "On Tuesday afternoon"
+      ],
+      "answer": "On Thursday morning",
+      "profileRef": "CEFR B1 listening: can understand straightforward factual information about everyday work topics (changes of arrangements)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ha-07",
+      "level": "B2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "If we ___ the code properly, the app wouldn't have crashed during the demo.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "had tested",
+        "tested",
+        "would have tested",
+        "have tested"
+      ],
+      "answer": "had tested",
+      "profileRef": "EGP B2 · third conditional: if + past perfect, would have + past participle",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ha-08",
+      "level": "B2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "The bug ___ before the release, or the client will reject the update.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "must be fixed",
+        "must fix",
+        "must be fixing",
+        "must have fixed"
+      ],
+      "answer": "must be fixed",
+      "profileRef": "EGP B2 · passive with modal verbs: must + be + past participle",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ha-09",
+      "level": "B2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "Which phrasal verb completes the sentence? \"Half the team was sick, so the manager ___ the workshop. It won't happen at all this year.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "called off",
+        "called up",
+        "put up",
+        "carried out"
+      ],
+      "answer": "called off",
+      "profileRef": "EVP B2 · call off (= cancel an event), phrasal verb",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ha-10",
+      "level": "B2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "Which verb completes the sentence? \"When you plan the call, please ___ into account the time difference with the client in Madrid.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "take",
+        "have",
+        "put",
+        "bring"
+      ],
+      "answer": "take",
+      "profileRef": "EVP B2 · take sth into account (fixed expression)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ha-11",
+      "level": "B2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "What is the main idea of the text?",
+      "passage": "Over the last decade, Cartagena has become one of the most popular destinations in South America, and tourism has created thousands of jobs. Yet many residents of the old city feel that their neighbourhoods are turning into something they no longer recognise. As rents rise, families who have lived there for generations are being pushed out and replaced by holiday apartments that stay empty for much of the year. Some local leaders are now calling for stricter limits on short-term rentals.",
+      "audioText": null,
+      "options": [
+        "Tourism brings money to Cartagena, but it is pushing local families out.",
+        "Tourism in Cartagena has created far fewer jobs than people expected.",
+        "Local leaders want to build more holiday apartments in the old city.",
+        "Most families in the old city are happy to rent their homes to tourists."
+      ],
+      "answer": "Tourism brings money to Cartagena, but it is pushing local families out.",
+      "profileRef": "CEFR B2 reading: can understand the main idea and the writer's balanced view in a short article on a current topic",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ha-12",
+      "level": "B2",
+      "skill": "listening",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "Why was the speaker late for the call?",
+      "passage": null,
+      "audioText": "I'd have joined the call earlier, but my internet went down, so I had to finish the presentation from a café nearby.",
+      "options": [
+        "The speaker's internet connection stopped working.",
+        "The speaker was having coffee with a client.",
+        "The speaker forgot about the presentation.",
+        "The speaker's computer broke at the café."
+      ],
+      "answer": "The speaker's internet connection stopped working.",
+      "profileRef": "CEFR B2 listening: can understand explanations and reasons in spontaneous speech with complex structures",
+      "substituteFor": null
+    }
+  ]
+}

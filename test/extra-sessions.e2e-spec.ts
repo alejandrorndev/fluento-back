@@ -138,6 +138,11 @@ describe('Sesión extra (e2e)', () => {
          longest_streak = 0, last_study_on = NULL`,
     );
     await setNewWordsPerDay(10);
+    // B2: todas las palabras de los fixtures (A2, B1, B2) están disponibles.
+    await dataSource.query(
+      `UPDATE users SET cefr_level = 'B2', level_chosen_at = now() WHERE id = $1`,
+      [userId],
+    );
     clock.set(START);
   });
 
@@ -145,14 +150,17 @@ describe('Sesión extra (e2e)', () => {
     await app.close();
   });
 
-  it('agotado el cupo diario, daily responde NOTHING_TO_STUDY y extra trae 10 nuevas cada vez', async () => {
+  it('agotado el cupo diario, daily responde NOTHING_TO_STUDY y extra trae nuevas hasta el tope diario (D4)', async () => {
     const daily = await study({ mode: 'daily' });
     expect(daily.session.exercises).toHaveLength(10);
     // Corte 5.1: el bono diario lo da la primera respuesta, no completar.
     expect(daily.summary.dailyBonus).toBe(0);
 
     const again = await start({ mode: 'daily' }).expect(409);
-    expect(again.body).toMatchObject({ code: 'NOTHING_TO_STUDY' });
+    expect(again.body).toMatchObject({
+      code: 'NOTHING_TO_STUDY',
+      details: { reason: 'up-to-date' },
+    });
     // Sin `mode` es `daily`.
     await start().expect(409);
 
@@ -160,14 +168,32 @@ describe('Sesión extra (e2e)', () => {
     expect(first.session.exercises).toHaveLength(10);
     expect(first.session.exercises.every((e) => e.isNew)).toBe(true);
 
-    const second = await study({ mode: 'extra' });
-    expect(second.session.exercises).toHaveLength(10);
-    expect(second.session.exercises.every((e) => e.isNew)).toBe(true);
+    // Tope diario: como mucho `newWordsPerDay` (10) nuevas extra por día.
+    const limit = await start({ mode: 'extra' }).expect(409);
+    expect(limit.body).toMatchObject({
+      code: 'NOTHING_TO_STUDY',
+      details: { reason: 'extra-limit' },
+    });
 
-    const seen = [daily, first, second].flatMap(({ session }) =>
-      wordIds(session),
-    );
-    expect(new Set(seen).size).toBe(30);
+    const seen = [daily, first].flatMap(({ session }) => wordIds(session));
+    expect(new Set(seen).size).toBe(20);
+
+    // Al día siguiente vuelve a haber cupo y extra.
+    clock.advanceDays(1);
+    const tomorrow = await study({ mode: 'extra' });
+    expect(tomorrow.session.exercises.filter((e) => e.isNew)).toHaveLength(10);
+  });
+
+  it('el tope de extra cuenta lo visto en el día: con 14 nuevas hoy, extra trae 6', async () => {
+    await setNewWordsPerDay(7);
+    await study();
+    await study({ mode: 'extra' });
+    // 7 del cupo + 7 extra = 14 = 2 × 7: no queda tope.
+    await start({ mode: 'extra' }).expect(409);
+
+    await setNewWordsPerDay(10);
+    const { session } = await study({ mode: 'extra' });
+    expect(session.exercises).toHaveLength(6);
   });
 
   it('la sesión extra no da el bono diario si ya hubo actividad ese día, pero suma puntos', async () => {
@@ -208,11 +234,14 @@ describe('Sesión extra (e2e)', () => {
       mode: 'extra',
       topicId: topics.meetings,
     }).expect(409);
-    expect(exhausted.body).toMatchObject({ code: 'NOTHING_TO_STUDY' });
+    expect(exhausted.body).toMatchObject({
+      code: 'NOTHING_TO_STUDY',
+      details: { reason: 'level-exhausted' },
+    });
   });
 
   it('extra trae los repasos pendientes y el total no pasa de 15', async () => {
-    await setNewWordsPerDay(0);
+    // Con cupo 10 y nada visto hoy, el tope de extra (D4) no limita aquí.
     const ids = [...topicOf.keys()].slice(0, 8);
     for (const id of ids) {
       await dataSource.query(
@@ -239,7 +268,10 @@ describe('Sesión extra (e2e)', () => {
     }
 
     const response = await start({ mode: 'extra' }).expect(409);
-    expect(response.body).toMatchObject({ code: 'NOTHING_TO_STUDY' });
+    expect(response.body).toMatchObject({
+      code: 'NOTHING_TO_STUDY',
+      details: { reason: 'level-exhausted' },
+    });
   });
 
   it('con una sesión abierta devuelve esa, sin importar el modo', async () => {
@@ -293,7 +325,7 @@ describe('Sesión extra (e2e)', () => {
 
     expect(schema.properties.mode).toMatchObject({
       type: 'string',
-      enum: ['daily', 'extra'],
+      enum: ['daily', 'extra', 'challenge'],
       default: 'daily',
     });
     expect(schema.required ?? []).not.toContain('mode');

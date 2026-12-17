@@ -1,0 +1,84 @@
+{
+  "items": [
+    {
+      "id": "sub-s2ha-06",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "What should you do if you can't go to the training on Monday?",
+      "passage": "Hi everyone, the Excel training on Friday is cancelled because the teacher is ill. It will take place next Monday at two o'clock in the afternoon in Room 3. If you can't come then, please tell Marta by Thursday.",
+      "audioText": null,
+      "options": [
+        "Tell Marta by Thursday.",
+        "Go to Room 3 on Friday.",
+        "Call the teacher on Monday.",
+        "Send Marta an email on Monday."
+      ],
+      "answer": "Tell Marta by Thursday.",
+      "profileRef": "CEFR B1 reading: can understand straightforward messages about changes of arrangements at work",
+      "substituteFor": "s2ha-06"
+    },
+    {
+      "id": "sub-s2ha-12",
+      "level": "B2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "Why was the writer's presentation late?",
+      "passage": "I was supposed to give the presentation at nine o'clock, but my laptop crashed halfway through. Luckily, a colleague lent me hers. Even so, I lost almost an hour rewriting the slides I hadn't saved, so we started very late.",
+      "audioText": null,
+      "options": [
+        "The laptop crashed and some slides were not saved.",
+        "A colleague needed the writer's laptop for an hour.",
+        "The writer forgot to prepare the slides in advance.",
+        "The colleague's laptop crashed halfway through."
+      ],
+      "answer": "The laptop crashed and some slides were not saved.",
+      "profileRef": "CEFR B2 reading: can understand explanations and reasons in a short personal account",
+      "substituteFor": "s2ha-12"
+    },
+    {
+      "id": "sub-s2hb-06",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "What can employees do on Wednesday?",
+      "passage": "Notice: The office cafeteria will be closed on Wednesday for repairs. Employees can get a free sandwich at reception between twelve o'clock and two o'clock Normal service will start again on Thursday.",
+      "audioText": null,
+      "options": [
+        "Get a free sandwich at reception.",
+        "Eat in the cafeteria after two o'clock.",
+        "Leave work early to have lunch.",
+        "Buy lunch at reception on Thursday."
+      ],
+      "answer": "Get a free sandwich at reception.",
+      "profileRef": "CEFR B1 reading: can find and understand relevant information in everyday notices",
+      "substituteFor": "s2hb-06"
+    },
+    {
+      "id": "sub-s2hb-12",
+      "level": "B2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "What does the writer regret?",
+      "passage": "Looking back, we made one big mistake: we never tested the payment system with real users before the launch. Instead, we relied on our own tests, and it was customers who discovered that the app crashed whenever they paid by card.",
+      "audioText": null,
+      "options": [
+        "Not testing the payment system with real users.",
+        "Launching the app without a payment system.",
+        "Allowing customers to pay by card.",
+        "Asking real users to test the app too early."
+      ],
+      "answer": "Not testing the payment system with real users.",
+      "profileRef": "CEFR B2 reading: can understand attitudes and regrets in a short personal account of a project",
+      "substituteFor": "s2hb-12"
+    }
+  ]
+}

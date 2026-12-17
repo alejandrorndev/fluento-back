@@ -203,9 +203,11 @@ describe('Diálogos (e2e)', () => {
     await dataSource.query(
       'TRUNCATE dialogue_runs, user_dialogues, user_words, user_achievements',
     );
-    await dataSource.query(`UPDATE users SET cefr_level = 'B1' WHERE id = $1`, [
-      userId,
-    ]);
+    // Nivel fijado (fase 7): los fixtures 02 y 03 son B1, available para un B1.
+    await dataSource.query(
+      `UPDATE users SET cefr_level = 'B1', level_chosen_at = now() WHERE id = $1`,
+      [userId],
+    );
     // Una racha de 2 que ya cuenta hoy (2026-12-10): los turnos no dan bono
     // diario ni la mueven. La prueba de la racha la pone en ayer.
     await dataSource.query(
@@ -371,6 +373,7 @@ describe('Diálogos (e2e)', () => {
       summaryEs: 'Pides un café en una cafetería.',
       character: { name: 'Emma', roleEs: 'Barista', avatar: '☕' },
       recommended: false,
+      levelState: 'available',
       bestStars: null,
       completions: 0,
       activeRunId: null,
@@ -383,6 +386,11 @@ describe('Diálogos (e2e)', () => {
       [DOCTOR, 3, 'B1', 'daily'],
     ]);
     expect(dialogues.map((d) => d.recommended)).toEqual([false, true, true]);
+    expect(dialogues.map((d) => d.levelState)).toEqual([
+      'available',
+      'available',
+      'available',
+    ]);
     for (const dialogue of dialogues) {
       expect(dialogue).not.toHaveProperty('goalEs');
       expect(JSON.stringify(dialogue)).not.toContain('nodes');
@@ -393,6 +401,17 @@ describe('Diálogos (e2e)', () => {
       true,
       false,
       false,
+    ]);
+    expect((await list()).map((d) => d.levelState)).toEqual([
+      'available',
+      'locked',
+      'locked',
+    ]);
+    await setLevel('A2');
+    expect((await list()).map((d) => d.levelState)).toEqual([
+      'available',
+      'challenge',
+      'challenge',
     ]);
     await setLevel('B2');
     expect((await list()).map((d) => d.recommended)).toEqual([
@@ -415,6 +434,7 @@ describe('Diálogos (e2e)', () => {
       summaryEs: 'Cuentas en qué trabajaste ayer.',
       character: { name: 'Tom', roleEs: 'Líder técnico', avatar: '🧑‍💻' },
       recommended: true,
+      levelState: 'available',
       bestStars: null,
       completions: 0,
       activeRunId: null,
@@ -1025,6 +1045,7 @@ describe('Diálogos (e2e)', () => {
         slug: STANDUP,
         title: 'La reunión diaria (prueba)',
         cefrLevel: 'B1',
+        isChallenge: false,
       },
       completed: 0,
       total: 3,
@@ -1042,6 +1063,7 @@ describe('Diálogos (e2e)', () => {
         slug: DOCTOR,
         title: 'Cita con el médico (prueba)',
         cefrLevel: 'B1',
+        isChallenge: false,
       },
       completed: 1,
       total: 3,
@@ -1049,7 +1071,12 @@ describe('Diálogos (e2e)', () => {
     // Sin recomendados pendientes, el primero sin completar.
     await finish(DOCTOR, [B, B, B, B, B, B, B, B]);
     await expect(dashboard()).resolves.toEqual({
-      next: { slug: COFFEE, title: 'Pide un café (prueba)', cefrLevel: 'A1' },
+      next: {
+        slug: COFFEE,
+        title: 'Pide un café (prueba)',
+        cefrLevel: 'A1',
+        isChallenge: false,
+      },
       completed: 2,
       total: 3,
     });
@@ -1069,6 +1096,94 @@ describe('Diálogos (e2e)', () => {
     await setLevel('B2');
     await expect(dashboard()).resolves.toMatchObject({
       next: { slug: COFFEE },
+    });
+  });
+
+  describe('nivel del usuario (fase 7)', () => {
+    it('un A1 no puede empezar un diálogo B1 (locked): 403 CONTENT_LEVEL_LOCKED', async () => {
+      await setLevel('A1');
+      const response = await start(STANDUP).expect(403);
+      expect(response.body).toMatchObject({
+        statusCode: 403,
+        code: 'CONTENT_LEVEL_LOCKED',
+        details: { requiredLevel: 'A2' },
+      });
+      // No crea ninguna partida.
+      const [{ count }] = await dataSource.query<{ count: string }[]>(
+        'SELECT count(*) FROM dialogue_runs WHERE user_id = $1',
+        [userId],
+      );
+      expect(count).toBe('0');
+      // Uno de su nivel sí.
+      await startOk(COFFEE);
+    });
+
+    it('el detalle de uno locked responde 200 con levelState (el cliente muestra el candado)', async () => {
+      await setLevel('A1');
+      const detail = (
+        await http().get(`/api/v1/dialogues/${STANDUP}`).expect(200)
+      ).body as DialogueDetailDto;
+      expect(detail).toMatchObject({
+        slug: STANDUP,
+        cefrLevel: 'B1',
+        recommended: false,
+        levelState: 'locked',
+      });
+    });
+
+    it('un A2 ve los B1 como reto: se pueden empezar y el panel los sugiere con isChallenge', async () => {
+      await setLevel('A2');
+      expect(
+        (
+          (await http().get(`/api/v1/dialogues/${STANDUP}`).expect(200))
+            .body as DialogueDetailDto
+        ).levelState,
+      ).toBe('challenge');
+      // Sin recomendados (no hay A2), primero el available.
+      await expect(dashboard()).resolves.toMatchObject({
+        next: { slug: COFFEE, isChallenge: false },
+      });
+      await finish(COFFEE, [B, B, B, B]);
+      await expect(dashboard()).resolves.toMatchObject({
+        next: { slug: STANDUP, cefrLevel: 'B1', isChallenge: true },
+      });
+      await finish(STANDUP, [B, B, B, B]);
+    });
+
+    it('un A1 con todo lo suyo completado no recibe sugerencias locked', async () => {
+      await setLevel('A1');
+      await finish(COFFEE, [B, B, B, B]);
+      await expect(dashboard()).resolves.toMatchObject({
+        next: null,
+        completed: 1,
+        total: 3,
+      });
+    });
+
+    it('una partida activa de un diálogo que quedó locked al bajar de nivel se termina', async () => {
+      const { run } = await play(STANDUP, [B, B]);
+      await setLevel('A1');
+
+      // Se puede retomar y terminar; la lista la sigue ofreciendo para continuar.
+      const listed = (await list()).find((d) => d.slug === STANDUP)!;
+      expect(listed).toMatchObject({
+        levelState: 'locked',
+        activeRunId: run.id,
+      });
+      const resumed = (await getRun(run.id).expect(200)).body as DialogueRunDto;
+      let node = resumed.node;
+      let last: DialogueTurnResultDto | undefined;
+      for (let turn = 0; turn < 2; turn += 1) {
+        last = (await choose(run.id, choiceId(STANDUP, node, B)).expect(200))
+          .body as DialogueTurnResultDto;
+        node = last.node;
+      }
+      expect(last).toMatchObject({
+        finished: true,
+        summary: { firstCompletion: true, stars: 3 },
+      });
+      // Empezar otra vez sí está bloqueado.
+      await start(STANDUP).expect(403);
     });
   });
 
@@ -1104,6 +1219,7 @@ describe('Diálogos (e2e)', () => {
     expect(responses('/api/v1/dialogues/{slug}/runs', 'post')).toEqual([
       '201',
       '400',
+      '403',
       '404',
     ]);
     expect(responses('/api/v1/dialogue-runs/{id}/choices', 'post')).toEqual([
@@ -1127,6 +1243,7 @@ describe('Diálogos (e2e)', () => {
         'cefrLevel',
         'character',
         'completions',
+        'levelState',
         'order',
         'recommended',
         'slug',
@@ -1137,6 +1254,9 @@ describe('Diálogos (e2e)', () => {
     expect(schemas.DialogueSummaryDto.properties.bestStars).toMatchObject({
       type: 'integer',
       nullable: true,
+    });
+    expect(schemas.DialogueSummaryDto.properties.levelState).toMatchObject({
+      enum: ['available', 'challenge', 'locked'],
     });
     expect(schemas.DialogueSummaryDto.properties.category).toMatchObject({
       enum: ['work', 'daily'],
@@ -1206,7 +1326,7 @@ describe('Diálogos (e2e)', () => {
       nullable: true,
     });
     expect(schemas.DashboardDialogueNextDto.required?.sort()).toEqual(
-      ['cefrLevel', 'slug', 'title'].sort(),
+      ['cefrLevel', 'isChallenge', 'slug', 'title'].sort(),
     );
   });
 });

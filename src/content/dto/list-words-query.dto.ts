@@ -10,6 +10,17 @@ export const WORD_BOX_FILTERS = ['1', '2', '3', '4', '5', 'new'] as const;
 export type WordBoxFilter = (typeof WORD_BOX_FILTERS)[number];
 export const MAX_PAGE_SIZE = 100;
 
+/**
+ * Alcance del listado según el nivel del usuario (fase 7):
+ *
+ * - `mine`: las que puede estudiar (seed de su nivel o inferior y sus propias);
+ * - `paused`: las que empezó y están dos o más niveles por encima (no las
+ *   repasa; las empezadas del nivel reto sí entran en el repaso);
+ * - `all`: todas las que ve, de cualquier nivel (por defecto).
+ */
+export const WORD_SCOPES = ['mine', 'all', 'paused'] as const;
+export type WordScope = (typeof WORD_SCOPES)[number];
+
 /** Filtros y paginación de `GET /words`. */
 export class ListWordsQueryDto {
   @ApiPropertyOptional({
@@ -36,6 +47,16 @@ export class ListWordsQueryDto {
   @IsOptional()
   @IsIn(WORD_BOX_FILTERS)
   box?: WordBoxFilter;
+
+  @ApiPropertyOptional({
+    enum: WORD_SCOPES,
+    default: 'all',
+    description:
+      'Alcance según el nivel del usuario: `mine` (las de su nivel o inferior y sus propias), `paused` (las que empezó y quedaron dos o más niveles por encima del suyo; las del nivel reto siguen en el repaso; coincide con `today.pausedWords` del panel) o `all` (todas). Se combina con los demás filtros.',
+  })
+  @IsOptional()
+  @IsIn(WORD_SCOPES)
+  scope?: WordScope;
 
   @ApiPropertyOptional({
     minimum: 1,

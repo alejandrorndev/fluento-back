@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { DataSource, type EntityManager } from 'typeorm';
+import { DataSource, type EntityManager, In } from 'typeorm';
+import type { CefrLevel } from '../common/cefr-level.js';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
 import { localDateIn } from '../common/clock/local-date.js';
 import { gameConfig } from '../common/game.config.js';
+import { availableLevels } from '../common/level-window.js';
 import { scorePronunciation } from '../common/speech/score.js';
 import { stripMarkers } from '../content/example-text.js';
 import { Word } from '../content/word.entity.js';
@@ -237,7 +239,7 @@ export class PronunciationService {
       { userId: user.id, status: 'active' },
       { status: 'abandoned', finishedAt: now },
     );
-    const { words, phrases } = await this.candidates(manager);
+    const { words, phrases } = await this.candidates(manager, user.cefrLevel);
     const items = pickItems({
       words,
       phrases,
@@ -267,12 +269,17 @@ export class PronunciationService {
   /**
    * Lo que se puede practicar, en un orden estable (para que el azar
    * inyectado sea reproducible): palabras del seed (término y su ejemplo) y
-   * líneas `best` de los diálogos.
+   * líneas `best` de los diálogos. Solo de los niveles disponibles para el
+   * usuario (el suyo y los inferiores, fase 7): nunca de los superiores.
    */
-  private async candidates(manager: EntityManager): Promise<{
+  private async candidates(
+    manager: EntityManager,
+    level: CefrLevel,
+  ): Promise<{
     words: PronunciationCandidate[];
     phrases: PronunciationCandidate[];
   }> {
+    const levels = In(availableLevels(level));
     const [words, dialogues] = await Promise.all([
       manager.find(Word, {
         select: {
@@ -283,11 +290,12 @@ export class PronunciationService {
           exampleEs: true,
           cefrLevel: true,
         },
-        where: { source: 'seed' },
+        where: { source: 'seed', cefrLevel: levels },
         order: { id: 'ASC' },
       }),
       manager.find(Dialogue, {
         select: { id: true, cefrLevel: true, nodes: true },
+        where: { cefrLevel: levels },
         order: { order: 'ASC' },
       }),
     ]);

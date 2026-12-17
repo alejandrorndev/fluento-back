@@ -25,6 +25,7 @@ import type { StudySessionDto } from '../src/study/dto/study-session.dto.js';
 import type { Random } from '../src/study/exercise.rules.js';
 import { RANDOM } from '../src/study/random.js';
 import type { SurvivalRunDto } from '../src/survival/dto/survival.dto.js';
+import { setUserLevel } from './level-helpers.js';
 import { createTestApp, sessionCookie } from './setup-e2e.js';
 
 const CONTENT = join(import.meta.dirname, 'fixtures', 'content');
@@ -334,6 +335,10 @@ describe('Aislamiento entre usuarios (e2e)', () => {
 
     a = await createGuest('Ana');
     b = await createGuest('Beto');
+    // Los invitados empiezan en A1 y los fixtures de palabras no tienen A1:
+    // B2 deja disponible todo el contenido de los fixtures.
+    await setUserLevel(dataSource, a.id, 'B2');
+    await setUserLevel(dataSource, b.id, 'B2');
     originalBCode = b.recoveryCode;
     bBefore = await snapshot(b);
     state = await aCreatesState();

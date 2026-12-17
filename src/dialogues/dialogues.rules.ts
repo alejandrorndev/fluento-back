@@ -1,4 +1,5 @@
 import { gameConfig } from '../common/game.config.js';
+import type { LevelState } from '../common/level-window.js';
 import { type Random, shuffle } from '../study/exercise.rules.js';
 import type { DialogueChoiceQuality } from './dialogues.enums.js';
 import type { DialogueRunOption, DialogueRunTurn } from './dialogues.types.js';
@@ -82,18 +83,31 @@ export function qualityCounts(turns: readonly DialogueRunTurn[]): {
 export interface DialogueProgressView {
   recommended: boolean;
   completed: boolean;
+  /** Estado del diálogo según el nivel del usuario (fase 7). */
+  levelState: LevelState;
 }
 
+/** El diálogo sugerido, con si es un reto (un nivel por encima). */
+export type NextDialogue<T> = T & { isChallenge: boolean };
+
 /**
- * El diálogo que sigue para el panel: el primer recomendado sin completar y,
- * si no hay, el primero sin completar. `null` si los completó todos.
+ * El diálogo que sigue para el panel (fase 7): el primer recomendado sin
+ * completar; si no hay, el primero `available` sin completar; si no, el
+ * primer `challenge` sin completar. Nunca uno `locked`. `null` si no queda
+ * ninguno.
  */
 export function nextDialogue<T extends DialogueProgressView>(
   dialogues: readonly T[],
-): T | null {
-  return (
-    dialogues.find((d) => d.recommended && !d.completed) ??
-    dialogues.find((d) => !d.completed) ??
-    null
+): NextDialogue<T> | null {
+  const pending = dialogues.filter(
+    (d) => !d.completed && d.levelState !== 'locked',
   );
+  const next =
+    pending.find((d) => d.recommended) ??
+    pending.find((d) => d.levelState === 'available') ??
+    pending.find((d) => d.levelState === 'challenge') ??
+    null;
+  return next
+    ? { ...next, isChallenge: next.levelState === 'challenge' }
+    : null;
 }

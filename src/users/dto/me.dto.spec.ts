@@ -53,6 +53,7 @@ describe('toMeDto', () => {
     id: 'u-1',
     name: 'Estudiante',
     cefrLevel: 'B1',
+    levelSource: 'default',
     kind: 'guest',
     email: null,
     recoveryCodeHash: null,
@@ -64,6 +65,8 @@ describe('toMeDto', () => {
       name: 'Estudiante',
       cefrLevel: 'B1',
       levelChosen: false,
+      levelSource: 'default',
+      levelChosenAt: null,
       kind: 'guest',
       email: null,
       hasRecoveryCode: false,
@@ -97,9 +100,23 @@ describe('toMeDto', () => {
     });
   });
 
-  it('levelChosen es true si ya lo eligió', () => {
-    expect(toMeDto({ ...base, levelChosenAt: new Date() })).toMatchObject({
+  it('levelChosen es true si ya lo eligió, con levelChosenAt en ISO y su origen', () => {
+    expect(
+      toMeDto({
+        ...base,
+        levelSource: 'placement',
+        levelChosenAt: new Date('2026-12-10T15:00:00Z'),
+      }),
+    ).toMatchObject({
       levelChosen: true,
+      levelSource: 'placement',
+      levelChosenAt: '2026-12-10T15:00:00.000Z',
     });
+  });
+
+  it('levelSource es null si la fila no lo tiene', () => {
+    expect(
+      toMeDto({ ...base, levelSource: null, levelChosenAt: null }),
+    ).toMatchObject({ levelSource: null });
   });
 });

@@ -25,6 +25,7 @@ import type {
 import type { Random } from '../src/study/exercise.rules.js';
 import { RANDOM } from '../src/study/random.js';
 import type { PlanItem } from '../src/study/session-plan.js';
+import { setUserLevel } from './level-helpers.js';
 import { createTestApp } from './setup-e2e.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'content');
@@ -189,6 +190,8 @@ describe('Juego: puntos, nivel y racha (e2e)', () => {
     await dataSource.query(`DELETE FROM users WHERE id <> $1`, [userId]);
     await setStats({});
     await setNewWordsPerDay(10);
+    // B2: todas las palabras de los fixtures (A2, B1, B2) estÃ¡n disponibles.
+    await setUserLevel(dataSource, userId, 'B2');
     clock.set(START);
   });
 

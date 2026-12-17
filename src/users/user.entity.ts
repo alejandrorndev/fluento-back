@@ -8,6 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { CEFR_LEVELS, type CefrLevel } from '../common/cefr-level.js';
+import { LEVEL_SOURCES, type LevelSource } from './level-source.js';
 import { USER_KINDS, type UserKind } from './user-kind.js';
 
 /**
@@ -41,9 +42,31 @@ export class User {
   @Column({ type: 'text' })
   timezone: string;
 
-  /** Nivel declarado por el usuario. */
-  @Column({ type: 'enum', enum: CEFR_LEVELS, enumName: 'cefr_level' })
+  /** Nivel de inglés del usuario. Los usuarios nuevos empiezan en A1. */
+  @Column({
+    type: 'enum',
+    enum: CEFR_LEVELS,
+    enumName: 'cefr_level',
+    default: 'A1',
+  })
   cefrLevel: CefrLevel;
+
+  /**
+   * De dónde salió el nivel (`default`, `manual` o `placement`). Nulo solo
+   * en filas anteriores a la migración `UserLevelDefaults` que no pasaron por
+   * ella (no debería haber).
+   */
+  @Column({
+    type: 'enum',
+    enum: LEVEL_SOURCES,
+    enumName: 'level_source',
+    nullable: true,
+  })
+  levelSource: LevelSource | null;
+
+  /** Último "Ahora no" a la sugerencia de subir de nivel (`POST /me/level-up/dismiss`). */
+  @Column({ type: 'timestamptz', nullable: true })
+  levelUpDismissedAt: Date | null;
 
   @Column({ type: 'integer' })
   newWordsPerDay: number;

@@ -1,0 +1,84 @@
+{
+  "items": [
+    {
+      "id": "sub-s1a-03",
+      "level": "A1",
+      "skill": "reading",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "What is Sara's job?",
+      "passage": "Hello, I am Sara. I live in Pereira with my two cats. I am a nurse at a big hospital.",
+      "audioText": null,
+      "options": [
+        "She is a nurse.",
+        "She is a teacher.",
+        "She is a cook.",
+        "She is a student."
+      ],
+      "answer": "She is a nurse.",
+      "profileRef": "CEFR A1 reading: can understand very short, simple texts giving basic personal information (name, job)",
+      "substituteFor": "s1a-03"
+    },
+    {
+      "id": "sub-s1a-09",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 1,
+      "block": null,
+      "form": "A",
+      "prompt": "How is Julián travelling to the meeting?",
+      "passage": "Hi Marta, sorry, I'll be a bit late for the meeting. I was going to take the metro, but there's a problem on the line, so I'm getting a taxi instead. I should arrive around ten. See you soon, Julián.",
+      "audioText": null,
+      "options": [
+        "By taxi",
+        "By metro",
+        "By bus",
+        "By bike"
+      ],
+      "answer": "By taxi",
+      "profileRef": "CEFR B1 reading: can understand the main point of short personal messages about plans and changes",
+      "substituteFor": "s1a-09"
+    },
+    {
+      "id": "sub-s1b-06",
+      "level": "A2",
+      "skill": "reading",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "What time does the library open on Saturdays?",
+      "passage": "The library in our neighborhood is open from Monday to Friday, from nine o'clock in the morning to six o'clock in the evening. On Saturdays it opens at eleven o'clock and closes at two o'clock. It is closed on Sundays.",
+      "audioText": null,
+      "options": [
+        "At eleven o'clock",
+        "At nine o'clock",
+        "At two o'clock",
+        "At six o'clock"
+      ],
+      "answer": "At eleven o'clock",
+      "profileRef": "CEFR A2 reading: can find specific, predictable information such as opening times in simple notices",
+      "substituteFor": "s1b-06"
+    },
+    {
+      "id": "sub-s1b-12",
+      "level": "B2",
+      "skill": "reading",
+      "stage": 1,
+      "block": null,
+      "form": "B",
+      "prompt": "What happened at the workshop?",
+      "passage": "The workshop was planned as a quick thirty-minute session to present the new app design. Instead, the team ended up discussing the colours and the menu until almost seven in the evening, and several people got home very late. Next time, the organiser says, she will send the design in advance so that people can share their opinions by email.",
+      "audioText": null,
+      "options": [
+        "It went on much longer than planned.",
+        "It was moved to another day.",
+        "It ended before thirty minutes.",
+        "Nobody gave an opinion on the design."
+      ],
+      "answer": "It went on much longer than planned.",
+      "profileRef": "CEFR B2 reading: can understand reports of events and contrasts between what was planned and what happened",
+      "substituteFor": "s1b-12"
+    }
+  ]
+}

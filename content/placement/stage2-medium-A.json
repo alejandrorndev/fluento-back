@@ -1,0 +1,244 @@
+{
+  "items": [
+    {
+      "id": "s2ma-01",
+      "level": "A2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "In Colombia, you ___ wear a helmet when you ride a motorbike.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "have to",
+        "must to",
+        "has to",
+        "need"
+      ],
+      "answer": "have to",
+      "profileRef": "EGP A2 · have to: obligation (affirmative)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ma-02",
+      "level": "A2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "This is the ___ restaurant in Popayán. The food is amazing!",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "best",
+        "better",
+        "most good",
+        "goodest"
+      ],
+      "answer": "best",
+      "profileRef": "EGP A2 · superlative adjectives: irregular form best",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ma-03",
+      "level": "A2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "What does \"hurry\" mean in this sentence? \"Hurry! The bus leaves in two minutes.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "move quickly",
+        "wait here",
+        "be careful",
+        "stay calm"
+      ],
+      "answer": "move quickly",
+      "profileRef": "EVP A2 · hurry (verb): to move or do things quickly",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ma-04",
+      "level": "A2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "We finished dinner and I asked the waiter: \"Excuse me, can we have the ___, please?\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "bill",
+        "account",
+        "count",
+        "ticket"
+      ],
+      "answer": "bill",
+      "profileRef": "EVP A2 · bill (noun): the paper that shows how much to pay in a restaurant (Spanish 'cuenta' ≠ account)",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ma-05",
+      "level": "A2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "What did the family do on Saturday?",
+      "passage": "Last weekend, Jorge and his family went to Villa de Leyva. They stayed in a small hotel near the main square. On Saturday it rained all day, so they visited two museums. On Sunday the weather was sunny, and they rode bikes in the countryside.",
+      "audioText": null,
+      "options": [
+        "They visited two museums.",
+        "They rode bikes in the countryside.",
+        "They walked around the main square.",
+        "They stayed in the hotel all day."
+      ],
+      "answer": "They visited two museums.",
+      "profileRef": "CEFR A2 reading: can find specific, predictable information in simple everyday texts",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ma-06",
+      "level": "A2",
+      "skill": "listening",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "What time should people arrive?",
+      "passage": null,
+      "audioText": "The meeting is at three o'clock, but please arrive ten minutes early.",
+      "options": [
+        "At ten to three",
+        "At three o'clock",
+        "At ten past three",
+        "At half past three"
+      ],
+      "answer": "At ten to three",
+      "profileRef": "CEFR A2 listening: can understand times and simple instructions in short, clear announcements",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ma-07",
+      "level": "B1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "It's very cold outside. You'd better ___ a jacket.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "take",
+        "to take",
+        "taking",
+        "took"
+      ],
+      "answer": "take",
+      "profileRef": "EGP B1 · had better ('d better) + bare infinitive: strong advice",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ma-08",
+      "level": "B1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "I ___ on this project for three months, and now it's almost finished.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "have been working",
+        "am working",
+        "was working",
+        "had been working"
+      ],
+      "answer": "have been working",
+      "profileRef": "EGP B1 · present perfect continuous with for to talk about duration up to now",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ma-09",
+      "level": "B1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "What does \"actually\" mean in this sentence? \"I thought the test was easy, but actually it was very difficult.\"",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "in fact",
+        "at the moment",
+        "finally",
+        "fortunately"
+      ],
+      "answer": "in fact",
+      "profileRef": "EVP B1 · actually (adverb): used to say what is true, often when it is different from what was expected",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ma-10",
+      "level": "B1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "Sorry, I didn't ___ attention to the instructions, so I made a mistake.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "pay",
+        "put",
+        "make",
+        "give"
+      ],
+      "answer": "pay",
+      "profileRef": "EVP B1 · pay attention (to sth): collocation",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ma-11",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "Why did Esteban start helping at the centre?",
+      "passage": "Every Saturday morning, Esteban helps at a centre for street dogs in Chía. He started two years ago because he wanted to do something useful in his free time. At first he only cleaned the floors, but now he also takes the dogs for walks and helps families choose a pet. He says his favourite moment is when an old dog finally finds a home.",
+      "audioText": null,
+      "options": [
+        "He wanted to do something useful in his free time.",
+        "He wanted to find a dog to adopt for his family.",
+        "He needed to earn some extra money for his studies.",
+        "His university asked him to work there on weekends."
+      ],
+      "answer": "He wanted to do something useful in his free time.",
+      "profileRef": "CEFR B1 reading: can understand the description of events, feelings and reasons in everyday texts",
+      "substituteFor": null
+    },
+    {
+      "id": "s2ma-12",
+      "level": "B1",
+      "skill": "listening",
+      "stage": 2,
+      "block": "medium",
+      "form": "A",
+      "prompt": "What does the speaker say about the restaurant?",
+      "passage": null,
+      "audioText": "I'd recommend the new Peruvian restaurant downtown; the food is great, although the service is quite slow.",
+      "options": [
+        "The food is great, but the service is slow.",
+        "The service is fast, but the food is bad.",
+        "The food and the service are both great.",
+        "The food is great, and the service is fast."
+      ],
+      "answer": "The food is great, but the service is slow.",
+      "profileRef": "CEFR B1 listening: can understand the main points and opinions in short, clear everyday speech",
+      "substituteFor": null
+    }
+  ]
+}

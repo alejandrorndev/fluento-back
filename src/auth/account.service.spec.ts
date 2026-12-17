@@ -167,6 +167,8 @@ describe('AccountService.register', () => {
         name: 'Ana',
         cefrLevel: 'B1',
         levelChosen: false,
+        levelSource: null,
+        levelChosenAt: null,
         kind: 'registered',
         email: 'ana@example.com',
         hasRecoveryCode: false,

@@ -14,6 +14,13 @@ import { GrammarLesson } from '../grammar/grammar-lesson.entity.js';
 import type { SeedGrammarLesson } from '../grammar/grammar.types.js';
 import { upsertGrammar } from '../grammar/seed/grammar-seeder.js';
 import { validateGrammarContent } from '../grammar/seed/grammar-validation.js';
+import { PlacementItem } from '../placement/placement-item.entity.js';
+import type { SeedPlacementItem } from '../placement/placement.types.js';
+import { upsertPlacement } from '../placement/seed/placement-seeder.js';
+import {
+  DEFAULT_PLACEMENT_DIR,
+  validatePlacementContent,
+} from '../placement/seed/placement-validation.js';
 import type { SeedStory } from '../stories/stories.types.js';
 import { upsertStories } from '../stories/seed/story-seeder.js';
 import { validateStoryContent } from '../stories/seed/story-validation.js';
@@ -38,6 +45,11 @@ export interface SeedOptions {
    * historias.
    */
   storiesDir?: string;
+  /**
+   * Carpeta con el banco de ítems del examen de nivel. Por defecto
+   * `DEFAULT_PLACEMENT_DIR` (`content/placement`): el banco siempre se carga.
+   */
+  placementDir?: string;
   /**
    * Id del usuario fijo (`DEFAULT_USER_ID`). Opcional desde la fase 5: sin
    * él no se crea ningún usuario (los usuarios entran como invitados).
@@ -68,6 +80,10 @@ export interface SeedSummary {
   storiesInFiles: number;
   /** Historias en la base después del seed. */
   storiesInDatabase: number;
+  /** Ítems del examen de nivel en los archivos (con los sustitutos). */
+  placementItemsInFiles: number;
+  /** Ítems activos del examen de nivel en la base después del seed. */
+  placementItemsInDatabase: number;
   userCreated: boolean;
   /** Se creó la fila de `user_stats` del usuario fijo. */
   statsCreated: boolean;
@@ -75,7 +91,8 @@ export interface SeedSummary {
 
 /**
  * Carga el contenido de `contentDir` (y la gramática de `grammarDir`, los
- * diálogos de `dialoguesDir` y las historias de `storiesDir`, si se dan) y lo escribe en la base. Valida todos
+ * diálogos de `dialoguesDir` y las historias de `storiesDir`, si se dan, y siempre
+ * el banco del examen de nivel de `placementDir`) y lo escribe en la base. Valida todos
  * los archivos antes de escribir; la escritura va en una sola transacción.
  * Es idempotente.
  */
@@ -86,6 +103,7 @@ export async function runSeed(
     grammarDir,
     dialoguesDir,
     storiesDir,
+    placementDir = DEFAULT_PLACEMENT_DIR,
     defaultUserId,
   }: SeedOptions,
 ): Promise<SeedSummary> {
@@ -100,6 +118,9 @@ export async function runSeed(
   const stories: SeedStory[] = storiesDir
     ? validateStoryContent(await loadContentFiles(storiesDir))
     : [];
+  const placementItems: SeedPlacementItem[] = validatePlacementContent(
+    await loadContentFiles(placementDir),
+  );
 
   return dataSource.transaction(async (manager) => {
     const userCreated = defaultUserId
@@ -112,6 +133,7 @@ export async function runSeed(
     await upsertGrammar(manager, lessons);
     await upsertDialogues(manager, dialogues);
     await upsertStories(manager, stories);
+    await upsertPlacement(manager, placementItems);
     return {
       files: files.length,
       topicsInFiles: topics.length,
@@ -126,6 +148,10 @@ export async function runSeed(
       dialoguesInDatabase: await manager.count(Dialogue),
       storiesInFiles: stories.length,
       storiesInDatabase: await manager.count(Story),
+      placementItemsInFiles: placementItems.length,
+      placementItemsInDatabase: await manager.countBy(PlacementItem, {
+        active: true,
+      }),
       userCreated,
       statsCreated,
     };

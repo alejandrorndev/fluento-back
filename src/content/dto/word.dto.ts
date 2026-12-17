@@ -4,6 +4,7 @@ import {
   NEW_ACHIEVEMENTS_PROPERTY,
 } from '../../achievements/dto/achievement.dto.js';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
+import { LEVEL_STATES, type LevelState } from '../../common/level-window.js';
 import { PARTS_OF_SPEECH, type PartOfSpeech } from '../content.enums.js';
 
 /** El tema de una palabra, resumido. */
@@ -87,6 +88,14 @@ export class WordDto {
 
   @ApiProperty({ enum: CEFR_LEVELS, example: 'B1' })
   cefrLevel: CefrLevel;
+
+  @ApiProperty({
+    enum: LEVEL_STATES,
+    description:
+      'Estado según el nivel del usuario: `available` (su nivel o inferior, o palabra propia), `challenge` (un nivel por encima) o `locked` (dos o más por encima).',
+    example: 'available',
+  })
+  levelState: LevelState;
 
   @ApiProperty({ type: WordTopicDto })
   topic: WordTopicDto;
