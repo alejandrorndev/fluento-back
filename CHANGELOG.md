@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/alejandrorndev/fluento-back/compare/v1.2.0...v1.3.0) (2026-12-17)
+
+
+### Funcionalidades
+
+* nivel de inglés y examen de nivel (fase 7) ([82609f7](https://github.com/alejandrorndev/fluento-back/commit/82609f734d02d156903a6c22de21bcf8f770b4ff))
+
 ## [1.2.0](https://github.com/alejandrorndev/fluento-back/compare/v1.1.0...v1.2.0) (2026-12-16)
 
 
