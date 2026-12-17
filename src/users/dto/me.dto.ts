@@ -7,6 +7,7 @@ import {
   SELECTABLE_CEFR_LEVELS,
   type SelectableCefrLevel,
 } from '../../common/cefr-level.js';
+import { LEVEL_SOURCES, type LevelSource } from '../level-source.js';
 import { USER_KINDS, type UserKind } from '../user-kind.js';
 import type { User } from '../user.entity.js';
 
@@ -64,6 +65,26 @@ export class MeDto {
   levelChosen: boolean;
 
   @ApiProperty({
+    enum: LEVEL_SOURCES,
+    enumName: 'LevelSource',
+    nullable: true,
+    description:
+      'De dónde salió el nivel: `default` (lo puso la app), `manual` (lo eligió el usuario) o `placement` (examen de nivel).',
+    example: 'default',
+  })
+  levelSource: LevelSource | null;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description:
+      'Cuándo eligió el usuario su nivel por última vez (ISO 8601); null si nunca lo eligió.',
+    example: null,
+  })
+  levelChosenAt: string | null;
+
+  @ApiProperty({
     enum: USER_KINDS,
     enumName: 'UserKind',
     description: 'Invitado (sin cuenta) o registrado.',
@@ -107,6 +128,8 @@ export function toMeSummary(user: User): MeSummary {
 export function toMeDto(user: User): MeDto {
   return {
     ...toMeSummary(user),
+    levelSource: user.levelSource ?? null,
+    levelChosenAt: user.levelChosenAt?.toISOString() ?? null,
     kind: user.kind,
     email: user.email,
     hasRecoveryCode: user.recoveryCodeHash !== null,

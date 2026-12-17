@@ -21,6 +21,7 @@ import { RANDOM } from '../src/study/random.js';
 import type { PlanItem } from '../src/study/session-plan.js';
 import { CurrentUserProvider } from '../src/users/current-user.provider.js';
 import { User } from '../src/users/user.entity.js';
+import { setUserLevel } from './level-helpers.js';
 import { createTestApp } from './setup-e2e.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'content');
@@ -133,6 +134,7 @@ describe('Palabras propias (e2e)', () => {
         exampleEs: 'Pon la tetera, por favor.',
         partOfSpeech: 'noun',
         cefrLevel: 'B1',
+        levelState: 'available',
         topic: {
           id: expect.any(String) as unknown,
           slug: 'my-words',
@@ -480,6 +482,8 @@ describe('Palabras propias (e2e)', () => {
 
   describe('aislamiento entre usuarios', () => {
     it('nadie ve, estudia ni toca las palabras propias de otro usuario', async () => {
+      // B2: las 7 palabras de los fixtures (A2, B1, B2) estÃ¡n disponibles.
+      await setUserLevel(dataSource, userId, 'B2');
       const mine = await created({
         term: 'kettle',
         meaningEs: 'tetera',

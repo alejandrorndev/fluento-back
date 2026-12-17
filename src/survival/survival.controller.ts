@@ -14,7 +14,7 @@ export class SurvivalController {
   @Get()
   @ApiOperation({
     summary: 'Estado de Supervivencia: desbloqueo, récord y partida abierta',
-    description: `El modo se desbloquea con ${gameConfig.survival.unlockStartedWords} palabras empezadas.`,
+    description: `El modo se desbloquea con ${gameConfig.survival.unlockStartedWords} palabras empezadas disponibles para el nivel del usuario; las pausadas (por encima de su nivel) no cuentan ni salen en la partida.`,
   })
   @ApiOkResponse({ type: SurvivalStatusDto })
   status(@CurrentUser() user: User): Promise<SurvivalStatusDto> {

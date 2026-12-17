@@ -8,7 +8,8 @@ export const DEFAULT_USER_MISSING_MESSAGE =
 export const DEFAULT_USER_PROFILE = {
   name: 'Estudiante',
   timezone: 'America/Bogota',
-  cefrLevel: 'B1',
+  cefrLevel: 'A1',
+  levelSource: 'default',
   newWordsPerDay: 10,
 } as const satisfies Partial<User>;
 

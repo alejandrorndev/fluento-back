@@ -1,3 +1,4 @@
+import type { CefrLevel } from '../common/cefr-level.js';
 import type { Random } from '../study/exercise.rules.js';
 import {
   answerPoints,
@@ -475,30 +476,127 @@ describe('isPassed y grammarPoints', () => {
 });
 
 describe('lessonStatuses', () => {
-  const lessons = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  // Como el contenido real: dos lecciones por nivel (A1, A2, B1), sin B2.
+  const lessons = [
+    { id: 'a1-1', cefrLevel: 'A1' as const },
+    { id: 'a1-2', cefrLevel: 'A1' as const },
+    { id: 'a2-1', cefrLevel: 'A2' as const },
+    { id: 'a2-2', cefrLevel: 'A2' as const },
+    { id: 'b1-1', cefrLevel: 'B1' as const },
+    { id: 'b1-2', cefrLevel: 'B1' as const },
+  ];
+  const statuses = (passed: string[], level: CefrLevel) =>
+    lessonStatuses(lessons, new Set(passed), level).map((s) => s.status);
 
-  it('solo la primera está abierta al empezar', () => {
-    expect(lessonStatuses(lessons, new Set())).toEqual([
+  it('A1: camino secuencial por A1 y el reto A2; B1 bloqueado por nivel', () => {
+    expect(lessonStatuses(lessons, new Set(), 'A1')).toEqual([
+      { status: 'available', levelState: 'available', review: false },
+      { status: 'locked', levelState: 'available', review: false },
+      { status: 'locked', levelState: 'challenge', review: false },
+      { status: 'locked', levelState: 'challenge', review: false },
+      { status: 'locked', levelState: 'locked', review: false },
+      { status: 'locked', levelState: 'locked', review: false },
+    ]);
+  });
+
+  it('A1: aprobar abre la siguiente; la primera del reto exige la última de su nivel', () => {
+    expect(statuses(['a1-1'], 'A1')).toEqual([
+      'passed',
       'available',
+      'locked',
+      'locked',
+      'locked',
+      'locked',
+    ]);
+    expect(statuses(['a1-1', 'a1-2'], 'A1')).toEqual([
+      'passed',
+      'passed',
+      'available',
+      'locked',
       'locked',
       'locked',
     ]);
   });
 
-  it('aprobar una abre la siguiente', () => {
-    expect(lessonStatuses(lessons, new Set(['a']))).toEqual([
+  it('el reto sigue secuencial y nunca abre el nivel bloqueado', () => {
+    expect(statuses(['a1-1', 'a1-2', 'a2-1', 'a2-2'], 'A1')).toEqual([
+      'passed',
+      'passed',
+      'passed',
+      'passed',
+      'locked',
+      'locked',
+    ]);
+  });
+
+  it('B1: A1 y A2 son repaso, abiertos sin orden; el camino empieza en B1', () => {
+    const states = lessonStatuses(lessons, new Set(['a2-2']), 'B1');
+    expect(states.slice(0, 4)).toEqual([
+      { status: 'available', levelState: 'available', review: true },
+      { status: 'available', levelState: 'available', review: true },
+      { status: 'available', levelState: 'available', review: true },
+      { status: 'passed', levelState: 'available', review: true },
+    ]);
+    expect(states.slice(4)).toEqual([
+      { status: 'available', levelState: 'available', review: false },
+      { status: 'locked', levelState: 'available', review: false },
+    ]);
+  });
+
+  it('A2: A1 es repaso; B1 (reto) exige aprobar la última de A2', () => {
+    expect(statuses(['a2-1'], 'A2')).toEqual([
+      'available',
+      'available',
+      'passed',
+      'available',
+      'locked',
+      'locked',
+    ]);
+    expect(statuses(['a2-1', 'a2-2'], 'A2')).toEqual([
+      'available',
+      'available',
+      'passed',
       'passed',
       'available',
       'locked',
     ]);
-    expect(lessonStatuses(lessons, new Set(['a', 'b', 'c']))).toEqual([
+  });
+
+  it('B2: todo es repaso (no hay lecciones B2)', () => {
+    const states = lessonStatuses(lessons, new Set(['b1-1']), 'B2');
+    expect(states.every((s) => s.review)).toBe(true);
+    expect(states.map((s) => s.status)).toEqual([
+      'available',
+      'available',
+      'available',
+      'available',
       'passed',
-      'passed',
-      'passed',
+      'available',
+    ]);
+  });
+
+  it('sin lecciones de su nivel, la primera del reto queda abierta', () => {
+    const noA2 = lessons.filter((lesson) => lesson.cefrLevel !== 'A2');
+    expect(lessonStatuses(noA2, new Set(), 'A2')).toEqual([
+      { status: 'available', levelState: 'available', review: true },
+      { status: 'available', levelState: 'available', review: true },
+      { status: 'available', levelState: 'challenge', review: false },
+      { status: 'locked', levelState: 'challenge', review: false },
+    ]);
+  });
+
+  it('una aprobada de nivel bloqueado (tras bajar de nivel) sigue locked', () => {
+    expect(statuses(['b1-1'], 'A1')).toEqual([
+      'available',
+      'locked',
+      'locked',
+      'locked',
+      'locked',
+      'locked',
     ]);
   });
 
   it('sin lecciones, lista vacía', () => {
-    expect(lessonStatuses([], new Set())).toEqual([]);
+    expect(lessonStatuses([], new Set(), 'A1')).toEqual([]);
   });
 });

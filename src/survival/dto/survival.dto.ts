@@ -25,7 +25,7 @@ const FINISHED_REASON = {
   enum: SURVIVAL_FINISHED_REASONS,
   nullable: true,
   description:
-    '`lost`: se quedó sin vidas. `cleared`: respondió todas sus palabras empezadas. `abandoned`: la terminó el usuario. null mientras está abierta.',
+    '`lost`: se quedó sin vidas. `cleared`: respondió todas sus palabras empezadas disponibles. `abandoned`: la terminó el usuario. null mientras está abierta.',
   example: null,
 } as const;
 
@@ -46,7 +46,7 @@ const BEST_SCORE = {
 /** Respuesta de `GET /survival`. */
 export class SurvivalStatusDto {
   @ApiProperty({
-    description: `El usuario ya empezó al menos ${unlockStartedWords} palabras.`,
+    description: `El usuario tiene al menos ${unlockStartedWords} palabras empezadas disponibles para su nivel.`,
     example: false,
   })
   unlocked: boolean;
@@ -54,7 +54,8 @@ export class SurvivalStatusDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    description: 'Palabras empezadas (con al menos una respuesta).',
+    description:
+      'Palabras empezadas (con al menos una respuesta) disponibles para el nivel del usuario; las pausadas no cuentan.',
     example: 12,
   })
   startedWords: number;

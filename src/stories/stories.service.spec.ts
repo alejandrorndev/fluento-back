@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals';
 import type { DataSource, EntityManager } from 'typeorm';
+import type { CefrLevel } from '../common/cefr-level.js';
 import { FakeClock } from '../common/clock/testing/fake-clock.js';
 import type { ProgressUpdateDto } from '../progress-award/dto/progress-update.dto.js';
 import type { ProgressAwardService } from '../progress-award/progress-award.service.js';
@@ -15,13 +16,17 @@ const USER = {
 } as User;
 
 /** s1 (pregunta) → decisión → s2 | fin; s2 → fin. */
-function story(id = 'st-1', slug = 'lost-keys'): Story {
+function story(
+  id = 'st-1',
+  slug = 'lost-keys',
+  cefrLevel: CefrLevel = 'A1',
+): Story {
   return {
     id,
     slug,
     order: 1,
     title: 'Llaves',
-    cefrLevel: 'A1',
+    cefrLevel,
     summaryEs: 'Pierdes las llaves',
     cover: '🔑',
     startNode: 's1',
@@ -98,7 +103,11 @@ function progressDto(points: number): ProgressUpdateDto {
   };
 }
 
-function setup(current: StoryRun, newEnding = true) {
+function setup(
+  current: StoryRun,
+  newEnding = true,
+  catalog: Story[] = [story(), story('st-2', 'other')],
+) {
   const chain = {
     insert: () => chain,
     into: () => chain,
@@ -109,23 +118,29 @@ function setup(current: StoryRun, newEnding = true) {
   };
   const manager = {
     findOne: jest.fn(() => Promise.resolve(current)),
-    findOneByOrFail: jest.fn(() => Promise.resolve(story())),
+    findOneByOrFail: jest.fn(() =>
+      Promise.resolve(catalog.find((s) => s.id === current.storyId)!),
+    ),
+    findOneBy: jest.fn((_entity: unknown, { slug }: { slug: string }) =>
+      Promise.resolve(catalog.find((s) => s.slug === slug) ?? null),
+    ),
+    create: jest.fn((_entity: unknown, values: unknown) => values),
     save: jest.fn(<T>(entity: T) => Promise.resolve(entity)),
     createQueryBuilder: () => chain,
     find: jest.fn((entity: unknown) =>
       Promise.resolve(
         entity === Story
-          ? [story(), story('st-2', 'other')]
+          ? catalog
           : entity === StoryRun
             ? [{ id: 'run-9', storyId: 'st-1' }]
             : [{ endingId: 'found' }],
       ),
     ),
   } as unknown as EntityManager;
-  const dataSource = {
-    manager,
-    transaction: (fn: (m: EntityManager) => unknown) => fn(manager),
-  } as unknown as DataSource;
+  const transaction = jest.fn((fn: (m: EntityManager) => unknown) =>
+    fn(manager),
+  );
+  const dataSource = { manager, transaction } as unknown as DataSource;
   const award = jest.fn((_m: EntityManager, _u: User, points: number) =>
     Promise.resolve(progressDto(points)),
   );
@@ -140,7 +155,7 @@ function setup(current: StoryRun, newEnding = true) {
     new FakeClock(),
     () => 0.5,
   );
-  return { service, award, current: current_, manager };
+  return { service, award, current: current_, manager, transaction };
 }
 
 describe('StoriesService', () => {
@@ -216,5 +231,81 @@ describe('StoriesService', () => {
       ['lost-keys', 'run-9'],
       ['other', null],
     ]);
+  });
+
+  describe('nivel (fase 7)', () => {
+    /** Para un A1: A1 available, A2 challenge, B1 locked. */
+    const catalog = () => [
+      story('st-1', 'lost-keys', 'A1'),
+      story('st-2', 'team', 'A2'),
+      story('st-3', 'rainy', 'B1'),
+    ];
+
+    it('la lista y el detalle traen levelState; el detalle de una locked responde', async () => {
+      const { service } = setup(run(), true, catalog());
+
+      const list = await service.list(USER);
+      expect(list.map((s) => [s.slug, s.levelState])).toEqual([
+        ['lost-keys', 'available'],
+        ['team', 'challenge'],
+        ['rainy', 'locked'],
+      ]);
+      await expect(service.detail(USER, 'rainy')).resolves.toMatchObject({
+        slug: 'rainy',
+        levelState: 'locked',
+      });
+    });
+
+    it('empezar una locked: 403 CONTENT_LEVEL_LOCKED con requiredLevel = nivel anterior (A2 para B1), sin tocar nada', async () => {
+      const { service, transaction } = setup(run(), true, catalog());
+
+      await expect(service.startRun(USER, 'rainy')).rejects.toMatchObject({
+        statusCode: 403,
+        code: 'CONTENT_LEVEL_LOCKED',
+        details: { requiredLevel: 'A2' },
+      });
+      expect(transaction).not.toHaveBeenCalled();
+    });
+
+    it('una challenge sí se puede empezar', async () => {
+      const { service, transaction } = setup(run(), true, catalog());
+      transaction.mockImplementationOnce(() => Promise.resolve(run()));
+
+      await expect(service.startRun(USER, 'team')).resolves.toMatchObject({
+        storySlug: 'team',
+        status: 'active',
+      });
+
+      expect(transaction).toHaveBeenCalledTimes(1);
+    });
+
+    it('una lectura activa de una historia que quedó locked se puede responder y terminar', async () => {
+      const locked = [story('st-1', 'lost-keys', 'B1')];
+      const { service, award, manager } = setup(run(), true, locked);
+      await expect(
+        service.answer(USER, 'run-1', { optionId: 'q-home' }),
+      ).resolves.toMatchObject({ correct: true });
+      expect(award).toHaveBeenCalledWith(manager, USER, 5);
+
+      const finishing = setup(
+        run({ answerOptionId: 'q-home', points: 5 }),
+        true,
+        locked,
+      );
+      await expect(
+        finishing.service.decide(USER, 'run-1', { optionId: 'd-stop' }),
+      ).resolves.toMatchObject({ finished: true });
+    });
+
+    it('el panel sugiere la challenge con isChallenge cuando no quedan available', async () => {
+      const { service } = setup(run(), true, [
+        story('st-2', 'team', 'A2'),
+        story('st-3', 'rainy', 'B1'),
+      ]);
+
+      await expect(service.summary(USER)).resolves.toMatchObject({
+        next: { slug: 'team', isChallenge: true },
+      });
+    });
   });
 });

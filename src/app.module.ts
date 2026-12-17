@@ -13,6 +13,7 @@ import { GamificationModule } from './gamification/gamification.module.js';
 import { GrammarModule } from './grammar/grammar.module.js';
 import { HealthModule } from './health/health.module.js';
 import { ListeningModule } from './listening/listening.module.js';
+import { PlacementModule } from './placement/placement.module.js';
 import { ProgressModule } from './progress/progress.module.js';
 import { PronunciationModule } from './pronunciation/pronunciation.module.js';
 import { StoriesModule } from './stories/stories.module.js';
@@ -44,6 +45,7 @@ import { UsersModule } from './users/users.module.js';
     StoriesModule,
     ListeningModule,
     PronunciationModule,
+    PlacementModule,
   ],
 })
 export class AppModule {}

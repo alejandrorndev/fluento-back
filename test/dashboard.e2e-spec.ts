@@ -56,6 +56,20 @@ describe('Panel (e2e)', () => {
   const start = async (): Promise<StudySessionDto> =>
     (await http().post('/api/v1/study-sessions').expect(201))
       .body as StudySessionDto;
+  /** Nivel de inglés del usuario, elegido a mano. */
+  const setLevel = (level: string) =>
+    dataSource.query(
+      `UPDATE users SET cefr_level = $1, level_source = 'manual',
+         level_chosen_at = now() WHERE id = $2`,
+      [level, userId],
+    );
+  /** Fila de `user_words` del usuario actual para `term`. */
+  const startWord = (term: string, box: number) =>
+    dataSource.query(
+      `INSERT INTO user_words (user_id, word_id, box, next_review_on, first_seen_on, last_reviewed_at)
+       VALUES ($1, $2, $3, '2026-12-20', '2026-12-01', now())`,
+      [userId, byTerm.get(term)!.id, box],
+    );
   const setNewWordsPerDay = (count: number) =>
     dataSource.query('UPDATE users SET new_words_per_day = $1 WHERE id = $2', [
       count,
@@ -150,7 +164,15 @@ describe('Panel (e2e)', () => {
     await dataSource.query(
       `TRUNCATE attempts, study_sessions, user_words, user_achievements,
          dialogue_runs, user_dialogues, story_runs, user_story_endings,
-         listening_sessions, pronunciation_sessions`,
+         listening_sessions, pronunciation_sessions, user_grammar_lessons,
+         grammar_attempts`,
+    );
+    // Los fixtures de palabras no tienen A1: B2 conserva el comportamiento
+    // previo (las 7 palabras disponibles) y nunca sugiere subir.
+    await setLevel('B2');
+    await dataSource.query(
+      'UPDATE users SET level_up_dismissed_at = NULL WHERE id = $1',
+      [userId],
     );
     await dataSource.query(
       `UPDATE user_stats SET total_points = 0, game_level = 1,
@@ -170,7 +192,12 @@ describe('Panel (e2e)', () => {
     await setNewWordsPerDay(5);
 
     await expect(dashboard()).resolves.toEqual({
-      user: { name: 'Estudiante', cefrLevel: 'B1', levelChosen: false },
+      user: {
+        name: 'Estudiante',
+        cefrLevel: 'B2',
+        levelChosen: true,
+        levelSource: 'manual',
+      },
       stats: {
         totalPoints: 0,
         gameLevel: 1,
@@ -184,35 +211,40 @@ describe('Panel (e2e)', () => {
         dueReviews: 0,
         newWordsAvailable: 5,
         unseenWords: 7,
+        pausedWords: 0,
+        levelExhausted: false,
         openSessionId: null,
         nextReviewOn: null,
       },
       vocabulary: { total: 7, started: 0, mastered: 0 },
+      levelUp: null,
+      // B2: las lecciones de gramática (A1, A2) son de repaso; no hay siguiente.
       grammar: {
-        nextLesson: {
-          slug: 'be-basics',
-          title: 'El verbo to be (prueba)',
-          cefrLevel: 'A1',
-          order: 1,
-        },
+        nextLesson: null,
         passed: 0,
         total: 3,
       },
-      // El usuario es B1: el primer diálogo B1 de los fixtures.
+      // Sin diálogos B2: el primero `available` sin completar, por `order`.
       dialogues: {
         next: {
-          slug: 'daily-standup',
-          title: 'La reunión diaria (prueba)',
-          cefrLevel: 'B1',
+          slug: 'coffee-order',
+          title: 'Pide un café (prueba)',
+          cefrLevel: 'A1',
+          isChallenge: false,
         },
         completed: 0,
         total: 3,
       },
-      // La primera historia B1 sin finales; 3 + 2 + 2 finales en los fixtures.
+      // Sin historias B2: la `available` con menos finales (la primera por
+      // `order`); 3 + 2 + 2 finales en los fixtures.
       stories: {
         endingsFound: 0,
         endingsTotal: 7,
-        next: { slug: 'team-meeting', title: 'La reunión del equipo (prueba)' },
+        next: {
+          slug: 'lost-keys',
+          title: 'Las llaves perdidas (prueba)',
+          isChallenge: false,
+        },
       },
       listening: {
         sessionsCompleted: 0,
@@ -366,6 +398,115 @@ describe('Panel (e2e)', () => {
     }
   });
 
+  it('al bajar de nivel las palabras dos niveles por encima quedan en pausa; las del reto no', async () => {
+    await startWord('follow up', 2); // B2
+    await startWord('book', 2); // B1
+    await setLevel('A2');
+
+    await expect(dashboard()).resolves.toMatchObject({
+      user: { cefrLevel: 'A2' },
+      today: {
+        // A2 ve las 2 del seed A2, sin empezar.
+        unseenWords: 2,
+        newWordsAvailable: 2,
+        // B2 queda en pausa; "book" (B1, nivel reto) sigue en el repaso.
+        pausedWords: 1,
+        levelExhausted: false,
+      },
+      vocabulary: { total: 7, started: 2 },
+      levelUp: null,
+    });
+
+    // Al volver a B2 la pausada vuelve a estar disponible.
+    await setLevel('B2');
+    await expect(dashboard()).resolves.toMatchObject({
+      today: { unseenWords: 5, pausedWords: 0 },
+    });
+  });
+
+  it('nivel agotado: vio todas las palabras disponibles de su nivel', async () => {
+    await setLevel('A2');
+    await startWord('late', 1);
+    await startWord('luggage', 1);
+
+    await expect(dashboard()).resolves.toMatchObject({
+      today: {
+        unseenWords: 0,
+        newWordsAvailable: 0,
+        pausedWords: 0,
+        levelExhausted: true,
+      },
+      // Haberlo visto todo no basta para sugerir subir.
+      levelUp: null,
+    });
+  });
+
+  it('sugiere subir con el 80 % consolidado y la gramática aprobada; "Ahora no" la oculta 7 días', async () => {
+    await setLevel('A2');
+    await startWord('late', 3);
+    await startWord('luggage', 4);
+
+    // Falta aprobar la gramática A2 de los fixtures.
+    await expect(dashboard()).resolves.toMatchObject({ levelUp: null });
+
+    await dataSource.query(
+      `INSERT INTO user_grammar_lessons (user_id, lesson_id, best_score, attempts, passed_at)
+       SELECT $1, id, 5, 1, now() FROM grammar_lessons WHERE cefr_level = 'A2'`,
+      [userId],
+    );
+    await expect(dashboard()).resolves.toMatchObject({
+      levelUp: { nextLevel: 'B1', reason: 'mastery' },
+    });
+
+    await http().post('/api/v1/me/level-up/dismiss').expect(204);
+    await expect(dashboard()).resolves.toMatchObject({ levelUp: null });
+
+    clock.advanceDays(6);
+    await expect(dashboard()).resolves.toMatchObject({ levelUp: null });
+
+    clock.advanceDays(1);
+    await expect(dashboard()).resolves.toMatchObject({
+      levelUp: { nextLevel: 'B1', reason: 'mastery' },
+    });
+  });
+
+  it('"Ahora no" se reinicia al cambiar de nivel (PATCH /me), no al repetir el mismo', async () => {
+    await setLevel('A2');
+    await startWord('late', 3);
+    await startWord('luggage', 4);
+    await dataSource.query(
+      `INSERT INTO user_grammar_lessons (user_id, lesson_id, best_score, attempts, passed_at)
+       SELECT $1, id, 5, 1, now() FROM grammar_lessons WHERE cefr_level = 'A2'`,
+      [userId],
+    );
+    const dismissedAt = async () =>
+      (
+        await dataSource.query<{ level_up_dismissed_at: Date | null }[]>(
+          'SELECT level_up_dismissed_at FROM users WHERE id = $1',
+          [userId],
+        )
+      )[0].level_up_dismissed_at;
+
+    await http().post('/api/v1/me/level-up/dismiss').expect(204);
+    await expect(dashboard()).resolves.toMatchObject({ levelUp: null });
+
+    // El mismo nivel no reinicia el "Ahora no".
+    await http().patch('/api/v1/me').send({ cefrLevel: 'A2' }).expect(200);
+    await expect(dismissedAt()).resolves.toEqual(START);
+    await expect(dashboard()).resolves.toMatchObject({ levelUp: null });
+
+    // Cambiar de nivel sí: al volver a A2 la sugerencia reaparece sin
+    // esperar los 7 días.
+    await http().patch('/api/v1/me').send({ cefrLevel: 'A1' }).expect(200);
+    await expect(dismissedAt()).resolves.toBeNull();
+    await http().post('/api/v1/me/level-up/dismiss').expect(204);
+    await http().patch('/api/v1/me').send({ cefrLevel: 'A2' }).expect(200);
+    await expect(dismissedAt()).resolves.toBeNull();
+    await expect(dashboard()).resolves.toMatchObject({
+      levelUp: { nextLevel: 'B1', reason: 'mastery' },
+    });
+  });
+
   it('Swagger documenta /dashboard y los campos nuevos con su nulabilidad', async () => {
     const response = await http().get('/api/docs-json').expect(200);
     const document = response.body as {
@@ -383,6 +524,7 @@ describe('Panel (e2e)', () => {
         'achievements',
         'dialogues',
         'grammar',
+        'levelUp',
         'listening',
         'pronunciation',
         'stats',
@@ -419,12 +561,37 @@ describe('Panel (e2e)', () => {
     expect(schemas.DashboardTodayDto.required?.sort()).toEqual(
       [
         'dueReviews',
+        'levelExhausted',
         'newWordsAvailable',
         'nextReviewOn',
         'openSessionId',
+        'pausedWords',
         'unseenWords',
       ].sort(),
     );
+    expect(schemas.DashboardTodayDto.properties.pausedWords).toMatchObject({
+      type: 'integer',
+      minimum: 0,
+    });
+    expect(schemas.DashboardTodayDto.properties.levelExhausted).toMatchObject({
+      type: 'boolean',
+    });
+    expect(schemas.DashboardDto.properties.levelUp).toMatchObject({
+      nullable: true,
+      allOf: [{ $ref: '#/components/schemas/DashboardLevelUpDto' }],
+    });
+    expect(schemas.DashboardLevelUpDto.required?.sort()).toEqual(
+      ['nextLevel', 'reason'].sort(),
+    );
+    expect(schemas.DashboardLevelUpDto.properties.reason).toMatchObject({
+      enum: ['mastery'],
+    });
+    expect(schemas.DashboardUserDto.required).toContain('levelSource');
+    expect(schemas.DashboardUserDto.properties.levelSource).toMatchObject({
+      nullable: true,
+    });
+    expect(schemas.DashboardDialogueNextDto.required).toContain('isChallenge');
+    expect(schemas.DashboardStoryNextDto.required).toContain('isChallenge');
     expect(schemas.DashboardTodayDto.properties.unseenWords).toMatchObject({
       type: 'integer',
       minimum: 0,

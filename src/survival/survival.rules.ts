@@ -6,7 +6,10 @@ import type { Random } from '../study/exercise.rules.js';
  * la base.
  */
 
-/** El modo se abre con `unlockStartedWords` palabras empezadas. */
+/**
+ * El modo se abre con `unlockStartedWords` palabras empezadas disponibles para
+ * el nivel del usuario (las pausadas no cuentan).
+ */
 export function isSurvivalUnlocked(startedWords: number): boolean {
   return startedWords >= gameConfig.survival.unlockStartedWords;
 }

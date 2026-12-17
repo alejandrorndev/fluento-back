@@ -1,14 +1,25 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, type Repository } from 'typeorm';
+import type { CefrLevel } from '../common/cefr-level.js';
 import { AppError, ErrorCode } from '../common/errors/app-error.js';
+import { wordLevelState } from '../common/level-window.js';
+import {
+  reviewableWordsCondition,
+  reviewableWordsParams,
+} from '../review/review.service.js';
 import { UserWord } from '../review/user-word.entity.js';
+import type { User } from '../users/user.entity.js';
 import type { ListWordsQueryDto } from './dto/list-words-query.dto.js';
 import type { WordDto, WordPageDto } from './dto/word.dto.js';
 import { stripMarkers } from './example-text.js';
 import { TopicsService } from './topics.service.js';
 import { Word } from './word.entity.js';
-import { visibleWordsWhere, whereVisibleTo } from './word-visibility.js';
+import {
+  visibleWordsWhere,
+  whereAvailableTo,
+  whereVisibleTo,
+} from './word-visibility.js';
 
 @Injectable()
 export class WordsService {
@@ -20,16 +31,18 @@ export class WordsService {
   ) {}
 
   /**
-   * Palabras que ve `userId` (las del seed y las suyas), filtradas por tema,
-   * nivel y caja, ordenadas por `term`, con su progreso en cada una. Con
-   * `onlyMine`, solo sus palabras propias.
+   * Palabras que ve el usuario (las del seed y las suyas), filtradas por
+   * alcance (`scope`, según su nivel), tema, nivel exacto y caja, ordenadas por
+   * `term`, con su progreso y su `levelState` en cada una. Con `onlyMine`,
+   * solo sus palabras propias.
    */
   async list(
-    userId: string,
+    user: Pick<User, 'id' | 'cefrLevel'>,
     query: ListWordsQueryDto,
     { onlyMine = false }: { onlyMine?: boolean } = {},
   ): Promise<WordPageDto> {
-    const { topicId, cefrLevel, box, page, pageSize } = query;
+    const { id: userId, cefrLevel: userLevel } = user;
+    const { topicId, cefrLevel, box, page, pageSize, scope = 'all' } = query;
     if (topicId && !(await this.topics.exists(topicId))) {
       throw new AppError(
         HttpStatus.NOT_FOUND,
@@ -56,6 +69,17 @@ export class WordsService {
     } else {
       whereVisibleTo(builder, 'word', userId);
     }
+    if (scope === 'mine') {
+      whereAvailableTo(builder, 'word', userId, userLevel);
+    } else if (scope === 'paused') {
+      // Empezadas que no entran en el repaso: dos o más niveles por encima
+      // (las del nivel reto siguen en el repaso). Las propias nunca se
+      // pausan. Misma condición que `today.pausedWords` del panel.
+      builder.andWhere(
+        `userWord.id IS NOT NULL AND NOT ${reviewableWordsCondition('word', userLevel)}`,
+        reviewableWordsParams(userId, userLevel),
+      );
+    }
     if (topicId) {
       builder.andWhere('word.topicId = :topicId', { topicId });
     }
@@ -81,7 +105,7 @@ export class WordsService {
     );
     return {
       items: words.map((word) =>
-        toWordDto(word, progress.get(word.id) ?? null),
+        toWordDto(word, progress.get(word.id) ?? null, userLevel),
       ),
       total,
       page,
@@ -107,7 +131,11 @@ export class WordsService {
   }
 }
 
-export function toWordDto(word: Word, progress: UserWord | null): WordDto {
+export function toWordDto(
+  word: Word,
+  progress: UserWord | null,
+  userLevel: CefrLevel,
+): WordDto {
   return {
     id: word.id,
     term: word.term,
@@ -116,6 +144,7 @@ export function toWordDto(word: Word, progress: UserWord | null): WordDto {
     exampleEs: word.exampleEs,
     partOfSpeech: word.partOfSpeech,
     cefrLevel: word.cefrLevel,
+    levelState: wordLevelState(word, userLevel),
     topic: { id: word.topic.id, slug: word.topic.slug, name: word.topic.name },
     // Un usuario solo ve sus propias palabras `user`, nunca las de otro.
     isMine: word.source === 'user',

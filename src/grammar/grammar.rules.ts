@@ -1,4 +1,6 @@
+import { CEFR_LEVELS, type CefrLevel } from '../common/cefr-level.js';
 import { gameConfig } from '../common/game.config.js';
+import { type LevelState, levelWindow } from '../common/level-window.js';
 import { type Random, shuffle } from '../study/exercise.rules.js';
 import type { GrammarLessonStatus } from './grammar.enums.js';
 import type {
@@ -314,20 +316,55 @@ export function grammarPoints(score: number, firstPass: boolean): number {
   return score * pointsPerCorrect + (firstPass ? firstPassBonus : 0);
 }
 
+/** Estado de una lección en el camino del usuario (fase 7). */
+export interface GrammarLessonState {
+  /** `passed`, `available` o `locked` (secuencial o por nivel). */
+  status: GrammarLessonStatus;
+  /** Ventana de nivel de la lección respecto al nivel del usuario. */
+  levelState: LevelState;
+  /** Lección de un nivel inferior al del usuario: repaso opcional. */
+  review: boolean;
+}
+
 /**
- * Estado de cada lección, en el orden dado (por `order`): `passed` si el
- * usuario la aprobó; `available` si es la primera o la anterior está
- * aprobada; si no, `locked`.
+ * Estado de cada lección, en el orden dado (por `order`), según el nivel del
+ * usuario (fase 7):
+ *
+ * - niveles inferiores al suyo: repaso (`review: true`), `available` o
+ *   `passed`, sin orden y sin bloquear el avance;
+ * - su nivel y el del reto (`challenge`): un solo tramo secuencial; la
+ *   primera del tramo está abierta y cada una se abre al aprobar la anterior
+ *   del tramo (así la primera del reto exige la última de su nivel, y si no
+ *   hay lecciones de su nivel la primera del reto queda abierta);
+ * - más arriba: `locked` por nivel (`levelState: 'locked'`).
  */
 export function lessonStatuses(
-  lessons: readonly { id: string }[],
+  lessons: readonly { id: string; cefrLevel: CefrLevel }[],
   passedIds: ReadonlySet<string>,
-): GrammarLessonStatus[] {
-  return lessons.map((lesson, index) => {
-    if (passedIds.has(lesson.id)) return 'passed';
-    if (index === 0 || passedIds.has(lessons[index - 1].id)) {
-      return 'available';
+  userLevel: CefrLevel,
+): GrammarLessonState[] {
+  const userRank = CEFR_LEVELS.indexOf(userLevel);
+  // La primera del tramo está abierta; luego, si se aprobó la anterior.
+  let previousPassed = true;
+  return lessons.map((lesson): GrammarLessonState => {
+    const levelState = levelWindow(userLevel, lesson.cefrLevel);
+    const passed = passedIds.has(lesson.id);
+    if (CEFR_LEVELS.indexOf(lesson.cefrLevel) < userRank) {
+      return {
+        status: passed ? 'passed' : 'available',
+        levelState,
+        review: true,
+      };
     }
-    return 'locked';
+    if (levelState === 'locked') {
+      return { status: 'locked', levelState, review: false };
+    }
+    const open = previousPassed;
+    previousPassed = passed;
+    return {
+      status: passed ? 'passed' : open ? 'available' : 'locked',
+      levelState,
+      review: false,
+    };
   });
 }

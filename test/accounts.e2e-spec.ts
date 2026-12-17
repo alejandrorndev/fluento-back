@@ -329,6 +329,20 @@ describe('Registro y cuenta (e2e)', () => {
        VALUES ($1, $2, $3, $3)`,
       [userId, randomBytes(32).toString('hex'), at],
     );
+    // Examen de nivel (fase 7): un intento abierto con una respuesta.
+    const itemId = await one('SELECT id FROM placement_items LIMIT 1');
+    const [{ id: placementId }] = await q(
+      `INSERT INTO placement_attempts (user_id, status, form,
+         listening_included, items, key, started_at)
+       VALUES ($1, 'stage1', 'A', true, '{}', '{}', $2) RETURNING id`,
+      [userId, at],
+    );
+    await q(
+      `INSERT INTO placement_responses (attempt_id, item_id, option_given,
+         correct, ms_to_answer)
+       VALUES ($1, $2, NULL, false, 1000)`,
+      [placementId, itemId],
+    );
     // Mis palabras, por la API (llena `words.created_by`).
     await http()
       .post('/api/v1/my-words')
@@ -353,6 +367,13 @@ describe('Registro y cuenta (e2e)', () => {
       );
       counts[`${table}.${column}`] = count;
     }
+    // Las respuestas del examen cuelgan del intento (CASCADE), no de `users`.
+    const [{ count: responses }] = await dataSource.query<{ count: number }[]>(
+      `SELECT count(*)::int AS count FROM placement_responses r
+       JOIN placement_attempts a ON a.id = r.attempt_id WHERE a.user_id = $1`,
+      [userId],
+    );
+    counts['placement_responses (por intento)'] = responses;
     return counts;
   }
 
@@ -368,6 +389,7 @@ describe('Registro y cuenta (e2e)', () => {
         'grammar_attempts.user_id',
         'listening_sessions.user_id',
         'password_reset_tokens.user_id',
+        'placement_attempts.user_id',
         'pronunciation_sessions.user_id',
         'sessions.user_id',
         'story_runs.user_id',
@@ -450,6 +472,8 @@ describe('Registro y cuenta (e2e)', () => {
         name: account.name,
         cefrLevel: expect.any(String) as string,
         levelChosen: false,
+        levelSource: 'default',
+        levelChosenAt: null,
         kind: 'registered',
         email,
         hasRecoveryCode: false,

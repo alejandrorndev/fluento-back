@@ -3,6 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
+import type { CefrLevel } from '../src/common/cefr-level.js';
 import { CLOCK } from '../src/common/clock/clock.js';
 import { FakeClock } from '../src/common/clock/testing/fake-clock.js';
 import {
@@ -21,6 +22,7 @@ import type {
 import type { Random } from '../src/study/exercise.rules.js';
 import { RANDOM } from '../src/study/random.js';
 import type { PlanItem } from '../src/study/session-plan.js';
+import { setUserLevel } from './level-helpers.js';
 import { createTestApp } from './setup-e2e.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'content');
@@ -111,6 +113,9 @@ describe('Sesiones de estudio (e2e)', () => {
       count,
       userId,
     ]);
+  /** Nivel de inglés del usuario (fase 7). */
+  const setLevel = (level: CefrLevel) =>
+    setUserLevel(dataSource, userId, level);
   const userWord = async (term: string) => {
     const rows = await dataSource.query<
       {
@@ -178,7 +183,10 @@ describe('Sesiones de estudio (e2e)', () => {
       `UPDATE user_stats SET total_points = 0, game_level = 1, current_streak = 0,
          longest_streak = 0, last_study_on = NULL`,
     );
+    await dataSource.query(`DELETE FROM words WHERE source = 'user'`);
     await setNewWordsPerDay(10);
+    // B2: todas las palabras de los fixtures (A2, B1, B2) están disponibles.
+    await setLevel('B2');
     clock.set(START);
     random = IDENTITY;
   });
@@ -708,6 +716,7 @@ describe('Sesiones de estudio (e2e)', () => {
         statusCode: 409,
         code: 'NOTHING_TO_STUDY',
         message: expect.any(String) as unknown,
+        details: { reason: 'up-to-date' },
       });
 
       clock.advanceDays(1);
@@ -740,9 +749,9 @@ describe('Sesiones de estudio (e2e)', () => {
         'book',
         'luggage',
         'delay',
-        'agenda', // B1, el nivel del usuario
-        'late', // A2, inmediatamente inferior
-        'follow up', // B2, inmediatamente superior
+        'follow up', // B2, el nivel del usuario
+        'agenda', // B1, inmediatamente inferior
+        'late', // A2, dos niveles por debajo
       ]);
       expect(session.exercises.map((e) => e.isNew)).toEqual([
         false,
@@ -755,11 +764,301 @@ describe('Sesiones de estudio (e2e)', () => {
 
       const due = await app
         .get(ReviewService)
-        .findDue(dataSource.manager, userId, '2026-12-10', 2);
+        .findDue(dataSource.manager, userId, '2026-12-10', 2, 'B2');
       expect(due.map((row) => byId.get(row.wordId)!.term)).toEqual([
         'book',
         'luggage',
       ]);
+    });
+  });
+
+  describe('nivel del usuario (fase 7)', () => {
+    const review = () => app.get(ReviewService);
+    /** Palabra propia del usuario (`source = 'user'`) del nivel dado. */
+    const insertOwnWord = async (term: string, level: string) => {
+      const [{ id }] = await dataSource.query<{ id: string }[]>(
+        `INSERT INTO words (term, meaning_es, example_en, example_es,
+           part_of_speech, cefr_level, topic_id, source, created_by)
+         VALUES ($1, $2, $3, $4, 'noun', $5, $6, 'user', $7) RETURNING id`,
+        [
+          term,
+          `propia ${term}`,
+          `I like {{${term}}}.`,
+          `Me gusta ${term}.`,
+          level,
+          topics.travel,
+          userId,
+        ],
+      );
+      byId.set(id, {
+        id,
+        term,
+        meaning_es: `propia ${term}`,
+        example_en: `I like {{${term}}}.`,
+        topic_id: topics.travel,
+      });
+      return id;
+    };
+
+    it('un A1 no ve palabras A2 ni superiores: level-exhausted', async () => {
+      await setLevel('A1');
+      const response = await start().expect(409);
+      expect(response.body).toMatchObject({
+        code: 'NOTHING_TO_STUDY',
+        details: { reason: 'level-exhausted' },
+      });
+      await expect(
+        review().countUnseenAvailable(dataSource.manager, userId, 'A1'),
+      ).resolves.toBe(0);
+    });
+
+    it('las palabras propias siempre están disponibles, aunque sean C1', async () => {
+      await setLevel('A1');
+      await insertOwnWord('serendipity', 'C1');
+
+      const session = (await start().expect(201)).body as StudySessionDto;
+      expect(session.exercises.map(termOf)).toEqual(['serendipity']);
+      await expect(
+        review().countUnseenAvailable(dataSource.manager, userId, 'A1'),
+      ).resolves.toBe(1);
+    });
+
+    it('un B1 recibe B1 y A2, nunca B2', async () => {
+      await setLevel('B1');
+      const session = (await start().expect(201)).body as StudySessionDto;
+      const terms = session.exercises.map(termOf);
+      expect(terms).toHaveLength(6);
+      expect(terms).not.toContain('follow up');
+      await expect(
+        review().countUnseenAvailable(dataSource.manager, userId, 'B1'),
+      ).resolves.toBe(6);
+    });
+
+    it('un A2 con un tema que solo tiene B1 pendientes: level-exhausted', async () => {
+      await setLevel('A2');
+      await setProgress('luggage', 1, '2026-12-20');
+      const response = await start({ topicId: topics.travel }).expect(409);
+      expect(response.body).toMatchObject({
+        details: { reason: 'level-exhausted' },
+      });
+    });
+
+    it('bajar a A1 pausa las palabras B1 en el repaso (paused > 0); las A2 empezadas (reto) siguen; subir las devuelve', async () => {
+      await setProgress('agenda', 2, '2026-12-08'); // B1
+      await setProgress('book', 5, '2026-12-30'); // B1, dominada
+      await setProgress('late', 1, '2026-12-09'); // A2 (nivel reto de un A1)
+      await setNewWordsPerDay(0);
+      await setLevel('A1');
+
+      // B1 está dos niveles por encima de A1: en pausa. `late` (A2) es del
+      // nivel reto y ya está empezada: sigue en el repaso (D2).
+      await expect(
+        review().counts(dataSource.manager, userId, '2026-12-10', 'A1'),
+      ).resolves.toEqual({
+        started: 3,
+        mastered: 1,
+        due: 1,
+        firstSeenToday: 0,
+        nextReviewOn: null,
+        paused: 2,
+      });
+      await expect(
+        review().countStartedAvailable(dataSource.manager, userId, 'A1'),
+      ).resolves.toBe(1);
+      await expect(
+        review().startedWordBoxes(dataSource.manager, userId, 'A1'),
+      ).resolves.toEqual([{ wordId: words.get('late')!.id, box: 1 }]);
+
+      const session = (await start().expect(201)).body as StudySessionDto;
+      expect(session.exercises.map(termOf)).toEqual(['late']);
+      await answerAll(session);
+      await complete(session.id).expect(200);
+
+      // En A2, B1 es el nivel reto: las B1 empezadas vuelven al repaso.
+      await setLevel('A2');
+      await expect(
+        review().counts(dataSource.manager, userId, '2026-12-10', 'A2'),
+      ).resolves.toMatchObject({ started: 3, due: 1, paused: 0 });
+
+      // De vuelta en B1, `agenda` vuelve al repaso.
+      await setLevel('B1');
+      await expect(
+        review().counts(dataSource.manager, userId, '2026-12-10', 'B1'),
+      ).resolves.toMatchObject({ due: 1, paused: 0 });
+      // Sin nivel, el comportamiento previo (lo usa el panel hasta B9).
+      await expect(
+        review().counts(dataSource.manager, userId, '2026-12-10'),
+      ).resolves.toMatchObject({ started: 3, due: 1, paused: 0 });
+    });
+
+    it('sesión reto: palabras nuevas del nivel siguiente, sin repasos y fuera del cupo', async () => {
+      await setLevel('B1');
+      await setProgress('agenda', 1, '2026-12-10'); // repaso pendiente
+
+      const challenge = (await start({ mode: 'challenge' }).expect(201))
+        .body as StudySessionDto;
+      // Solo `follow up` es B2 en los fixtures; el repaso no entra.
+      expect(challenge.exercises.map(termOf)).toEqual(['follow up']);
+      expect(challenge.exercises.every((e) => e.isNew)).toBe(true);
+      await answerAll(challenge);
+      await complete(challenge.id).expect(200);
+
+      // No gastó el cupo: daily sigue trayendo 10 - 0 nuevas disponibles.
+      await expect(
+        review().countFirstSeenOn(
+          dataSource.manager,
+          userId,
+          '2026-12-10',
+          'B1',
+        ),
+      ).resolves.toBe(0);
+      // La palabra del reto no queda en pausa: ya empezada, entra en el
+      // repaso (D2), aunque no gasta cupo.
+      const afterChallenge = await review().counts(
+        dataSource.manager,
+        userId,
+        '2026-12-10',
+        'B1',
+      );
+      expect(afterChallenge).toMatchObject({
+        started: 2,
+        paused: 0,
+        firstSeenToday: 0,
+      });
+      const followUp = await userWord('follow up');
+      expect(afterChallenge.nextReviewOn).toBe(followUp.next_review_on);
+
+      // Ya no quedan palabras B2 sin empezar.
+      const none = await start({ mode: 'challenge' }).expect(409);
+      expect(none.body).toMatchObject({
+        code: 'NOTHING_TO_STUDY',
+        details: { reason: 'no-challenge' },
+      });
+
+      const daily = (await start().expect(201)).body as StudySessionDto;
+      const terms = daily.exercises.map(termOf);
+      expect(terms).toContain('agenda');
+      // Hoy no le toca repaso a `follow up` y, como nueva, no entraría.
+      expect(terms).not.toContain('follow up');
+      expect(daily.exercises.filter((e) => e.isNew)).toHaveLength(5);
+      await answerAll(daily);
+      await complete(daily.id).expect(200);
+
+      // El día de su repaso, la palabra del reto vuelve en la sesión diaria.
+      clock.set(new Date(`${followUp.next_review_on}T15:00:00Z`));
+      await expect(
+        review().findDue(
+          dataSource.manager,
+          userId,
+          followUp.next_review_on,
+          20,
+          'B1',
+        ),
+      ).resolves.toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ wordId: words.get('follow up')!.id }),
+        ]),
+      );
+      const later = (await start().expect(201)).body as StudySessionDto;
+      const followUpExercise = later.exercises.find(
+        (e) => termOf(e) === 'follow up',
+      );
+      expect(followUpExercise).toBeDefined();
+      expect(followUpExercise!.isNew).toBe(false);
+    });
+
+    it('sesión reto de un A2: hasta 5 palabras B1', async () => {
+      await setLevel('A2');
+      const all = (await start({ mode: 'challenge' }).expect(201))
+        .body as StudySessionDto;
+      expect(all.exercises.map(termOf).sort()).toEqual([
+        'agenda',
+        'book',
+        'delay',
+        'postpone',
+      ]);
+    });
+
+    it('sesión reto con tope diario (D2): 5 palabras reto por día; la segunda del día da 409 challenge-limit y al día siguiente vuelve a haber', async () => {
+      await setLevel('A2');
+      // Los fixtures tienen 4 palabras B1: se añaden 3 del seed para pasar
+      // del tope (7 B1 en total).
+      const extraTerms = ['reschedule', 'deadline', 'itinerary'];
+      const extraIds: string[] = [];
+      for (const term of extraTerms) {
+        const [{ id }] = await dataSource.query<{ id: string }[]>(
+          `INSERT INTO words (term, meaning_es, example_en, example_es,
+             part_of_speech, cefr_level, topic_id, source)
+           VALUES ($1, $2, $3, $4, 'noun', 'B1', $5, 'seed') RETURNING id`,
+          [
+            term,
+            `reto ${term}`,
+            `I like the {{${term}}}.`,
+            `Me gusta ${term}.`,
+            topics.travel,
+          ],
+        );
+        extraIds.push(id);
+        byId.set(id, {
+          id,
+          term,
+          meaning_es: `reto ${term}`,
+          example_en: `I like the {{${term}}}.`,
+          topic_id: topics.travel,
+        });
+      }
+      try {
+        const first = (await start({ mode: 'challenge' }).expect(201))
+          .body as StudySessionDto;
+        expect(first.exercises).toHaveLength(5);
+        await answerAll(first);
+        await complete(first.id).expect(200);
+        await expect(
+          review().countChallengeFirstSeenOn(
+            dataSource.manager,
+            userId,
+            '2026-12-10',
+            'A2',
+          ),
+        ).resolves.toBe(5);
+
+        // Quedan 2 palabras B1 sin empezar, pero el tope del día ya se cumplió.
+        const second = await start({ mode: 'challenge' }).expect(409);
+        expect(second.body).toMatchObject({
+          code: 'NOTHING_TO_STUDY',
+          details: { reason: 'challenge-limit' },
+        });
+
+        // Al día siguiente (día local del usuario) vuelve a haber reto.
+        clock.advanceDays(1);
+        const next = (await start({ mode: 'challenge' }).expect(201))
+          .body as StudySessionDto;
+        expect(next.exercises).toHaveLength(2);
+        expect(next.exercises.every((e) => e.isNew)).toBe(true);
+        await answerAll(next);
+        await complete(next.id).expect(200);
+
+        // Agotadas las B1 con cupo aún libre: no-challenge.
+        const none = await start({ mode: 'challenge' }).expect(409);
+        expect(none.body).toMatchObject({
+          details: { reason: 'no-challenge' },
+        });
+      } finally {
+        await dataSource.query(
+          'TRUNCATE attempts, study_sessions, user_words, user_achievements',
+        );
+        await dataSource.query('DELETE FROM words WHERE id = ANY($1)', [
+          extraIds,
+        ]);
+        extraIds.forEach((id) => byId.delete(id));
+      }
+    });
+
+    it('un B2 no tiene reto con los fixtures (no hay palabras C1)', async () => {
+      const response = await start({ mode: 'challenge' }).expect(409);
+      expect(response.body).toMatchObject({
+        details: { reason: 'no-challenge' },
+      });
     });
   });
 
@@ -804,7 +1103,10 @@ describe('Sesiones de estudio (e2e)', () => {
       await dataSource.query('TRUNCATE study_sessions CASCADE');
       await setNewWordsPerDay(0);
       const response = await start().expect(409);
-      expect(response.body).toMatchObject({ code: 'NOTHING_TO_STUDY' });
+      expect(response.body).toMatchObject({
+        code: 'NOTHING_TO_STUDY',
+        details: { reason: 'up-to-date' },
+      });
     });
 
     it('sesión inexistente o de otro usuario: 404 SESSION_NOT_FOUND', async () => {
@@ -1050,5 +1352,20 @@ describe('Sesiones de estudio (e2e)', () => {
     expect(Object.keys(schemas.ChoiceHintDto.properties)).toEqual([
       'eliminatedOptionIds',
     ]);
+    // `details`: errores por campo (array) u objeto libre (fase 7).
+    expect(schemas.ErrorResponseDto.properties.details).toEqual(
+      expect.objectContaining({
+        oneOf: [
+          {
+            type: 'array',
+            items: { $ref: '#/components/schemas/ErrorDetailDto' },
+          },
+          { type: 'object', additionalProperties: true },
+        ],
+      }),
+    );
+    expect(schemas.ErrorResponseDto.properties.details).not.toHaveProperty(
+      'type',
+    );
   });
 });

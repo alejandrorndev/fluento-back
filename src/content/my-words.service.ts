@@ -37,8 +37,8 @@ export class MyWordsService {
   ) {}
 
   /** Las palabras propias del usuario, paginadas como `/words`. */
-  list(userId: string, query: ListMyWordsQueryDto): Promise<WordPageDto> {
-    return this.words.list(userId, query, { onlyMine: true });
+  list(user: User, query: ListMyWordsQueryDto): Promise<WordPageDto> {
+    return this.words.list(user, query, { onlyMine: true });
   }
 
   /**
@@ -81,7 +81,7 @@ export class MyWordsService {
         manager,
         user.id,
       );
-      return { ...toWordDto(word, null), newAchievements };
+      return { ...toWordDto(word, null, user.cefrLevel), newAchievements };
     });
   }
 
@@ -100,7 +100,7 @@ export class MyWordsService {
         userId: user.id,
         wordId: word.id,
       });
-      return toWordDto(word, progress);
+      return toWordDto(word, progress, user.cefrLevel);
     });
   }
 

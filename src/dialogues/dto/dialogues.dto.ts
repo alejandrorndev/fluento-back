@@ -5,6 +5,7 @@ import {
 } from '../../achievements/dto/achievement.dto.js';
 import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
 import { gameConfig } from '../../common/game.config.js';
+import { LEVEL_STATES, type LevelState } from '../../common/level-window.js';
 import { AnswerStatsDto } from '../../gamification/dto/stats.dto.js';
 import { ProgressUpdateDto } from '../../progress-award/dto/progress-update.dto.js';
 import {
@@ -71,10 +72,18 @@ export class DialogueSummaryDto {
 
   @ApiProperty({
     description:
-      'Es del nivel del usuario (`cefrLevel` de `/me`). Todos los diálogos se pueden jugar; esto solo los destaca.',
+      'Es del nivel del usuario (`cefrLevel` de `/me`); solo lo destaca. Si se puede jugar lo dice `levelState`.',
     example: true,
   })
   recommended: boolean;
+
+  @ApiProperty({
+    enum: LEVEL_STATES,
+    description:
+      'Estado según el nivel del usuario: `available` (su nivel o inferior), `challenge` (un nivel por encima: reto opcional) o `locked` (dos o más por encima: se ve con candado y la partida no se puede empezar; 403 `CONTENT_LEVEL_LOCKED`). Una partida ya activa se puede terminar aunque el diálogo haya quedado `locked`.',
+    example: 'available',
+  })
+  levelState: LevelState;
 
   @ApiProperty({
     type: 'integer',
@@ -354,6 +363,13 @@ export class DashboardDialogueNextDto {
 
   @ApiProperty({ enum: CEFR_LEVELS, example: 'A1' })
   cefrLevel: CefrLevel;
+
+  @ApiProperty({
+    description:
+      'Es un reto: un nivel por encima del usuario (`levelState = challenge`).',
+    example: false,
+  })
+  isChallenge: boolean;
 }
 
 /** Bloque `dialogues` de `GET /dashboard`. */
@@ -362,7 +378,7 @@ export class DashboardDialoguesDto {
     type: DashboardDialogueNextDto,
     nullable: true,
     description:
-      'El primer diálogo recomendado (del nivel del usuario) sin completar, por `order`; si no hay, el primero sin completar. null si los completó todos o si no hay diálogos.',
+      'El primer diálogo recomendado (del nivel del usuario) sin completar, por `order`; si no hay, el primero `available` sin completar; si no, el primer `challenge` sin completar (con `isChallenge`). Nunca uno `locked`. null si no queda ninguno.',
   })
   next: DashboardDialogueNextDto | null;
 

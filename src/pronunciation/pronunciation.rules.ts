@@ -29,11 +29,12 @@ export interface PronunciationCandidate {
 
 /**
  * Prioridad de un nivel para el usuario: 0 su nivel, luego los inferiores del
- * más cercano al más lejano y, solo si aún falta contenido, los superiores.
+ * más cercano al más lejano. Los superiores no están disponibles (fase 7,
+ * corte 7.1): `null`, y nunca se eligen.
  */
-function levelPriority(candidate: CefrLevel, user: CefrLevel): number {
+function levelPriority(candidate: CefrLevel, user: CefrLevel): number | null {
   const diff = CEFR_LEVELS.indexOf(candidate) - CEFR_LEVELS.indexOf(user);
-  return diff <= 0 ? -diff : CEFR_LEVELS.length + diff;
+  return diff <= 0 ? -diff : null;
 }
 
 /** `true` si el texto sirve como frase: de 3 a 8 palabras normalizadas. */
@@ -51,9 +52,10 @@ export function textKey(text: string): string {
 }
 
 /**
- * Elige hasta `count` candidatos: primero los del nivel del usuario, luego
- * los del nivel inmediatamente inferior (y los siguientes hacia abajo) y, en
- * último caso, los superiores; al azar dentro de cada nivel. No repite textos
+ * Elige hasta `count` candidatos: primero los del nivel del usuario y luego
+ * los del nivel inmediatamente inferior (y los siguientes hacia abajo); al
+ * azar dentro de cada nivel. Nunca los de niveles superiores (fase 7: solo
+ * contenido `available`). No repite textos
  * (comparados ya normalizados) ni los de `exclude`, y descarta los vacíos.
  */
 export function pickCandidates(
@@ -66,6 +68,7 @@ export function pickCandidates(
   const byPriority = new Map<number, PronunciationCandidate[]>();
   for (const candidate of candidates) {
     const priority = levelPriority(candidate.cefrLevel, level);
+    if (priority === null) continue;
     byPriority.set(priority, [...(byPriority.get(priority) ?? []), candidate]);
   }
   const ordered = [...byPriority.keys()]
@@ -87,7 +90,8 @@ export function pickCandidates(
 /**
  * Los ítems de una sesión nueva: `words` palabras y luego `phrases` frases
  * (de 3 a 8 palabras), sin repetir textos. Si falta contenido del nivel, se
- * completa con el inferior; si falta del todo, la sesión tiene menos ítems.
+ * completa con el inferior (nunca con el superior); si falta del todo, la
+ * sesión tiene menos ítems.
  */
 export function pickItems(
   input: {

@@ -66,7 +66,7 @@ export class MyWordsController {
     @CurrentUser() user: User,
     @Query() query: ListMyWordsQueryDto,
   ): Promise<WordPageDto> {
-    return this.myWords.list(user.id, query);
+    return this.myWords.list(user, query);
   }
 
   @Post()

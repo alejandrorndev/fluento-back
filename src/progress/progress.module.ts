@@ -12,6 +12,7 @@ import { StudyModule } from '../study/study.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { DashboardController } from './dashboard.controller.js';
 import { DashboardService } from './dashboard.service.js';
+import { LevelUpService } from './level-up.service.js';
 
 /** Progreso del usuario: el panel de inicio (spec 2.2). */
 @Module({
@@ -29,6 +30,6 @@ import { DashboardService } from './dashboard.service.js';
     PronunciationModule,
   ],
   controllers: [DashboardController],
-  providers: [DashboardService],
+  providers: [DashboardService, LevelUpService],
 })
 export class ProgressModule {}

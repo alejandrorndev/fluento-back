@@ -11,6 +11,9 @@ import { GrammarAttempt } from '../grammar/grammar-attempt.entity.js';
 import { GrammarLesson } from '../grammar/grammar-lesson.entity.js';
 import { UserGrammarLesson } from '../grammar/user-grammar-lesson.entity.js';
 import { ListeningSession } from '../listening/listening-session.entity.js';
+import { PlacementAttempt } from '../placement/placement-attempt.entity.js';
+import { PlacementItem } from '../placement/placement-item.entity.js';
+import { PlacementResponse } from '../placement/placement-response.entity.js';
 import { PronunciationSession } from '../pronunciation/pronunciation-session.entity.js';
 import { UserWord } from '../review/user-word.entity.js';
 import { StoryRun } from '../stories/story-run.entity.js';
@@ -49,4 +52,7 @@ export const ENTITIES = [
   PronunciationSession,
   Session,
   PasswordResetToken,
+  PlacementItem,
+  PlacementAttempt,
+  PlacementResponse,
 ];

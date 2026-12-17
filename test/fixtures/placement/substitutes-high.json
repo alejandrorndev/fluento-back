@@ -1,0 +1,84 @@
+{
+  "items": [
+    {
+      "id": "sub-s2ha-06",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "Question for sub-s2ha-06?",
+      "passage": "Short fixture text for sub-s2ha-06.",
+      "audioText": null,
+      "options": [
+        "alpha sub-s2ha-06",
+        "bravo sub-s2ha-06",
+        "charlie sub-s2ha-06",
+        "delta sub-s2ha-06"
+      ],
+      "answer": "bravo sub-s2ha-06",
+      "profileRef": "Fixture B1 reading",
+      "substituteFor": "s2ha-06"
+    },
+    {
+      "id": "sub-s2ha-12",
+      "level": "B2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "A",
+      "prompt": "Question for sub-s2ha-12?",
+      "passage": "Short fixture text for sub-s2ha-12.",
+      "audioText": null,
+      "options": [
+        "alpha sub-s2ha-12",
+        "bravo sub-s2ha-12",
+        "charlie sub-s2ha-12",
+        "delta sub-s2ha-12"
+      ],
+      "answer": "bravo sub-s2ha-12",
+      "profileRef": "Fixture B2 reading",
+      "substituteFor": "s2ha-12"
+    },
+    {
+      "id": "sub-s2hb-06",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Question for sub-s2hb-06?",
+      "passage": "Short fixture text for sub-s2hb-06.",
+      "audioText": null,
+      "options": [
+        "alpha sub-s2hb-06",
+        "bravo sub-s2hb-06",
+        "charlie sub-s2hb-06",
+        "delta sub-s2hb-06"
+      ],
+      "answer": "bravo sub-s2hb-06",
+      "profileRef": "Fixture B1 reading",
+      "substituteFor": "s2hb-06"
+    },
+    {
+      "id": "sub-s2hb-12",
+      "level": "B2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Question for sub-s2hb-12?",
+      "passage": "Short fixture text for sub-s2hb-12.",
+      "audioText": null,
+      "options": [
+        "alpha sub-s2hb-12",
+        "bravo sub-s2hb-12",
+        "charlie sub-s2hb-12",
+        "delta sub-s2hb-12"
+      ],
+      "answer": "bravo sub-s2hb-12",
+      "profileRef": "Fixture B2 reading",
+      "substituteFor": "s2hb-12"
+    }
+  ]
+}

@@ -91,7 +91,7 @@ describe('isPhraseCandidate', () => {
 });
 
 describe('pickCandidates', () => {
-  it('prefiere el nivel del usuario, luego el inferior y al final los superiores', () => {
+  it('prefiere el nivel del usuario, luego el inferior y nunca los superiores', () => {
     const pool = [
       candidate('above', 'B2'),
       candidate('far-below', 'A1'),
@@ -102,7 +102,6 @@ describe('pickCandidates', () => {
       'same',
       'below',
       'far-below',
-      'above',
     ]);
     expect(pickCandidates(pool, 'B1', 2, keep).map((c) => c.textEn)).toEqual([
       'same',
@@ -134,6 +133,12 @@ describe('pickCandidates', () => {
         (c) => c.textEn,
       ),
     ).toEqual(['Delay', 'room']);
+  });
+
+  it('sin contenido de su nivel o inferior no elige ninguno', () => {
+    const pool = [candidate('next', 'B2'), candidate('far', 'C1')];
+    expect(pickCandidates(pool, 'B1', 5, keep)).toEqual([]);
+    expect(pickCandidates([candidate('x', 'A2')], 'A1', 5, keep)).toEqual([]);
   });
 
   it('devuelve menos si no alcanza', () => {
@@ -203,7 +208,7 @@ describe('pickItems', () => {
     expect(new Set(items.map((i) => i.itemId)).size).toBe(8);
   });
 
-  it('completa las frases con el nivel inferior antes que con el superior', () => {
+  it('completa las frases con el nivel inferior y nunca con el superior', () => {
     const items = pickItems({
       words,
       phrases: phrases.filter((p) => p.textEn !== 'book a room now'),
@@ -218,6 +223,17 @@ describe('pickItems', () => {
       'There is a two-hour delay.',
       'Can I get a coffee, please?',
     ]);
+  });
+
+  it('sin frases de su nivel o inferior la sesión no completa con las superiores', () => {
+    const items = pickItems({
+      words,
+      phrases: [line('I would like the soup today.', 'B2')],
+      level: 'B1',
+      random: keep,
+      newId,
+    });
+    expect(items.filter((i) => i.kind === 'phrase')).toEqual([]);
   });
 
   it('con poco contenido la sesión es más corta', () => {

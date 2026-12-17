@@ -3,7 +3,18 @@
  * no dependen de Nest ni del entorno.
  */
 export const gameConfig = {
-  session: { maxExercises: 15, maxRetriesPerWord: 1, extraNewWords: 10 },
+  session: {
+    maxExercises: 15,
+    maxRetriesPerWord: 1,
+    /**
+     * Palabras nuevas de una sesión `extra`. Además, en un día las sesiones
+     * `extra` traen como mucho `newWordsPerDay` nuevas por encima del cupo
+     * diario (fase 7, D4).
+     */
+    extraNewWords: 10,
+    /** Palabras nuevas del nivel siguiente en una sesión `challenge` (D2). */
+    challengeNewWords: 5,
+  },
   boxes: { min: 1, max: 5, intervalDays: { 1: 1, 2: 2, 3: 4, 4: 8, 5: 16 } },
   exerciseTypeByBox: {
     1: 'choice',

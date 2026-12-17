@@ -1,12 +1,18 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { DashboardAchievementsDto } from '../../achievements/dto/achievement.dto.js';
-import { CEFR_LEVELS, type CefrLevel } from '../../common/cefr-level.js';
+import {
+  CEFR_LEVELS,
+  type CefrLevel,
+  SELECTABLE_CEFR_LEVELS,
+  type SelectableCefrLevel,
+} from '../../common/cefr-level.js';
 import { MeStatsDto } from '../../gamification/dto/stats.dto.js';
 import { DashboardDialoguesDto } from '../../dialogues/dto/dialogues.dto.js';
 import { DashboardGrammarDto } from '../../grammar/dto/grammar.dto.js';
 import { DashboardListeningDto } from '../../listening/dto/listening.dto.js';
 import { DashboardPronunciationDto } from '../../pronunciation/dto/pronunciation.dto.js';
 import { DashboardStoriesDto } from '../../stories/dto/stories.dto.js';
+import { LEVEL_SOURCES, type LevelSource } from '../../users/level-source.js';
 
 /** El usuario actual, resumido para el saludo. */
 export class DashboardUserDto {
@@ -22,6 +28,16 @@ export class DashboardUserDto {
     example: true,
   })
   levelChosen: boolean;
+
+  @ApiProperty({
+    enum: LEVEL_SOURCES,
+    enumName: 'LevelSource',
+    nullable: true,
+    description:
+      'De dónde salió el nivel: `default` (lo puso la app), `manual` (lo eligió el usuario) o `placement` (examen de nivel). Lo mismo que `GET /me`.',
+    example: 'default',
+  })
+  levelSource: LevelSource | null;
 }
 
 /** Lo que toca estudiar hoy (en la zona del usuario). */
@@ -38,7 +54,7 @@ export class DashboardTodayDto {
     type: 'integer',
     minimum: 0,
     description:
-      'Palabras nuevas que se pueden estudiar hoy: el menor entre el cupo diario restante y las palabras nunca vistas.',
+      'Palabras nuevas que se pueden estudiar hoy: el menor entre el cupo diario restante y `unseenWords` (solo palabras disponibles para su nivel).',
     example: 10,
   })
   newWordsAvailable: number;
@@ -47,10 +63,26 @@ export class DashboardTodayDto {
     type: 'integer',
     minimum: 0,
     description:
-      'Palabras que el usuario nunca vio (las del seed y sus palabras propias), sin filtro de tema y sin mirar el cupo diario. Si es mayor que 0 se puede pedir una sesión `extra` para aprender más.',
+      'Palabras disponibles que el usuario nunca vio: las del seed de su nivel o inferiores y sus palabras propias (de cualquier nivel), sin filtro de tema y sin mirar el cupo diario. Si es mayor que 0 se puede pedir una sesión `extra` para aprender más.',
     example: 335,
   })
   unseenWords: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Palabras empezadas que están en pausa: del seed dos o más niveles por encima del usuario (p. ej. tras bajar de nivel). Las del nivel reto (uno por encima) no están en pausa: siguen en el repaso. Las pausadas no salen en repasos ni cuentan en `dueReviews`; vuelven al subir de nivel.',
+    example: 0,
+  })
+  pausedWords: number;
+
+  @ApiProperty({
+    description:
+      'Ya vio todas las palabras disponibles para su nivel (`unseenWords = 0`): toca repasar para consolidar, probar un reto o subir de nivel. No implica `levelUp`.',
+    example: false,
+  })
+  levelExhausted: boolean;
 
   @ApiProperty({
     type: String,
@@ -100,6 +132,24 @@ export class DashboardVocabularyDto {
   mastered: number;
 }
 
+/** Sugerencia de subir de nivel (fase 7, D5). */
+export class DashboardLevelUpDto {
+  @ApiProperty({
+    enum: SELECTABLE_CEFR_LEVELS,
+    description: 'Nivel al que se sugiere subir: el siguiente seleccionable.',
+    example: 'A2',
+  })
+  nextLevel: SelectableCefrLevel;
+
+  @ApiProperty({
+    enum: ['mastery'],
+    description:
+      '`mastery`: al menos el 80 % de las palabras del seed de su nivel en caja >= 3 y toda la gramática de su nivel aprobada (o el nivel no tiene gramática).',
+    example: 'mastery',
+  })
+  reason: 'mastery';
+}
+
 /** Respuesta de `GET /dashboard`. */
 export class DashboardDto {
   @ApiProperty({ type: DashboardUserDto })
@@ -116,6 +166,14 @@ export class DashboardDto {
 
   @ApiProperty({ type: DashboardVocabularyDto })
   vocabulary: DashboardVocabularyDto;
+
+  @ApiProperty({
+    type: DashboardLevelUpDto,
+    nullable: true,
+    description:
+      'Sugerencia de subir de nivel. null si no se cumple la condición, si ya está en B2 (no hay nivel seleccionable por encima) o si pulsó "Ahora no" (`POST /me/level-up/dismiss`) hace menos de 7 días.',
+  })
+  levelUp: DashboardLevelUpDto | null;
 
   @ApiProperty({
     type: DashboardGrammarDto,

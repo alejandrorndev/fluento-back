@@ -2,6 +2,7 @@ import { Controller, Get, Param, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
+  ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -22,6 +23,11 @@ const INVALID_SLUG = {
   type: ErrorResponseDto,
   description: 'VALIDATION_ERROR: `slug` inválido.',
 };
+const CONTENT_LEVEL_LOCKED = {
+  type: ErrorResponseDto,
+  description:
+    'CONTENT_LEVEL_LOCKED: está dos o más niveles por encima del usuario (`levelState = locked`); `details.requiredLevel` es el nivel del usuario con el que deja de estar bloqueado (pasa a reto): el anterior al suyo. Una partida ya activa se puede terminar.',
+};
 const DIALOGUE_NOT_FOUND = {
   type: ErrorResponseDto,
   description: 'DIALOGUE_NOT_FOUND: el diálogo no existe.',
@@ -36,7 +42,7 @@ export class DialoguesController {
   @ApiOperation({
     summary: 'Catálogo de diálogos, con el progreso del usuario',
     description:
-      'Diálogos ordenados por `order`. Todos se pueden jugar; `recommended` marca los del nivel del usuario.',
+      'Diálogos ordenados por `order`, con `levelState` según el nivel del usuario (`locked` no se puede empezar); `recommended` marca los de su nivel.',
   })
   @ApiOkResponse({ type: [DialogueSummaryDto] })
   list(@CurrentUser() user: User): Promise<DialogueSummaryDto[]> {
@@ -44,7 +50,11 @@ export class DialoguesController {
   }
 
   @Get(':slug')
-  @ApiOperation({ summary: 'Un diálogo, con su objetivo' })
+  @ApiOperation({
+    summary: 'Un diálogo, con su objetivo',
+    description:
+      'También responde 200 si el diálogo está `locked` (el cliente muestra el candado).',
+  })
   @ApiOkResponse({ type: DialogueDetailDto })
   @ApiBadRequestResponse(INVALID_SLUG)
   @ApiNotFoundResponse(DIALOGUE_NOT_FOUND)
@@ -59,10 +69,11 @@ export class DialoguesController {
   @ApiOperation({
     summary: 'Empieza una partida del diálogo',
     description:
-      'Crea una partida en el primer nodo, con las 3 opciones barajadas y con ids opacos, sin calidad ni feedback. Si había una partida activa de este diálogo, se abandona (sin puntos ni progreso).',
+      'Crea una partida en el primer nodo, con las 3 opciones barajadas y con ids opacos, sin calidad ni feedback. Si había una partida activa de este diálogo, se abandona (sin puntos ni progreso). 403 si el diálogo está `locked`.',
   })
   @ApiCreatedResponse({ type: DialogueRunDto })
   @ApiBadRequestResponse(INVALID_SLUG)
+  @ApiForbiddenResponse(CONTENT_LEVEL_LOCKED)
   @ApiNotFoundResponse(DIALOGUE_NOT_FOUND)
   startRun(
     @CurrentUser() user: User,

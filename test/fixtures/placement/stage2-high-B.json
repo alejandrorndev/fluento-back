@@ -1,0 +1,244 @@
+{
+  "items": [
+    {
+      "id": "s2hb-01",
+      "level": "B1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Item s2hb-01: she ___ here.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "alpha s2hb-01",
+        "bravo s2hb-01",
+        "charlie s2hb-01",
+        "delta s2hb-01"
+      ],
+      "answer": "alpha s2hb-01",
+      "profileRef": "Fixture B1 grammar",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-02",
+      "level": "B1",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Item s2hb-02: she ___ here.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "alpha s2hb-02",
+        "bravo s2hb-02",
+        "charlie s2hb-02",
+        "delta s2hb-02"
+      ],
+      "answer": "bravo s2hb-02",
+      "profileRef": "Fixture B1 grammar",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-03",
+      "level": "B1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Question for s2hb-03?",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "alpha s2hb-03",
+        "bravo s2hb-03",
+        "charlie s2hb-03",
+        "delta s2hb-03"
+      ],
+      "answer": "charlie s2hb-03",
+      "profileRef": "Fixture B1 vocabulary",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-04",
+      "level": "B1",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Question for s2hb-04?",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "alpha s2hb-04",
+        "bravo s2hb-04",
+        "charlie s2hb-04",
+        "delta s2hb-04"
+      ],
+      "answer": "delta s2hb-04",
+      "profileRef": "Fixture B1 vocabulary",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-05",
+      "level": "B1",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Question for s2hb-05?",
+      "passage": "Short fixture text for s2hb-05.",
+      "audioText": null,
+      "options": [
+        "alpha s2hb-05",
+        "bravo s2hb-05",
+        "charlie s2hb-05",
+        "delta s2hb-05"
+      ],
+      "answer": "alpha s2hb-05",
+      "profileRef": "Fixture B1 reading",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-06",
+      "level": "B1",
+      "skill": "listening",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Question for s2hb-06?",
+      "passage": null,
+      "audioText": "s2hb-06 word word word word word word word word word word word",
+      "options": [
+        "alpha s2hb-06",
+        "bravo s2hb-06",
+        "charlie s2hb-06",
+        "delta s2hb-06"
+      ],
+      "answer": "bravo s2hb-06",
+      "profileRef": "Fixture B1 listening",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-07",
+      "level": "B2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Item s2hb-07: she ___ here.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "alpha s2hb-07",
+        "bravo s2hb-07",
+        "charlie s2hb-07",
+        "delta s2hb-07"
+      ],
+      "answer": "charlie s2hb-07",
+      "profileRef": "Fixture B2 grammar",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-08",
+      "level": "B2",
+      "skill": "grammar",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Item s2hb-08: she ___ here.",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "alpha s2hb-08",
+        "bravo s2hb-08",
+        "charlie s2hb-08",
+        "delta s2hb-08"
+      ],
+      "answer": "delta s2hb-08",
+      "profileRef": "Fixture B2 grammar",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-09",
+      "level": "B2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Question for s2hb-09?",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "alpha s2hb-09",
+        "bravo s2hb-09",
+        "charlie s2hb-09",
+        "delta s2hb-09"
+      ],
+      "answer": "alpha s2hb-09",
+      "profileRef": "Fixture B2 vocabulary",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-10",
+      "level": "B2",
+      "skill": "vocabulary",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Question for s2hb-10?",
+      "passage": null,
+      "audioText": null,
+      "options": [
+        "alpha s2hb-10",
+        "bravo s2hb-10",
+        "charlie s2hb-10",
+        "delta s2hb-10"
+      ],
+      "answer": "bravo s2hb-10",
+      "profileRef": "Fixture B2 vocabulary",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-11",
+      "level": "B2",
+      "skill": "reading",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Question for s2hb-11?",
+      "passage": "Short fixture text for s2hb-11.",
+      "audioText": null,
+      "options": [
+        "alpha s2hb-11",
+        "bravo s2hb-11",
+        "charlie s2hb-11",
+        "delta s2hb-11"
+      ],
+      "answer": "charlie s2hb-11",
+      "profileRef": "Fixture B2 reading",
+      "substituteFor": null
+    },
+    {
+      "id": "s2hb-12",
+      "level": "B2",
+      "skill": "listening",
+      "stage": 2,
+      "block": "high",
+      "form": "B",
+      "prompt": "Question for s2hb-12?",
+      "passage": null,
+      "audioText": "s2hb-12 word word word word word word word word word word word word word word",
+      "options": [
+        "alpha s2hb-12",
+        "bravo s2hb-12",
+        "charlie s2hb-12",
+        "delta s2hb-12"
+      ],
+      "answer": "delta s2hb-12",
+      "profileRef": "Fixture B2 listening",
+      "substituteFor": null
+    }
+  ]
+}

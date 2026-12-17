@@ -3,6 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
+import type { CefrLevel } from '../src/common/cefr-level.js';
 import { CLOCK } from '../src/common/clock/clock.js';
 import { FakeClock } from '../src/common/clock/testing/fake-clock.js';
 import {
@@ -23,6 +24,7 @@ import type { DashboardDto } from '../src/progress/dto/dashboard.dto.js';
 import { runSeed } from '../src/seed/run-seed.js';
 import type { Random } from '../src/study/exercise.rules.js';
 import { RANDOM } from '../src/study/random.js';
+import { setUserLevel } from './level-helpers.js';
 import { createTestApp } from './setup-e2e.js';
 
 const CONTENT = join(import.meta.dirname, 'fixtures', 'content');
@@ -79,6 +81,9 @@ describe('Gramática (e2e)', () => {
     (await answer(id, body).expect(201)).body as GrammarAnswerResultDto;
   const getAttempt = (id: string) =>
     http().get(`/api/v1/grammar/attempts/${id}`);
+
+  const setLevel = (level: CefrLevel) =>
+    setUserLevel(dataSource, userId, level);
 
   const statsRow = async (): Promise<StatsRow> => {
     const [row] = await dataSource.query<StatsRow[]>(
@@ -185,6 +190,9 @@ describe('Gramática (e2e)', () => {
        WHERE user_id = $1`,
       [userId],
     );
+    // El camino depende del nivel: A1 conserva el camino secuencial completo
+    // de los fixtures (A1, A1 y A2 como reto).
+    await setLevel('A1');
     clock.set(START);
   });
 
@@ -225,6 +233,8 @@ describe('Gramática (e2e)', () => {
         cefrLevel: 'A1',
         summaryEs: 'Resumen de la lección 1.',
         status: 'available',
+        levelState: 'available',
+        review: false,
         bestScore: null,
         total: 10,
         openAttemptId: null,
@@ -233,6 +243,8 @@ describe('Gramática (e2e)', () => {
         slug: LESSON_2,
         order: 2,
         status: 'locked',
+        levelState: 'available',
+        review: false,
         bestScore: null,
       }),
       expect.objectContaining({
@@ -240,6 +252,8 @@ describe('Gramática (e2e)', () => {
         order: 3,
         cefrLevel: 'A2',
         status: 'locked',
+        levelState: 'challenge',
+        review: false,
       }),
     ]);
   });
@@ -255,6 +269,8 @@ describe('Gramática (e2e)', () => {
       cefrLevel: 'A1',
       summaryEs: 'Resumen de la lección 1.',
       status: 'available',
+      levelState: 'available',
+      review: false,
       bestScore: null,
       total: 10,
       openAttemptId: null,
@@ -1028,6 +1044,174 @@ describe('Gramática (e2e)', () => {
     });
   });
 
+  describe('según el nivel del usuario', () => {
+    const B1_LESSON = 'b1-basics';
+    const lessonStates = async () =>
+      (await list()).map(({ slug, status, levelState, review }) => ({
+        slug,
+        status,
+        levelState,
+        review,
+      }));
+    const nextLesson = async () =>
+      ((await http().get('/api/v1/dashboard').expect(200)).body as DashboardDto)
+        .grammar.nextLesson?.slug ?? null;
+
+    beforeAll(async () => {
+      // Una lección B1 (copia de la 3) para probar el bloqueo por nivel.
+      await dataSource.query(
+        `INSERT INTO grammar_lessons (slug, "order", title, cefr_level, summary_es, content, exercises)
+         SELECT $2, 4, 'Lección B1 (prueba)', 'B1', summary_es, content, exercises
+         FROM grammar_lessons WHERE slug = $1`,
+        [LESSON_3, B1_LESSON],
+      );
+    });
+
+    afterAll(async () => {
+      await dataSource.query('DELETE FROM grammar_lessons WHERE slug = $1', [
+        B1_LESSON,
+      ]);
+    });
+
+    it('A1: camino A1 → A2 (reto) y B1 bloqueado por nivel con CONTENT_LEVEL_LOCKED', async () => {
+      await expect(lessonStates()).resolves.toEqual([
+        {
+          slug: LESSON_1,
+          status: 'available',
+          levelState: 'available',
+          review: false,
+        },
+        {
+          slug: LESSON_2,
+          status: 'locked',
+          levelState: 'available',
+          review: false,
+        },
+        {
+          slug: LESSON_3,
+          status: 'locked',
+          levelState: 'challenge',
+          review: false,
+        },
+        {
+          slug: B1_LESSON,
+          status: 'locked',
+          levelState: 'locked',
+          review: false,
+        },
+      ]);
+      // Ver la lección sí (D7); empezar un intento nuevo no.
+      const byLevel = await http()
+        .get(`/api/v1/grammar/lessons/${B1_LESSON}`)
+        .expect(200);
+      expect(byLevel.body).toMatchObject({
+        slug: B1_LESSON,
+        status: 'locked',
+        levelState: 'locked',
+      });
+      const startByLevel = await start(B1_LESSON).expect(403);
+      expect(startByLevel.body).toMatchObject({
+        code: 'CONTENT_LEVEL_LOCKED',
+        details: { requiredLevel: 'A2' },
+      });
+      const sequential = await start(LESSON_3).expect(403);
+      expect(sequential.body).toMatchObject({ code: 'GRAMMAR_LESSON_LOCKED' });
+
+      // Aprobar la última de A1 abre la primera del reto, nunca la B1.
+      await play(LESSON_1, 8);
+      const result = await play(LESSON_2, 8);
+      expect(result.unlockedLesson).toEqual({
+        slug: LESSON_3,
+        title: expect.any(String) as unknown,
+      });
+      const last = await play(LESSON_3, 8);
+      expect(last.unlockedLesson).toBeNull();
+      await expect(nextLesson()).resolves.toBeNull();
+      await start(B1_LESSON).expect(403);
+    });
+
+    it('A2: A1 es repaso; el camino empieza en A2 y B1 es el reto', async () => {
+      await setLevel('A2');
+      await expect(lessonStates()).resolves.toEqual([
+        {
+          slug: LESSON_1,
+          status: 'available',
+          levelState: 'available',
+          review: true,
+        },
+        {
+          slug: LESSON_2,
+          status: 'available',
+          levelState: 'available',
+          review: true,
+        },
+        {
+          slug: LESSON_3,
+          status: 'available',
+          levelState: 'available',
+          review: false,
+        },
+        {
+          slug: B1_LESSON,
+          status: 'locked',
+          levelState: 'challenge',
+          review: false,
+        },
+      ]);
+      await expect(nextLesson()).resolves.toBe(LESSON_3);
+      // El repaso se abre sin orden y aprobarlo no abre nada.
+      const review = await play(LESSON_2, 8);
+      expect(review).toMatchObject({ firstPass: true, unlockedLesson: null });
+      await expect(nextLesson()).resolves.toBe(LESSON_3);
+
+      const own = await play(LESSON_3, 8);
+      expect(own.unlockedLesson).toEqual({
+        slug: B1_LESSON,
+        title: 'Lección B1 (prueba)',
+      });
+      await expect(nextLesson()).resolves.toBe(B1_LESSON);
+    });
+
+    it('B2: todo es repaso y el panel no propone lección', async () => {
+      await setLevel('B2');
+      const states = await lessonStates();
+      expect(states.every((s) => s.review && s.status === 'available')).toBe(
+        true,
+      );
+      await expect(nextLesson()).resolves.toBeNull();
+      await http().get(`/api/v1/grammar/lessons/${B1_LESSON}`).expect(200);
+    });
+
+    it('un intento abierto de una lección que quedó bloqueada al bajar de nivel se puede terminar (D7)', async () => {
+      await setLevel('B1');
+      const attempt = await startOk(B1_LESSON);
+      const right = await answersFor(attempt.id, () => true);
+      await answerOk(attempt.id, right[0]);
+
+      await setLevel('A1');
+      expect(
+        (await list()).find((lesson) => lesson.slug === B1_LESSON),
+      ).toMatchObject({
+        status: 'locked',
+        levelState: 'locked',
+        openAttemptId: attempt.id,
+      });
+      // Empezar devuelve el abierto para continuarlo, no uno nuevo.
+      const resumed = (await start(B1_LESSON).expect(200))
+        .body as GrammarAttemptDto;
+      expect(resumed.id).toBe(attempt.id);
+      await getAttempt(attempt.id).expect(200);
+      for (const body of right.slice(1)) {
+        await answerOk(attempt.id, body);
+      }
+      const result = (await finish(attempt.id).expect(200))
+        .body as GrammarAttemptResultDto;
+      expect(result).toMatchObject({ passed: true, unlockedLesson: null });
+      // Terminado, ya no se puede empezar otro.
+      await start(B1_LESSON).expect(403);
+    });
+  });
+
   it('Swagger describe las rutas y los esquemas', async () => {
     const response = await http().get('/api/docs-json').expect(200);
     const document = response.body as {
@@ -1140,6 +1324,15 @@ describe('Gramática (e2e)', () => {
       schemas.GrammarLessonSummaryDto.properties.openAttemptId,
     ).toMatchObject({ type: 'string', nullable: true });
     expect(schemas.GrammarLessonSummaryDto.required).toContain('openAttemptId');
+    expect(schemas.GrammarLessonSummaryDto.properties.levelState).toMatchObject(
+      { enum: ['available', 'challenge', 'locked'] },
+    );
+    expect(schemas.GrammarLessonSummaryDto.properties.review).toMatchObject({
+      type: 'boolean',
+    });
+    expect(schemas.GrammarLessonSummaryDto.required).toEqual(
+      expect.arrayContaining(['levelState', 'review']),
+    );
     expect(schemas.SubmitGrammarAttemptDto.required ?? []).not.toContain(
       'answers',
     );

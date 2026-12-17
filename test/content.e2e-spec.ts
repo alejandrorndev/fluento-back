@@ -3,6 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
+import type { CefrLevel } from '../src/common/cefr-level.js';
 import {
   appConfig,
   type AppConfigType,
@@ -12,6 +13,7 @@ import type { WordPageDto } from '../src/content/dto/word.dto.js';
 import { ContentValidationError } from '../src/content/seed/content-validation.js';
 import { User } from '../src/users/user.entity.js';
 import { runSeed } from '../src/seed/run-seed.js';
+import { setUserLevel } from './level-helpers.js';
 import { createTestApp } from './setup-e2e.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'content');
@@ -45,6 +47,10 @@ describe('Contenido (e2e)', () => {
       storiesDir,
       defaultUserId,
     });
+
+  /** Fija el nivel del usuario fijo (la lista depende de él desde la fase 7). */
+  const setLevel = (level: CefrLevel) =>
+    setUserLevel(dataSource, defaultUserId, level);
 
   beforeAll(async () => {
     app = await createTestApp();
@@ -86,6 +92,9 @@ describe('Contenido (e2e)', () => {
         dialoguesInDatabase: 3,
         storiesInFiles: 3,
         storiesInDatabase: 3,
+        // Sin placementDir se carga el banco real (content/placement).
+        placementItemsInFiles: expect.any(Number) as number,
+        placementItemsInDatabase: expect.any(Number) as number,
         userCreated: true,
         statsCreated: true,
       });
@@ -95,7 +104,9 @@ describe('Contenido (e2e)', () => {
       expect(user).toMatchObject({
         name: 'Estudiante',
         timezone: 'America/Bogota',
-        cefrLevel: 'B1',
+        cefrLevel: 'A1',
+        levelSource: 'default',
+        levelChosenAt: null,
         newWordsPerDay: 10,
       });
       await expect(
@@ -277,6 +288,9 @@ describe('Contenido (e2e)', () => {
   describe('GET /api/v1/words', () => {
     let topics: Record<string, TopicDto>;
 
+    // B2: todas las palabras de los fixtures quedan disponibles.
+    beforeEach(() => setLevel('B2'));
+
     beforeAll(async () => {
       const response = await http().get('/api/v1/topics');
       topics = Object.fromEntries(
@@ -315,6 +329,7 @@ describe('Contenido (e2e)', () => {
             exampleEs: 'Tuvimos que posponer la reunión hasta el viernes.',
             partOfSpeech: 'verb',
             cefrLevel: 'B1',
+            levelState: 'available',
             topic: {
               id: topics.meetings.id,
               slug: 'meetings',
@@ -401,6 +416,7 @@ describe('Contenido (e2e)', () => {
       [{ box: 0 }, 'box'],
       [{ box: 6 }, 'box'],
       [{ box: 'nuevo' }, 'box'],
+      [{ scope: 'todas' }, 'scope'],
     ])(
       'parámetros inválidos %p responden 400 VALIDATION_ERROR',
       async (query, field) => {
@@ -420,6 +436,8 @@ describe('Contenido (e2e)', () => {
 
   describe('progreso del usuario en /topics y /words', () => {
     let wordIds: Record<string, string>;
+
+    beforeEach(() => setLevel('B2'));
 
     /** Fila de `user_words` del usuario actual. */
     const setProgress = (
@@ -548,6 +566,134 @@ describe('Contenido (e2e)', () => {
       const second = await page({ box: 'new', page: 2, pageSize: 3 });
       expect(second).toMatchObject({ total: 4, page: 2, pageSize: 3 });
       expect(terms(second)).toEqual(['luggage']);
+    });
+  });
+
+  describe('scope y levelState en /words (usuario A2)', () => {
+    // Fixtures: A2 late, luggage · B1 agenda, book, delay, postpone · B2 follow up.
+    beforeEach(() => setLevel('A2'));
+
+    beforeAll(async () => {
+      const start = (term: string) =>
+        dataSource.query(
+          `INSERT INTO user_words (user_id, word_id, box, next_review_on,
+             first_seen_on, last_reviewed_at)
+           SELECT $1, id, 2, '2026-12-12', '2026-12-01', now()
+           FROM words WHERE term = $2 AND source = 'seed'`,
+          [defaultUserId, term],
+        );
+      await start('agenda');
+      await start('follow up');
+      await start('late');
+      // Una palabra propia C1: siempre disponible, nunca pausada.
+      await dataSource.query(
+        `INSERT INTO words (term, meaning_es, example_en, example_es,
+           part_of_speech, cefr_level, topic_id, source, created_by)
+         SELECT 'zeal', 'celo', NULL, NULL, 'noun', 'C1', id, 'user', $1
+         FROM topics WHERE slug = 'meetings'`,
+        [defaultUserId],
+      );
+      await dataSource.query(
+        `INSERT INTO user_words (user_id, word_id, box, next_review_on,
+           first_seen_on, last_reviewed_at)
+         SELECT $1, id, 1, '2026-12-12', '2026-12-01', now()
+         FROM words WHERE term = 'zeal'`,
+        [defaultUserId],
+      );
+      // Otro usuario con progreso en todo: no cuenta para "paused".
+      const [{ id: other }] = await dataSource.query<{ id: string }[]>(
+        `INSERT INTO users (name, timezone, cefr_level, new_words_per_day)
+         VALUES ('Otra', 'America/Bogota', 'A2', 10) RETURNING id`,
+      );
+      await dataSource.query(
+        `INSERT INTO user_words (user_id, word_id, box, next_review_on, first_seen_on, last_reviewed_at)
+         SELECT $1, id, 2, '2026-12-12', '2026-12-01', now() FROM words WHERE source = 'seed'`,
+        [other],
+      );
+    });
+
+    afterAll(async () => {
+      await dataSource.query('TRUNCATE user_words');
+      await dataSource.query("DELETE FROM words WHERE source = 'user'");
+      await dataSource.query('DELETE FROM users WHERE id <> $1', [
+        defaultUserId,
+      ]);
+    });
+
+    const page = async (query: object = {}): Promise<WordPageDto> =>
+      (await http().get('/api/v1/words').query(query).expect(200))
+        .body as WordPageDto;
+
+    it('cada palabra trae su levelState; la propia siempre available', async () => {
+      const { items } = await page();
+
+      expect(
+        Object.fromEntries(items.map((item) => [item.term, item.levelState])),
+      ).toEqual({
+        agenda: 'challenge',
+        book: 'challenge',
+        delay: 'challenge',
+        'follow up': 'locked',
+        late: 'available',
+        luggage: 'available',
+        postpone: 'challenge',
+        zeal: 'available',
+      });
+    });
+
+    it.each([
+      [undefined, 8],
+      ['all', 8],
+    ])(
+      'scope=%s (por defecto) devuelve todo lo visible',
+      async (scope, total) => {
+        const body = await page(scope ? { scope } : {});
+        expect(body.total).toBe(total);
+      },
+    );
+
+    it('scope=mine: seed de su nivel o inferior y sus propias', async () => {
+      const body = await page({ scope: 'mine' });
+
+      expect(terms(body)).toEqual(['late', 'luggage', 'zeal']);
+      expect(body.total).toBe(3);
+    });
+
+    it('scope=paused: solo las empezadas dos o más niveles por encima (las del reto siguen en repaso)', async () => {
+      const body = await page({ scope: 'paused' });
+
+      // agenda (B1, reto de A2) está empezada pero no en pausa.
+      expect(terms(body)).toEqual(['follow up']);
+      expect(body.items.map((item) => item.levelState)).toEqual(['locked']);
+    });
+
+    it('scope=paused coincide con today.pausedWords del panel', async () => {
+      const body = await page({ scope: 'paused' });
+      const dashboard = (await http().get('/api/v1/dashboard').expect(200))
+        .body as { today: { pausedWords: number } };
+
+      expect(dashboard.today.pausedWords).toBe(body.total);
+    });
+
+    it('scope convive con cefrLevel exacto (intersección)', async () => {
+      expect(terms(await page({ scope: 'paused', cefrLevel: 'B2' }))).toEqual([
+        'follow up',
+      ]);
+      expect(terms(await page({ scope: 'paused', cefrLevel: 'B1' }))).toEqual(
+        [],
+      );
+      expect(terms(await page({ scope: 'mine', cefrLevel: 'B1' }))).toEqual([]);
+      expect(terms(await page({ scope: 'mine', cefrLevel: 'A2' }))).toEqual([
+        'late',
+        'luggage',
+      ]);
+    });
+
+    it('al subir de nivel, lo pausado vuelve a estar disponible', async () => {
+      await setLevel('B2');
+
+      expect(terms(await page({ scope: 'paused' }))).toEqual([]);
+      expect((await page({ scope: 'mine' })).total).toBe(8);
     });
   });
 

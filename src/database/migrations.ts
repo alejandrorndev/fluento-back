@@ -13,6 +13,8 @@ import { Pronunciation1797000000000 } from '../migrations/1797000000000-Pronunci
 import { Accounts1797010000000 } from '../migrations/1797010000000-Accounts.js';
 import { GrammarAnswers1797020000000 } from '../migrations/1797020000000-GrammarAnswers.js';
 import { PasswordResetTokens1797030000000 } from '../migrations/1797030000000-PasswordResetTokens.js';
+import { UserLevelDefaults1797040000000 } from '../migrations/1797040000000-UserLevelDefaults.js';
+import { Placement1797050000000 } from '../migrations/1797050000000-Placement.js';
 
 /**
  * Migraciones de la app, en orden. Se listan por clase, igual que las
@@ -37,4 +39,6 @@ export const MIGRATIONS = [
   Accounts1797010000000,
   GrammarAnswers1797020000000,
   PasswordResetTokens1797030000000,
+  UserLevelDefaults1797040000000,
+  Placement1797050000000,
 ];

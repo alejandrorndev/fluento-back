@@ -57,10 +57,15 @@ const ATTEMPT_NOT_FOUND = {
   description:
     'GRAMMAR_ATTEMPT_NOT_FOUND: el intento no existe o no es del usuario.',
 };
+const LESSON_SEQUENCE_LOCKED = {
+  type: ErrorResponseDto,
+  description:
+    'GRAMMAR_LESSON_LOCKED: la lección está bloqueada porque aún no se aprobó la anterior de su camino. Una lección bloqueada por nivel sí se puede ver (200 con `levelState = locked`).',
+};
 const LESSON_LOCKED = {
   type: ErrorResponseDto,
   description:
-    'GRAMMAR_LESSON_LOCKED: la lección está bloqueada (aún no se aprobó la anterior).',
+    'GRAMMAR_LESSON_LOCKED: la lección está bloqueada porque aún no se aprobó la anterior de su camino. CONTENT_LEVEL_LOCKED: la lección está dos o más niveles por encima del usuario (`details.requiredLevel`: nivel del usuario con el que deja de estar bloqueada, el anterior al de la lección).',
 };
 
 @ApiTags('grammar')
@@ -71,7 +76,7 @@ export class GrammarController {
   @Get('lessons')
   @ApiOperation({
     summary: 'Camino de lecciones de gramática, con su estado',
-    description: `Lecciones ordenadas por \`order\`. La primera está abierta; cada una se abre al aprobar la anterior (${passPercent} % de aciertos o más).`,
+    description: `Lecciones ordenadas por \`order\`, según el nivel del usuario. Las de niveles inferiores son repaso (\`review: true\`): siempre abiertas y opcionales. Las de su nivel y del siguiente (reto) forman el camino: la primera está abierta y cada una se abre al aprobar la anterior del camino (${passPercent} % de aciertos o más). Las de dos o más niveles por encima quedan \`locked\` (\`levelState: locked\`).`,
   })
   @ApiOkResponse({ type: [GrammarLessonSummaryDto] })
   list(@CurrentUser() user: User): Promise<GrammarLessonSummaryDto[]> {
@@ -84,7 +89,7 @@ export class GrammarController {
   })
   @ApiOkResponse({ type: GrammarLessonDto })
   @ApiBadRequestResponse(INVALID_SLUG)
-  @ApiForbiddenResponse(LESSON_LOCKED)
+  @ApiForbiddenResponse(LESSON_SEQUENCE_LOCKED)
   @ApiNotFoundResponse(LESSON_NOT_FOUND)
   detail(
     @CurrentUser() user: User,
@@ -97,7 +102,7 @@ export class GrammarController {
   @ApiOperation({
     summary: 'Empieza un intento de la lección, o devuelve el abierto',
     description:
-      'Si hay un intento abierto de la lección, lo devuelve (200) con lo ya respondido en `results`, para continuarlo. Si no, crea uno (201): ejercicios sin respuestas, con las opciones de `choice` y las palabras de `order` barajadas y con ids opacos propios del intento.',
+      'Si hay un intento abierto de la lección, lo devuelve (200) con lo ya respondido en `results`, para continuarlo, aunque la lección haya quedado bloqueada (p. ej. al bajar de nivel). Si no, crea uno (201): ejercicios sin respuestas, con las opciones de `choice` y las palabras de `order` barajadas y con ids opacos propios del intento.',
   })
   @ApiCreatedResponse({
     type: GrammarAttemptDto,

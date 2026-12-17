@@ -116,24 +116,24 @@ export function isWriteAnswerCorrect(
 }
 
 /**
- * Ordena las palabras nuevas por preferencia de nivel (spec 4.1): el del
- * usuario, el inmediatamente inferior, el inmediatamente superior y el resto.
- * Estable dentro de cada grupo.
+ * Ordena las palabras nuevas disponibles por preferencia de nivel (fase 7):
+ * primero el nivel del usuario y después los inferiores, del más cercano al
+ * más lejano. Las de niveles superiores **se descartan** (las palabras
+ * propias, siempre disponibles, se tratan aparte en `selectNewWords`).
+ * Estable dentro de cada grupo y no muta la entrada.
  */
-export function orderNewWordsByLevel<T extends { cefrLevel: string }>(
+export function orderAvailableNewWords<T extends { cefrLevel: string }>(
   words: T[],
   userLevel: CefrLevel,
 ): T[] {
   const userIndex = CEFR_LEVELS.indexOf(userLevel);
-  const rank = (level: string): number => {
-    const diff = CEFR_LEVELS.indexOf(level as CefrLevel) - userIndex;
-    if (diff === 0) return 0;
-    if (diff === -1) return 1;
-    if (diff === 1) return 2;
-    return 3;
-  };
   return words
-    .map((word, index) => ({ word, index, rank: rank(word.cefrLevel) }))
-    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map((word, index) => ({
+      word,
+      index,
+      distance: userIndex - CEFR_LEVELS.indexOf(word.cefrLevel as CefrLevel),
+    }))
+    .filter(({ distance }) => distance >= 0 && distance <= userIndex)
+    .sort((a, b) => a.distance - b.distance || a.index - b.index)
     .map(({ word }) => word);
 }

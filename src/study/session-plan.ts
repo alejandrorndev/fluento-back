@@ -2,13 +2,13 @@ import type { CefrLevel } from '../common/cefr-level.js';
 import { gameConfig, type ExerciseType } from '../common/game.config.js';
 import {
   exerciseTypeForBox,
-  orderNewWordsByLevel,
+  orderAvailableNewWords,
   pickDistractors,
   type Random,
   shuffle,
   type WordLike,
 } from './exercise.rules.js';
-import type { SessionMode } from './study.enums.js';
+import type { NothingToStudyReason, SessionMode } from './study.enums.js';
 
 /** Un ejercicio del plan de la sesión (spec 4.1), guardado en `plan` (JSONB). */
 export interface PlanItem {
@@ -54,31 +54,68 @@ export interface NewWordsQuotaInput {
   reviewCount: number;
   /** Cupo diario de palabras nuevas del usuario. */
   newWordsPerDay: number;
-  /** Palabras vistas por primera vez hoy. */
+  /**
+   * Palabras disponibles vistas por primera vez hoy (las de una sesión reto,
+   * del nivel siguiente, no cuentan).
+   */
   seenToday: number;
+  /**
+   * Palabras del nivel reto (seed del nivel siguiente) vistas por primera vez
+   * hoy: el tope diario de la sesión reto (D2). Solo cuenta en `challenge`.
+   */
+  challengeSeenToday?: number;
 }
 
 /**
- * Cuántas palabras nuevas caben en la sesión. En `daily`, lo que queda del
- * cupo diario; en `extra`, `extraNewWords` sin mirar el cupo. En ambos, el
- * total de la sesión no pasa de `maxExercises`.
+ * Cuántas palabras nuevas caben en la sesión:
+ *
+ * - `daily`: lo que queda del cupo diario (`newWordsPerDay - seenToday`);
+ * - `extra`: `extraNewWords` aunque el cupo esté agotado, pero en el día como
+ *   mucho `newWordsPerDay` nuevas por encima del cupo (D4): el total del día
+ *   no pasa de `2 × newWordsPerDay`;
+ * - `challenge`: `challengeNewWords` por día (D2), fuera del cupo: lo que
+ *   queda de `challengeNewWords - challengeSeenToday`.
+ *
+ * En todos, el total de la sesión no pasa de `maxExercises`.
  */
 export function newWordsQuota({
   mode,
   reviewCount,
   newWordsPerDay,
   seenToday,
+  challengeSeenToday = 0,
 }: NewWordsQuotaInput): number {
-  const { maxExercises, extraNewWords } = gameConfig.session;
+  const { maxExercises, extraNewWords, challengeNewWords } = gameConfig.session;
   const wanted =
-    mode === 'extra' ? extraNewWords : Math.max(0, newWordsPerDay - seenToday);
+    mode === 'challenge'
+      ? Math.max(0, challengeNewWords - challengeSeenToday)
+      : mode === 'extra'
+        ? Math.min(extraNewWords, Math.max(0, 2 * newWordsPerDay - seenToday))
+        : Math.max(0, newWordsPerDay - seenToday);
   return Math.max(0, Math.min(maxExercises - reviewCount, wanted));
 }
 
 /**
+ * Motivo de `NOTHING_TO_STUDY` cuando la sesión saldría vacía. `quota` es el
+ * de `newWordsQuota`: si quedaba cupo, faltaron palabras; si no, el cupo (o el
+ * tope de `extra`) ya se cumplió.
+ */
+export function nothingToStudyReason(
+  mode: SessionMode,
+  quota: number,
+): NothingToStudyReason {
+  if (mode === 'challenge')
+    return quota > 0 ? 'no-challenge' : 'challenge-limit';
+  if (quota > 0) return 'level-exhausted';
+  return mode === 'extra' ? 'extra-limit' : 'up-to-date';
+}
+
+/**
  * Elige hasta `count` palabras nuevas (spec 4.1): primero las que cumplen
- * `isPriority` (las palabras propias del usuario, fase 2 corte 7), al azar;
- * después las demás, al azar y luego por preferencia de nivel.
+ * `isPriority` (las palabras propias del usuario, fase 2 corte 7, siempre
+ * disponibles), al azar; después las demás, al azar y luego por preferencia
+ * de nivel con `orderAvailableNewWords`, que descarta las de niveles
+ * superiores al del usuario (fase 7).
  */
 export function selectNewWords<W extends WordLike>(
   candidates: W[],
@@ -91,7 +128,7 @@ export function selectNewWords<W extends WordLike>(
   const shuffled = shuffle(candidates, random);
   const priority = shuffled.filter((word) => isPriority(word));
   const rest = shuffled.filter((word) => !isPriority(word));
-  return [...priority, ...orderNewWordsByLevel(rest, userLevel)].slice(
+  return [...priority, ...orderAvailableNewWords(rest, userLevel)].slice(
     0,
     count,
   );

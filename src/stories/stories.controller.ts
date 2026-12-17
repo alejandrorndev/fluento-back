@@ -2,6 +2,7 @@ import { Controller, Get, Param, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
+  ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -22,6 +23,11 @@ const INVALID_SLUG = {
   type: ErrorResponseDto,
   description: 'VALIDATION_ERROR: `slug` inválido.',
 };
+const CONTENT_LEVEL_LOCKED = {
+  type: ErrorResponseDto,
+  description:
+    'CONTENT_LEVEL_LOCKED: está dos o más niveles por encima del usuario (`levelState = locked`); `details.requiredLevel` es el nivel del usuario con el que deja de estar bloqueado (pasa a reto): el anterior al suyo. Una lectura ya activa se puede terminar.',
+};
 const STORY_NOT_FOUND = {
   type: ErrorResponseDto,
   description: 'STORY_NOT_FOUND: la historia no existe.',
@@ -36,7 +42,7 @@ export class StoriesController {
   @ApiOperation({
     summary: 'Catálogo de historias, con los finales descubiertos',
     description:
-      'Historias ordenadas por `order`. Todas se pueden leer; `recommended` marca las del nivel del usuario.',
+      'Historias ordenadas por `order`, con `levelState` según el nivel del usuario (`locked` no se puede empezar); `recommended` marca las de su nivel.',
   })
   @ApiOkResponse({ type: [StorySummaryDto] })
   list(@CurrentUser() user: User): Promise<StorySummaryDto[]> {
@@ -47,7 +53,7 @@ export class StoriesController {
   @ApiOperation({
     summary: 'Una historia, con sus finales descubiertos',
     description:
-      'Los finales que el usuario no ha descubierto solo se cuentan (`endingsTotal`), sin título.',
+      'Los finales que el usuario no ha descubierto solo se cuentan (`endingsTotal`), sin título. También responde 200 si la historia está `locked` (el cliente muestra el candado).',
   })
   @ApiOkResponse({ type: StoryDetailDto })
   @ApiBadRequestResponse(INVALID_SLUG)
@@ -63,10 +69,11 @@ export class StoriesController {
   @ApiOperation({
     summary: 'Empieza una lectura de la historia',
     description:
-      'Crea una lectura en el primer nodo, con las opciones de la pregunta y de la decisión barajadas y con ids opacos, sin la respuesta ni los destinos. Si había una lectura activa de esta historia, se abandona (sin puntos ni progreso).',
+      'Crea una lectura en el primer nodo, con las opciones de la pregunta y de la decisión barajadas y con ids opacos, sin la respuesta ni los destinos. Si había una lectura activa de esta historia, se abandona (sin puntos ni progreso). 403 si la historia está `locked`.',
   })
   @ApiCreatedResponse({ type: StoryRunDto })
   @ApiBadRequestResponse(INVALID_SLUG)
+  @ApiForbiddenResponse(CONTENT_LEVEL_LOCKED)
   @ApiNotFoundResponse(STORY_NOT_FOUND)
   startRun(
     @CurrentUser() user: User,

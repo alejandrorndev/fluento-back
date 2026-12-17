@@ -1,7 +1,16 @@
-import { Body, Controller, Get, Patch } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiInternalServerErrorResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -37,7 +46,7 @@ export class MeController {
   @ApiOperation({
     summary: 'Cambia el nombre o el nivel de inglés del usuario actual',
     description:
-      'Guarda el nombre y/o el nivel; el nivel queda marcado como elegido. Una sesión abierta no cambia; el nivel aplica desde la siguiente.',
+      'Guarda el nombre y/o el nivel; el nivel queda marcado como elegido (`levelSource: manual`). Al subir, las palabras que vuelven de la pausa y ya vencieron se reparten en varios días (como mucho 10 por día) y bajan una caja si llevan mucho retraso; al bajar, las de niveles superiores quedan en pausa. Una sesión abierta no cambia; el nivel aplica desde la siguiente.',
   })
   @ApiOkResponse({ type: MeDto })
   @ApiBadRequestResponse({
@@ -52,5 +61,21 @@ export class MeController {
   })
   update(@CurrentUser() user: User, @Body() body: UpdateMeDto): Promise<MeDto> {
     return this.users.updateProfile(user, body);
+  }
+
+  @Post('level-up/dismiss')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: '"Ahora no" a la sugerencia de subir de nivel',
+    description:
+      'Guarda cuándo el usuario descartó la sugerencia de subir de nivel de inglés; el panel no la vuelve a mostrar durante unos días. No cambia el nivel.',
+  })
+  @ApiNoContentResponse({ description: 'Sugerencia descartada.' })
+  @ApiUnauthorizedResponse({
+    type: ErrorResponseDto,
+    description: 'UNAUTHENTICATED: no hay una sesión vigente.',
+  })
+  dismissLevelUp(@CurrentUser() user: User): Promise<void> {
+    return this.users.dismissLevelUp(user);
   }
 }

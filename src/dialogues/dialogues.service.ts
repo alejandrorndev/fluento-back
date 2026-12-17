@@ -2,6 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 import { CLOCK, type Clock } from '../common/clock/clock.js';
+import { contentLevelLocked } from '../common/errors/content-level.errors.js';
+import {
+  type LevelState,
+  levelWindow,
+  unlockLevel,
+} from '../common/level-window.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { ProgressAwardService } from '../progress-award/progress-award.service.js';
 import type { Random } from '../study/exercise.rules.js';
@@ -56,6 +62,7 @@ type DialogueHeader = Omit<Dialogue, 'nodes' | 'startNode'>;
 interface DialogueView {
   dialogue: DialogueHeader;
   recommended: boolean;
+  levelState: LevelState;
   completed: boolean;
   progress: UserDialogue | null;
   /** Partida activa del usuario en este diálogo, si hay. */
@@ -96,7 +103,9 @@ export class DialoguesService {
 
   /**
    * Empieza una partida nueva en el nodo `start`. Si había una activa de ese
-   * diálogo, la abandona (sin puntos ni progreso).
+   * diálogo, la abandona (sin puntos ni progreso). Un diálogo `locked` para
+   * el nivel del usuario no se puede empezar (403 `CONTENT_LEVEL_LOCKED`);
+   * una partida ya empezada sí se puede seguir y terminar (D7).
    */
   async startRun(user: User, slug: string): Promise<DialogueRunDto> {
     const dialogue = await this.dataSource.manager.findOneBy(Dialogue, {
@@ -104,6 +113,9 @@ export class DialoguesService {
     });
     if (!dialogue) {
       throw DialogueErrors.dialogueNotFound();
+    }
+    if (levelWindow(user.cefrLevel, dialogue.cefrLevel) === 'locked') {
+      throw contentLevelLocked(unlockLevel(dialogue.cefrLevel));
     }
     const create = () =>
       this.dataSource.transaction((manager) =>
@@ -249,6 +261,7 @@ export class DialoguesService {
             slug: next.dialogue.slug,
             title: next.dialogue.title,
             cefrLevel: next.dialogue.cefrLevel,
+            isChallenge: next.isChallenge,
           }
         : null,
       completed: views.filter((view) => view.completed).length,
@@ -279,6 +292,7 @@ export class DialoguesService {
       return {
         dialogue,
         recommended: dialogue.cefrLevel === user.cefrLevel,
+        levelState: levelWindow(user.cefrLevel, dialogue.cefrLevel),
         completed: row !== null && row.firstCompletedAt !== null,
         progress: row,
         activeRunId: activeByDialogue.get(dialogue.id) ?? null,
@@ -414,6 +428,7 @@ function turnNode(dialogue: Dialogue, nodeId: string): DialogueTurnNodeContent {
 function toSummaryDto({
   dialogue,
   recommended,
+  levelState,
   completed,
   progress,
   activeRunId,
@@ -427,6 +442,7 @@ function toSummaryDto({
     summaryEs: dialogue.summaryEs,
     character: { ...dialogue.character },
     recommended,
+    levelState,
     bestStars: completed ? progress!.bestStars : null,
     completions: progress?.completions ?? 0,
     activeRunId,

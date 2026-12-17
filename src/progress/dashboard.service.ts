@@ -16,6 +16,7 @@ import { toMeSummary } from '../users/dto/me.dto.js';
 import type { User } from '../users/user.entity.js';
 import { buildDashboardProgress } from './dashboard.rules.js';
 import type { DashboardDto } from './dto/dashboard.dto.js';
+import { LevelUpService } from './level-up.service.js';
 
 /** Panel de inicio: progreso del usuario y lo que toca hoy (spec 5.1). */
 @Injectable()
@@ -32,15 +33,19 @@ export class DashboardService {
     private readonly stories: StoriesService,
     private readonly listening: ListeningService,
     private readonly pronunciation: PronunciationService,
+    private readonly levelUp: LevelUpService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   async get(user: User): Promise<DashboardDto> {
-    const today = localDateIn(user.timezone, this.clock.now());
+    const now = this.clock.now();
+    const today = localDateIn(user.timezone, now);
+    const manager = this.dataSource.manager;
     const [
       stats,
       counts,
       totalWords,
+      unseenAvailable,
       openSessionId,
       grammar,
       dialogues,
@@ -48,27 +53,32 @@ export class DashboardService {
       achievements,
       listening,
       pronunciation,
+      levelUp,
     ] = await Promise.all([
       this.gamification.getStats(user),
-      this.review.counts(this.dataSource.manager, user.id, today),
+      this.review.counts(manager, user.id, today, user.cefrLevel),
       this.words.count(user.id),
+      this.review.countUnseenAvailable(manager, user.id, user.cefrLevel),
       this.studySessions.openSessionId(user.id),
-      this.grammar.summary(user.id),
+      this.grammar.summary(user),
       this.dialogues.summary(user),
       this.stories.summary(user),
       this.achievements.summary(user.id),
       this.listening.summary(user),
       this.pronunciation.summary(user.id),
+      this.levelUp.suggestion(user, now),
     ]);
     return {
-      user: toMeSummary(user),
+      user: { ...toMeSummary(user), levelSource: user.levelSource ?? null },
       stats,
       ...buildDashboardProgress({
         counts,
         totalWords,
+        unseenAvailable,
         newWordsPerDay: user.newWordsPerDay,
         openSessionId,
       }),
+      levelUp,
       grammar,
       dialogues,
       stories,

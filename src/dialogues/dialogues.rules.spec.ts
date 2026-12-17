@@ -1,4 +1,5 @@
 import { gameConfig } from '../common/game.config.js';
+import type { LevelState } from '../common/level-window.js';
 import type { Random } from '../study/exercise.rules.js';
 import {
   buildRunOptions,
@@ -127,31 +128,50 @@ describe('qualityCounts', () => {
 });
 
 describe('nextDialogue', () => {
-  const d = (slug: string, recommended: boolean, completed: boolean) => ({
-    slug,
-    recommended,
-    completed,
-  });
+  const d = (
+    slug: string,
+    recommended: boolean,
+    completed: boolean,
+    levelState: LevelState = 'available',
+  ) => ({ slug, recommended, completed, levelState });
 
   it('el primer recomendado sin completar', () => {
-    expect(
-      nextDialogue([
-        d('a', false, false),
-        d('b', true, true),
-        d('c', true, false),
-        d('e', true, false),
-      ])?.slug,
-    ).toBe('c');
+    const next = nextDialogue([
+      d('a', false, false),
+      d('b', true, true),
+      d('c', true, false),
+      d('e', true, false),
+    ]);
+    expect(next?.slug).toBe('c');
+    expect(next?.isChallenge).toBe(false);
   });
 
-  it('si no hay recomendados pendientes, el primero sin completar', () => {
+  it('si no hay recomendados pendientes, el primero available sin completar', () => {
     expect(
       nextDialogue([
         d('a', true, true),
+        d('x', false, false, 'challenge'),
         d('b', false, true),
         d('c', false, false),
       ])?.slug,
     ).toBe('c');
+  });
+
+  it('si no quedan available, el primer challenge sin completar, con isChallenge', () => {
+    const next = nextDialogue([
+      d('a', true, true),
+      d('l', false, false, 'locked'),
+      d('x', false, true, 'challenge'),
+      d('y', false, false, 'challenge'),
+    ]);
+    expect(next?.slug).toBe('y');
+    expect(next?.isChallenge).toBe(true);
+  });
+
+  it('nunca uno locked: null si solo quedan locked', () => {
+    expect(
+      nextDialogue([d('a', true, true), d('l', false, false, 'locked')]),
+    ).toBeNull();
   });
 
   it('null si los completó todos o no hay diálogos', () => {
