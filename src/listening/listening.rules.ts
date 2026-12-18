@@ -88,28 +88,36 @@ export interface DictationGrade {
   correct: boolean;
   /** Correcto con pequeños errores (dentro de la tolerancia). */
   almost: boolean;
+  /** Vacío ("No lo entendí"): no es correcto, pero tampoco un fallo. */
+  skipped: boolean;
 }
 
 /**
  * Califica un dictado: se comparan los textos normalizados. Igual es
  * correcto; con una distancia de Levenshtein de hasta 1 por cada
  * `typoCharsPerEdit` caracteres del esperado es `almost` (cuenta como
- * correcto). Vacío nunca es correcto.
+ * correcto). Vacío (o solo espacios) es `skipped`: "No lo entendí", ni
+ * correcto ni fallo.
  */
 export function gradeDictation(
   given: string,
   expected: string,
   config: ListeningConfig = gameConfig.listening,
 ): DictationGrade {
+  if (given.trim() === '') {
+    return { correct: false, almost: false, skipped: true };
+  }
   const target = normalizeListeningText(expected);
   const answer = normalizeListeningText(given);
-  if (answer === '' || target === '') return { correct: false, almost: false };
-  if (answer === target) return { correct: true, almost: false };
+  const wrong = { correct: false, almost: false, skipped: false };
+  if (answer === '' || target === '') return wrong;
+  if (answer === target)
+    return { correct: true, almost: false, skipped: false };
   const allowed = Math.floor(target.length / config.typoCharsPerEdit);
   const distance = levenshtein(answer, target);
   return distance <= allowed
-    ? { correct: true, almost: true }
-    : { correct: false, almost: false };
+    ? { correct: true, almost: true, skipped: false }
+    : wrong;
 }
 
 // ---------------------------------------------------------------------------
@@ -149,11 +157,18 @@ export interface ListeningTally {
   dictationCorrect: number;
   dictationTotal: number;
   almostCount: number;
+  /** Dictados saltados con "No lo entendí": ni aciertos ni fallos. */
+  skipped: number;
+  /** Ítems fallados: ni correctos ni saltados (los no respondidos cuentan). */
+  wrong: number;
   /** Puntos de los ítems, sin el bono. */
   points: number;
 }
 
-/** Cuenta los ítems; los no respondidos cuentan como incorrectos. */
+/**
+ * Cuenta los ítems; los no respondidos cuentan como incorrectos y los
+ * saltados ("No lo entendí") no son ni aciertos ni fallos.
+ */
 export function tallyItems(
   items: readonly Pick<ListeningItemState, 'type' | 'answer'>[],
 ): ListeningTally {
@@ -166,6 +181,8 @@ export function tallyItems(
     dictationCorrect: 0,
     dictationTotal: 0,
     almostCount: 0,
+    skipped: 0,
+    wrong: 0,
     points: 0,
   };
   for (const item of items) {
@@ -180,6 +197,9 @@ export function tallyItems(
     if (item.answer) tally.answered += 1;
     tally.correct += correct ? 1 : 0;
     tally.almostCount += item.answer?.almost ? 1 : 0;
+    const skipped = item.answer?.skipped ?? false;
+    tally.skipped += skipped ? 1 : 0;
+    tally.wrong += !correct && !skipped ? 1 : 0;
     tally.points += item.answer?.points ?? 0;
   }
   return tally;

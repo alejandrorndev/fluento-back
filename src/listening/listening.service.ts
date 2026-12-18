@@ -90,8 +90,8 @@ export class ListeningService {
   }
 
   /**
-   * Responde un ítem y acredita sus puntos (0 si falla, que igual cuenta como
-   * actividad). En una transacción, con la sesión bloqueada.
+   * Responde un ítem y acredita sus puntos (0 si falla o lo salta con "No lo
+   * entendí", que igual cuenta como actividad). En una transacción, con la sesión bloqueada.
    */
   answer(
     user: User,
@@ -303,6 +303,7 @@ function gradeItem(
       text: null,
       correct: chosen.correct,
       almost: false,
+      skipped: false,
       points: pointsForItem('choose', chosen.correct),
     };
   }
@@ -312,12 +313,13 @@ function gradeItem(
   if (text === undefined) {
     throw ListeningErrors.missingText();
   }
-  const { correct, almost } = gradeDictation(text, item.audioText);
+  const { correct, almost, skipped } = gradeDictation(text, item.audioText);
   return {
     optionId: null,
     text,
     correct,
     almost,
+    skipped,
     points: pointsForItem('dictation', correct),
   };
 }
@@ -330,6 +332,7 @@ function toAnswerDto(
     itemId: item.id,
     correct: answer.correct,
     almost: answer.almost,
+    skipped: answer.skipped ?? false,
     expected: item.audioText,
     correctOptionId:
       item.type === 'choose'
@@ -367,6 +370,8 @@ function toSummaryDto(session: ListeningSession): ListeningSummaryDto {
     dictationCorrect: tally.dictationCorrect,
     dictationTotal: tally.dictationTotal,
     almostCount: tally.almostCount,
+    skipped: tally.skipped,
+    wrong: tally.wrong,
     points: tally.points,
     perfectBonus: bonus,
     pointsAwarded: tally.points + bonus,
@@ -382,6 +387,7 @@ function toSessionDto(session: ListeningSession): ListeningSessionDto {
     items: session.items.map(toItemDto),
     answeredCount: tally.answered,
     correctCount: tally.correct,
+    skippedCount: tally.skipped,
     total: tally.total,
     summary: session.status === 'completed' ? toSummaryDto(session) : null,
   };

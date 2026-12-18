@@ -94,7 +94,7 @@ export class ListeningController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Responde un ítem',
-    description: `\`optionId\` en un \`choose\` y \`text\` en un \`dictation\` (vacío si no lo entendió). Vale ${pointsChoose} (\`choose\`) u ${pointsDictation} (\`dictation\`, \`almost\` incluido) si es correcto. Los puntos se acreditan al instante (\`progress\`), y cualquier respuesta, también incorrecta, cuenta como actividad del día (racha y bono diario).`,
+    description: `\`optionId\` en un \`choose\` y \`text\` en un \`dictation\` (vacío si no lo entendió: queda como \`skipped\`, 0 puntos y sin contar como fallo). Vale ${pointsChoose} (\`choose\`) u ${pointsDictation} (\`dictation\`, \`almost\` incluido) si es correcto. Los puntos se acreditan al instante (\`progress\`), y cualquier respuesta, también incorrecta, cuenta como actividad del día (racha y bono diario).`,
   })
   @ApiOkResponse({ type: ListeningAnswerResponseDto })
   @ApiBadRequestResponse({

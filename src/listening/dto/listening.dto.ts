@@ -55,6 +55,13 @@ export class ListeningAnswerResultDto {
 
   @ApiProperty({
     description:
+      'Solo en un `dictation`: se respondió vacío ("No lo entendí"). No es correcto (0 puntos) pero tampoco cuenta como fallo de la sesión.',
+    example: false,
+  })
+  skipped: boolean;
+
+  @ApiProperty({
+    description:
       'Lo que se oía: el término (`choose`) o el texto del dictado (`dictation`).',
     example: 'We had to postpone the meeting until Friday.',
   })
@@ -114,7 +121,7 @@ export class ListeningAnswerResponseDto extends ListeningAnswerResultDto {
   @ApiProperty({
     type: ProgressUpdateDto,
     description:
-      'Progreso acreditado por esta respuesta: sus puntos (`pointsAwarded`, 0 si es incorrecta), racha y bono diario si es la primera actividad del día, y logros.',
+      'Progreso acreditado por esta respuesta: sus puntos (`pointsAwarded`, 0 si es incorrecta o saltada), racha y bono diario si es la primera actividad del día, y logros.',
   })
   progress: ProgressUpdateDto;
 }
@@ -154,7 +161,7 @@ export class ListeningSummaryDto {
     type: 'integer',
     minimum: 0,
     description:
-      'Ítems correctos (incluidos los `almost`; los no respondidos cuentan como incorrectos).',
+      'Ítems correctos (incluidos los `almost`; los no respondidos cuentan como incorrectos y los saltados van aparte, en `skipped`).',
     example: 9,
   })
   correct: number;
@@ -186,6 +193,24 @@ export class ListeningSummaryDto {
     type: 'integer',
     minimum: 0,
     description:
+      'Dictados saltados con "No lo entendí": ni aciertos ni fallos (`correct + skipped + wrong = total`).',
+    example: 0,
+  })
+  skipped: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Ítems fallados: ni correctos ni saltados (los no respondidos cuentan como fallados).',
+    example: 1,
+  })
+  wrong: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
       'Puntos de los ítems, sin el bono; ya se acreditaron al responder cada uno.',
     example: 54,
   })
@@ -209,7 +234,7 @@ export class ListeningSummaryDto {
   pointsAwarded: number;
 
   @ApiProperty({
-    description: `Todos los ítems correctos (${items}/${items}).`,
+    description: `Todos los ítems correctos (${items}/${items}); un dictado saltado impide la sesión perfecta.`,
     example: false,
   })
   perfect: boolean;
@@ -239,6 +264,14 @@ export class ListeningSessionDto {
     example: 2,
   })
   correctCount: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Dictados saltados con "No lo entendí" hasta ahora.',
+    example: 0,
+  })
+  skippedCount: number;
 
   @ApiProperty({ type: 'integer', minimum: 1, example: items })
   total: number;
