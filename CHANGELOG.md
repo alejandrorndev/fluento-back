@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0](https://github.com/alejandrorndev/fluento-back/compare/v1.4.0...v1.5.0) (2026-12-18)
+
+
+### Funcionalidades
+
+* **listening:** "No lo entendí" como salto neutro ([f9ea56d](https://github.com/alejandrorndev/fluento-back/commit/f9ea56d646685f1862a0c2297015606c4dfcf0f3))
+* **listening:** "No lo entendí" como salto neutro ([85949b6](https://github.com/alejandrorndev/fluento-back/commit/85949b6d8754bcb4bcf0363477569e3a161b3e07))
+
 ## [1.4.0](https://github.com/alejandrorndev/fluento-back/compare/v1.3.0...v1.4.0) (2026-12-17)
 
 
