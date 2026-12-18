@@ -113,6 +113,44 @@ describe('ListeningService (corte 5.1)', () => {
     expect(award).toHaveBeenCalledWith(manager, USER, 8);
   });
 
+  it('"No lo entendí" (texto vacío) queda como skipped: 0 puntos, sin contar como fallo', async () => {
+    const { service, session, award, manager } = setup([
+      dictationItem('d'),
+      chooseItem('a'),
+    ]);
+    const result = await service.answer(USER, 's1', { itemId: 'd', text: '' });
+    expect(award).toHaveBeenCalledWith(manager, USER, 0);
+    expect(result).toMatchObject({
+      correct: false,
+      almost: false,
+      skipped: true,
+      pointsAwarded: 0,
+      expected: 'we had to wait',
+      text: '',
+    });
+    expect(result).not.toHaveProperty('feedbackEs');
+    expect(session.items[0].answer).toMatchObject({ skipped: true });
+
+    await service.answer(USER, 's1', { itemId: 'a', optionId: 'a-ok' });
+    const done = await service.complete(USER, 's1');
+    expect(done.summary).toMatchObject({
+      correct: 1,
+      total: 2,
+      skipped: 1,
+      wrong: 0,
+      perfect: false,
+    });
+  });
+
+  it('un choose nunca es skipped', async () => {
+    const { service } = setup([chooseItem('a')]);
+    const result = await service.answer(USER, 's1', {
+      itemId: 'a',
+      optionId: 'a-ko',
+    });
+    expect(result.skipped).toBe(false);
+  });
+
   it('completar no vuelve a sumar los ítems: solo el bono de sesión perfecta', async () => {
     const { service, session, award, manager } = setup([chooseItem('a')]);
     await service.answer(USER, 's1', { itemId: 'a', optionId: 'a-ok' });

@@ -572,6 +572,7 @@ describe('Escuchar (e2e)', () => {
         itemId: first.itemId,
         correct: true,
         almost: false,
+        skipped: false,
         expected: 'negotiate',
         pointsAwarded: 5,
         correctOptionId: rightId,
@@ -600,6 +601,7 @@ describe('Escuchar (e2e)', () => {
         itemId: second.itemId,
         correct: false,
         almost: false,
+        skipped: false,
         expected: 'deadline',
         pointsAwarded: 0,
         correctOptionId: optionFor(second, true),
@@ -615,7 +617,7 @@ describe('Escuchar (e2e)', () => {
       expect((await statsRow()).total_points).toBe(5);
     });
 
-    it('dictation: exacto, almost dentro de la tolerancia, equivocado y vacío', async () => {
+    it('dictation: exacto, almost dentro de la tolerancia, equivocado y vacío (saltado)', async () => {
       const dictation = async (
         session: ListeningSessionDto,
         index: number,
@@ -628,6 +630,7 @@ describe('Escuchar (e2e)', () => {
         itemId: first.items[6].itemId,
         correct: true,
         almost: true,
+        skipped: false,
         expected: 'keyboard',
         pointsAwarded: 8,
         feedbackEs: ALMOST_NOTE,
@@ -670,11 +673,15 @@ describe('Escuchar (e2e)', () => {
       expect(exact).not.toHaveProperty('feedbackEs');
 
       const second = await createOk();
-      // Vacío ("No lo entendí") es incorrecto.
+      // Vacío ("No lo entendí"): saltado, ni acierto ni fallo.
+      const wordsBefore = await dataSource.query<unknown[]>(
+        'SELECT * FROM user_words ORDER BY word_id',
+      );
       const empty = await dictation(second, 6, '');
       expect(empty).toMatchObject({
         correct: false,
         almost: false,
+        skipped: true,
         expected: 'keyboard',
         pointsAwarded: 0,
         text: '',
@@ -683,16 +690,47 @@ describe('Escuchar (e2e)', () => {
       await expect(dictation(second, 7, '  Cat. ')).resolves.toMatchObject({
         correct: true,
         almost: false,
+        skipped: false,
         pointsAwarded: 8,
       });
       // Más errores que la tolerancia.
       await expect(
         dictation(second, 8, 'I need a laptop'),
-      ).resolves.toMatchObject({ correct: false, almost: false });
+      ).resolves.toMatchObject({
+        correct: false,
+        almost: false,
+        skipped: false,
+      });
+      // Solo espacios también es "No lo entendí".
       await expect(dictation(second, 9, '   ')).resolves.toMatchObject({
         correct: false,
         almost: false,
+        skipped: true,
+        pointsAwarded: 0,
       });
+      await expect(getOk(second.id)).resolves.toMatchObject({
+        answeredCount: 4,
+        correctCount: 1,
+        skippedCount: 2,
+      });
+      // Los saltados no cuentan como fallos (los 6 choose sin responder sí).
+      await expect(completeOk(second.id)).resolves.toMatchObject({
+        summary: {
+          correct: 1,
+          total: 10,
+          dictationCorrect: 1,
+          skipped: 2,
+          wrong: 7,
+          points: 8,
+          perfect: false,
+        },
+      });
+      // El repaso no se toca.
+      await expect(
+        dataSource.query<unknown[]>(
+          'SELECT * FROM user_words ORDER BY word_id',
+        ),
+      ).resolves.toEqual(wordsBefore);
     });
 
     it('409 LISTENING_ITEM_ALREADY_ANSWERED la segunda vez', async () => {
@@ -865,6 +903,8 @@ describe('Escuchar (e2e)', () => {
         dictationCorrect: 4,
         dictationTotal: 4,
         almostCount: 0,
+        skipped: 0,
+        wrong: 0,
         points: 62,
         perfectBonus: 10,
         pointsAwarded: 72,
@@ -961,6 +1001,8 @@ describe('Escuchar (e2e)', () => {
         dictationCorrect: 1,
         dictationTotal: 4,
         almostCount: 1,
+        skipped: 0,
+        wrong: 7,
         points: 18,
         perfectBonus: 0,
         pointsAwarded: 18,
@@ -1260,6 +1302,7 @@ describe('Escuchar (e2e)', () => {
         'answeredCount',
         'correctCount',
         'id',
+        'skippedCount',
         'items',
         'status',
         'summary',
@@ -1296,6 +1339,7 @@ describe('Escuchar (e2e)', () => {
         'meaningEs',
         'optionId',
         'pointsAwarded',
+        'skipped',
         'term',
         'text',
       ].sort(),
@@ -1325,7 +1369,9 @@ describe('Escuchar (e2e)', () => {
         'perfectBonus',
         'points',
         'pointsAwarded',
+        'skipped',
         'total',
+        'wrong',
       ].sort(),
     );
     expect(required('ListeningCompleteResultDto')).toEqual(

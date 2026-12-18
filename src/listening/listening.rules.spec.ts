@@ -90,17 +90,19 @@ describe('gradeDictation', () => {
         'we had to postpone the meeting until friday',
         'We had to postpone the meeting until Friday.',
       ),
-    ).toEqual({ correct: true, almost: false });
+    ).toEqual({ correct: true, almost: false, skipped: false });
   });
 
   it('keyboard (8) acepta 1 error: keybord es almost', () => {
     expect(gradeDictation('keybord', 'keyboard')).toEqual({
       correct: true,
       almost: true,
+      skipped: false,
     });
     expect(gradeDictation('kyebord', 'keyboard')).toEqual({
       correct: false,
       almost: false,
+      skipped: false,
     });
   });
 
@@ -108,6 +110,7 @@ describe('gradeDictation', () => {
     expect(gradeDictation('cut', 'cat')).toEqual({
       correct: false,
       almost: false,
+      skipped: false,
     });
   });
 
@@ -115,10 +118,12 @@ describe('gradeDictation', () => {
     expect(gradeDictation('i ned a nw laptp', 'I need a new laptop')).toEqual({
       correct: true,
       almost: true,
+      skipped: false,
     });
     expect(gradeDictation('i ned a nw lptp', 'I need a new laptop')).toEqual({
       correct: false,
       almost: false,
+      skipped: false,
     });
   });
 
@@ -130,14 +135,21 @@ describe('gradeDictation', () => {
     expect(gradeDictation('abcdefghijxx', 'abcdefghijkl').almost).toBe(true);
   });
 
-  it('vacío (o solo puntuación) es incorrecto', () => {
-    expect(gradeDictation('', 'cat')).toEqual({
-      correct: false,
-      almost: false,
-    });
+  it('vacío (o solo espacios) es skipped: "No lo entendí", ni acierto ni fallo', () => {
+    for (const given of ['', '   ', '\t\n']) {
+      expect(gradeDictation(given, 'cat')).toEqual({
+        correct: false,
+        almost: false,
+        skipped: true,
+      });
+    }
+  });
+
+  it('solo puntuación es incorrecto (no saltado)', () => {
     expect(gradeDictation(' ?! ', 'a')).toEqual({
       correct: false,
       almost: false,
+      skipped: false,
     });
   });
 
@@ -209,8 +221,48 @@ describe('tallyItems', () => {
       dictationCorrect: 1,
       dictationTotal: 2,
       almostCount: 1,
+      skipped: 0,
+      wrong: 2,
       points: 13,
     });
+  });
+
+  it('un dictado saltado no es acierto ni fallo, ni deja la sesión perfecta', () => {
+    const tally = tallyItems([
+      item('choose', {
+        optionId: 'o',
+        text: null,
+        correct: true,
+        almost: false,
+        points: 5,
+      }),
+      item('dictation', {
+        optionId: null,
+        text: '',
+        correct: false,
+        almost: false,
+        skipped: true,
+        points: 0,
+      }),
+      item('dictation', {
+        optionId: null,
+        text: 'nope',
+        correct: false,
+        almost: false,
+        skipped: false,
+        points: 0,
+      }),
+    ]);
+    expect(tally).toMatchObject({
+      correct: 1,
+      total: 3,
+      answered: 3,
+      dictationCorrect: 0,
+      skipped: 1,
+      wrong: 1,
+      points: 5,
+    });
+    expect(isPerfect(tally.correct, tally.total)).toBe(false);
   });
 
   it('el máximo de una sesión es 6 × 5 + 4 × 8 + 10 = 72', () => {

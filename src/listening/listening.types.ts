@@ -16,6 +16,11 @@ export interface ListeningAnswerState {
   correct: boolean;
   /** Dictado aceptado con pequeños errores (cuenta como correcto). */
   almost: boolean;
+  /**
+   * Dictado saltado con "No lo entendí" (texto vacío): no suma puntos ni cuenta
+   * como fallo. Ausente en las respuestas guardadas antes de existir (= false).
+   */
+  skipped?: boolean;
   /** Puntos del ítem; se acreditan al responder (corte 5.1). */
   points: number;
 }

@@ -29,7 +29,7 @@ export class SubmitListeningAnswerDto {
   @ApiPropertyOptional({
     maxLength: 200,
     description:
-      'Ítem `dictation`: lo que escribió el usuario. Obligatorio en un `dictation` y prohibido en un `choose`; vacío ("") si no lo entendió.',
+      'Ítem `dictation`: lo que escribió el usuario. Obligatorio en un `dictation` y prohibido en un `choose`; vacío ("") si no lo entendió: se registra como `skipped` (ni acierto ni fallo).',
     example: 'We had to postpone the meeting until Friday.',
   })
   @IsOptional()
